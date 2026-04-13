@@ -11,6 +11,9 @@ target/
 /logs/
 **/logs/
 
+### Archivos de datos locales ###
+src/main/resources/*.csv
+
 ### IntelliJ IDEA ###
 .idea/modules.xml
 .idea/jarRepositories.xml
