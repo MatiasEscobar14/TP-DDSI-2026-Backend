@@ -19,7 +19,7 @@ public class PersonaHumana {
     @Setter
     private TipoDoc tipoDocumento;
     @Setter
-    private Integer nroDocumento;
+    private String nroDocumento;
     @Setter
     private Genero genero;
     @Setter
@@ -35,7 +35,7 @@ public class PersonaHumana {
         this.contactos = new ArrayList<>();
     }
 
-    public void addContacts(Contacto ... contacts){
+    public void addContacts(Contacto ... contacts) {
         this.contactos.addAll(List.of(contacts));
     }
 }

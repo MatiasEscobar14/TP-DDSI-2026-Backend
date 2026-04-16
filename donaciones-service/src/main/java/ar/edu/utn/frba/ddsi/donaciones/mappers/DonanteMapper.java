@@ -7,7 +7,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
 import org.mapstruct.Mapper;
+import org.springframework.stereotype.Component;
 
+@Component
 //@Mapper(componentModel = "spring")
 public class DonanteMapper {
 

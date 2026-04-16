@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoOrganizacion;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -19,19 +20,21 @@ public class PersonaJuridica {
     @Setter
     private TipoDoc tipoDoc;
     @Setter
-    private Integer nroDocumento;
+    private String nroDocumento;
     private List<Contacto> contactos;
     private List<PersonaHumana> representantes;
 
     public PersonaJuridica(String razonSocial,
                            TipoDoc tipoDoc,
-                           String nroDocumento){
+                           String nroDocumento) {
         this.razonSocial = razonSocial;
         this.tipoDoc = tipoDoc;
         this.nroDocumento = nroDocumento;
+        this.contactos = new ArrayList<>();
     }
 
     public void addContacts(Contacto ... contacts){
         this.contactos.addAll(List.of(contacts));
     }
+
 }

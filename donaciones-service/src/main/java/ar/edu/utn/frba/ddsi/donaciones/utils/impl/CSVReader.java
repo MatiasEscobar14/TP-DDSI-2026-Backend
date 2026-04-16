@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.utils.interfaces.IDataReader;
 import org.apache.commons.csv.*;
 import org.apache.commons.io.input.BOMInputStream;
+import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -11,6 +12,7 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class CSVReader implements IDataReader {
 
   @Override
