@@ -10,7 +10,7 @@ public class Contacto {
     private Boolean esPredeterminado;
 
     public Contacto(String detalle, TipoContacto tipoContacto){
-        this.detalle = detalle;
+        this.detalle = detalle.trim();
         this.tipoContacto = tipoContacto;
     }
 }

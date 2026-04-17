@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.DonanteMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteImportMapper;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonanteService;
@@ -18,7 +18,7 @@ import java.util.List;
 public class DonanteService implements IDonanteService {
 
   private static final Logger log = LoggerFactory.getLogger(DonanteService.class);
-  private final DonanteMapper mapper;
+  private final IDonanteImportMapper mapper;
   private final IDataReader dataReader;
   private final IPersonaHumanaRepository humanaRepository;
   private final IPersonaJuridicaRepository juridicaRepository;

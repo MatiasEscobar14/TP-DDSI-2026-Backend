@@ -7,14 +7,14 @@ import java.util.stream.Stream;
 @Data
 public class RegistroDonanteDTO {
   String tipoPersona;
-  String tipoDoc;
+  String tipoDocumento;
   String documento;
   String nombreORazonSocial;
   String email;
   String telefono;
 
   public boolean isAnyNull() {
-    return Stream.of(tipoPersona, tipoDoc, documento, nombreORazonSocial, email, telefono)
+    return Stream.of(tipoPersona, tipoDocumento, documento, nombreORazonSocial, email, telefono)
             .anyMatch(v -> v == null || v.trim().isEmpty());
   }
 

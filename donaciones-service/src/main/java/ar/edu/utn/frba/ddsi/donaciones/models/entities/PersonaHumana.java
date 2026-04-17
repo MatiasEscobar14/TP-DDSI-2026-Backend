@@ -35,7 +35,9 @@ public class PersonaHumana {
         this.contactos = new ArrayList<>();
     }
 
-    public void addContacts(Contacto ... contacts) {
-        this.contactos.addAll(List.of(contacts));
+    public void addContact(Contacto contacto) {
+        if (contacto != null) {
+            this.contactos.add(contacto);
+        }
     }
 }

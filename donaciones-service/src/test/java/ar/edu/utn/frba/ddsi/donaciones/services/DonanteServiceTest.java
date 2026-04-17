@@ -4,7 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.DonanteMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteImportMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
@@ -34,7 +34,7 @@ public class DonanteServiceTest {
   private IPersonaJuridicaRepository juridicaRepository;
 
   @Mock
-  private DonanteMapper mapper;
+  private IDonanteImportMapper mapper;
 
   @InjectMocks
   private DonanteService service;
@@ -122,7 +122,7 @@ public class DonanteServiceTest {
 
     RegistroDonanteDTO dto2 = new RegistroDonanteDTO();
     dto2.setTipoPersona("HUMANA");
-    dto2.setTipoDoc("DNI");
+    dto2.setTipoDocumento("DNI");
     dto2.setDocumento("456");
     dto2.setNombreORazonSocial("Pedro");
     dto2.setEmail("b@b.com");
@@ -162,7 +162,7 @@ public class DonanteServiceTest {
   private RegistroDonanteDTO dtoHumanoValido() {
     RegistroDonanteDTO dto = dtoBase();
     dto.setTipoPersona("HUMANA");
-    dto.setTipoDoc("DNI");
+    dto.setTipoDocumento("DNI");
     dto.setDocumento("12345678");
     dto.setNombreORazonSocial("Juan Perez");
     dto.setEmail("juan@mail.com");
@@ -173,7 +173,7 @@ public class DonanteServiceTest {
   private RegistroDonanteDTO dtoJuridicoValido() {
     RegistroDonanteDTO dto = dtoBase();
     dto.setTipoPersona("JURIDICA");
-    dto.setTipoDoc("CUIT");
+    dto.setTipoDocumento("CUIT");
     dto.setDocumento("30233456789");
     dto.setNombreORazonSocial("Empresa SRL");
     dto.setEmail("empresa@mail.com");

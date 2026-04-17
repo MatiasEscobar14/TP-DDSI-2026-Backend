@@ -18,23 +18,25 @@ public class PersonaJuridica {
     @Setter
     private Rubro rubro;
     @Setter
-    private TipoDoc tipoDoc;
+    private TipoDoc tipoDocumento;
     @Setter
     private String nroDocumento;
     private List<Contacto> contactos;
     private List<PersonaHumana> representantes;
 
     public PersonaJuridica(String razonSocial,
-                           TipoDoc tipoDoc,
+                           TipoDoc tipoDocumento,
                            String nroDocumento) {
         this.razonSocial = razonSocial;
-        this.tipoDoc = tipoDoc;
+        this.tipoDocumento = tipoDocumento;
         this.nroDocumento = nroDocumento;
         this.contactos = new ArrayList<>();
     }
 
-    public void addContacts(Contacto ... contacts){
-        this.contactos.addAll(List.of(contacts));
+    public void addContact(Contacto contacto) {
+        if (contacto != null) {
+            this.contactos.add(contacto);
+        }
     }
 
 }

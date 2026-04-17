@@ -44,7 +44,7 @@ public class CSVReader implements IDataReader {
         RegistroDonanteDTO dto = new RegistroDonanteDTO();
 
         dto.setTipoPersona(record.get("TipoPersona"));
-        dto.setTipoDoc(record.get("TipoDoc"));
+        dto.setTipoDocumento(record.get("TipoDoc"));
         dto.setDocumento(record.get("Documento"));
         dto.setNombreORazonSocial(record.get("Nombre/Razón Social"));
         dto.setEmail(record.get("Email"));
