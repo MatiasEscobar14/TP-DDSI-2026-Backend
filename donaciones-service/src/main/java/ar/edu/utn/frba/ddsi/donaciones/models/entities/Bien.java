@@ -11,11 +11,20 @@ import java.time.LocalDate;
 public class Bien {
     @Setter
     private String descripcion;
-
     private String foto;
     private Categoria categoria;
     private Estado estado;
     private LocalDate fecVenc;
+    @Setter
     private Unidad unidad;
+    @Setter
     private Integer cantidad;
+
+    public Bien(String descripcion,
+                Unidad unidad,
+                Integer cantidad){
+        this.descripcion = descripcion;
+        this.unidad = unidad;
+        this.cantidad = cantidad;
+    }
 }

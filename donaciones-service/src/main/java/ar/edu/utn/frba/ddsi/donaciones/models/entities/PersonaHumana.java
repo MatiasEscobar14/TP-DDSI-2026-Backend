@@ -19,7 +19,7 @@ public class PersonaHumana {
     @Setter
     private TipoDoc tipoDocumento;
     @Setter
-    private Integer nroDocumento;
+    private String nroDocumento;
     @Setter
     private Genero genero;
     @Setter

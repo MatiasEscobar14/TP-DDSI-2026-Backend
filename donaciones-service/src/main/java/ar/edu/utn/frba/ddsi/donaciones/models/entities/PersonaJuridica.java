@@ -19,7 +19,7 @@ public class PersonaJuridica {
     @Setter
     private TipoDoc tipoDoc;
     @Setter
-    private Integer nroDocumento;
+    private String nroDocumento;
     private List<Contacto> contactos;
     private List<PersonaHumana> representantes;
 

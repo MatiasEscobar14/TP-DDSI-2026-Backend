@@ -9,7 +9,7 @@ import java.util.List;
 public class EntidadBeneficiaria {
     private String razonSocial;
     private Ubicacion ubicacion;
-    //private contactosRepresentantes : List<Contacto>
+    private List<Contacto> contactosRepresentantes;
     private List<Necesidad> necesidadesPendientes;
     private List<Necesidad> necesidadesCompletadas;
 }
