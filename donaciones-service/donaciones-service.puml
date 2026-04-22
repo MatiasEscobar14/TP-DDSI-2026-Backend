@@ -1,0 +1,174 @@
+@startuml
+Humana --> TipoDoc
+Humana --> Genero
+Humana --> "1..*" Contacto
+Humana --> Ubicacion
+
+Juridica --> TipoOrganizacion
+Juridica --> "1..*" Contacto
+Juridica --> "1..*" Humana
+Juridica --> "1" Rubro
+
+Contacto --> TipoContacto
+
+Donacion --> "1..*" Bien
+Donacion --> Humana
+Donacion --> Juridica
+
+Bien --> "1" Categoria
+Bien --> Estado
+Bien --> Unidad
+
+Categoria --> "1..*" SubCategoria
+
+EntidadBeneficiaria --> "1..*" Contacto
+EntidadBeneficiaria --> "0..*" Necesidad
+EntidadBeneficiaria --> Ubicacion
+
+Necesidad --> "1" SubCategoria
+Necesidad --> TipoNecesidad
+
+IDataReader ..left> RegistroDonanteDTO
+
+class Humana {
+    - nombre : String
+    - apellido : String
+    - edad : Integer
+    - tipoDocumento : TipoDoc
+    - numDocumento : Integer
+    - genero : Genero
+    - ubicacion : Ubicacion
+    - contactos : List<Contacto>
+}
+
+class Juridica {
+   - razonSocial : String
+   - tipoOrganizacion : TipoOrganizacion
+   - rubro : Rubro
+   - contactos : List<Contacto>
+   - representantes : List<Humana>
+}
+
+class Ubicacion{
+    - pais : String
+    - provincia : String
+    - ciudad : String
+    - codigoPostal : String
+    - direccion : String
+    - latitud : String
+    - longitud : String
+}
+
+enum Rubro {
+    AGRICULTARIA
+    GANADERIA
+    CAZA
+    ETC
+}
+
+enum TipoDoc {
+    DNI
+    PASAPORTE
+    CEDULA
+}
+
+enum Genero {
+    MASCULINO
+    FEMENINO
+    X
+}
+
+class Contacto {
+    - tipoContacto : TipoContacto
+    - detalle : String
+    - predeterminado : Boolean
+}
+
+enum TipoContacto {
+    CORREO
+    TELEFONO
+    WHATSAPP
+}
+
+enum TipoOrganizacion {
+    GUBERNAMENTAL
+    ONG
+    EMPRESA
+    INSTITUCION
+}
+
+class Donacion {
+    - bienes : List<Bien>
+    - descripcion : String
+    - donanteHumano : Humana
+    - donanteJuridico : Juridica
+}
+
+class Bien {
+    - descripcion : String
+    - foto : String
+    - categoria : Categoria
+    - estado : Estado
+    - fecVenc : LocalDate
+    - unidad : Unidad
+    - cantidad : Integer
+}
+
+class Categoria {
+    - nombre : String
+    - subCategorias : List<SubCategoria>
+}
+
+class SubCategoria {
+    - nombre : String
+}
+
+enum Estado {
+    USADO
+    NUEVO
+}
+
+enum Unidad {
+    KILOGRAMO
+    GRAMO
+    UNIDAD
+}
+
+class EntidadBeneficiaria {
+    - razonSocial : String
+    - ubicacion : Ubicacion
+    - contactosRepresentantes : List<Contacto>
+    - necesidadesPendientes : List<Necesidad>
+    - necesidadesCompletadas : List<Necesidad>
+}
+
+class Necesidad {
+    - subcategoria : SubCategoria
+    - frecuenciaEnDias : Integer
+    - descripcion : String
+    - tipoNecesidad : TipoNecesidad
+    - completada : Boolean
+}
+
+enum TipoNecesidad {
+    RECURRENTE
+    EXTRAORDINARIA
+}
+
+interface IDataReader {
+    + leerDatos(inputStream : InputStream) : List<RegistroDonanteDTO>
+}
+
+class CSVReader implements IDataReader{
+    + leerDatos(inputStream : InputStream) : List<RegistroDonanteDTO>
+}
+
+class RegistroDonanteDTO {
+    - tipoPersona : String
+    - tipoDoc : String
+    - documento : String
+    - nombreORazonSocial : String
+    - email : String
+    - telefono : String
+}
+@enduml
