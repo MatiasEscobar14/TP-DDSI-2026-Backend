@@ -8,16 +8,18 @@ Juridica --> TipoOrganizacion
 Juridica --> "1..*" Contacto
 Juridica --> "1..*" Humana
 Juridica --> "1" Rubro
+Juridica --> TipoDoc
 
 Contacto --> TipoContacto
 
 Donacion --> "1..*" Bien
 Donacion --> Humana
 Donacion --> Juridica
+Donacion --> SubCategoria
 
-Bien --> "1" Categoria
-Bien --> Estado
+Bien --> SubCategoria
 Bien --> Unidad
+Bien --> Foto
 
 Categoria --> "1..*" SubCategoria
 
@@ -33,7 +35,7 @@ IDataReader ..left> RegistroDonanteDTO
 class Humana {
     - nombre : String
     - apellido : String
-    - edad : Integer
+    - fechaDeNacimiento : LocalDate
     - tipoDocumento : TipoDoc
     - numDocumento : Integer
     - genero : Genero
@@ -44,6 +46,8 @@ class Humana {
 class Juridica {
    - razonSocial : String
    - tipoOrganizacion : TipoOrganizacion
+   - tipoDocumento : TipoDoc
+   - numDocumento : Integer
    - rubro : Rubro
    - contactos : List<Contacto>
    - representantes : List<Humana>
@@ -99,6 +103,7 @@ enum TipoOrganizacion {
 
 class Donacion {
     - bienes : List<Bien>
+    - subCategoria : SubCategoria
     - descripcion : String
     - donanteHumano : Humana
     - donanteJuridico : Juridica
@@ -106,12 +111,20 @@ class Donacion {
 
 class Bien {
     - descripcion : String
-    - foto : String
-    - categoria : Categoria
-    - estado : Estado
+    - foto : Foto
+    - subCategoria : SubCategoria
+    - estaUsado : Boolean
     - fecVenc : LocalDate
     - unidad : Unidad
     - cantidad : Integer
+}
+
+class Foto{
+    - link : String
+    - descripcion : String
+    - tamanio : String
+    - extension : String
+    - fechaDeCarga : LocalDateTime
 }
 
 class Categoria {
@@ -121,11 +134,6 @@ class Categoria {
 
 class SubCategoria {
     - nombre : String
-}
-
-enum Estado {
-    USADO
-    NUEVO
 }
 
 enum Unidad {
@@ -138,8 +146,7 @@ class EntidadBeneficiaria {
     - razonSocial : String
     - ubicacion : Ubicacion
     - contactosRepresentantes : List<Contacto>
-    - necesidadesPendientes : List<Necesidad>
-    - necesidadesCompletadas : List<Necesidad>
+    - necesidades : List<Necesidad>
 }
 
 class Necesidad {
