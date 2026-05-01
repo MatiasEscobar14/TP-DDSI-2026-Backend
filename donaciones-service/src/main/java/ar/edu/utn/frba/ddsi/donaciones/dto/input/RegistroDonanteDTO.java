@@ -12,7 +12,7 @@ public class RegistroDonanteDTO {
   String nombreORazonSocial;
   String email;
   String telefono;
-
+//TODO
   public boolean isAnyNull() {
     return Stream.of(tipoPersona, tipoDocumento, documento, nombreORazonSocial, email, telefono)
             .anyMatch(v -> v == null || v.trim().isEmpty());
