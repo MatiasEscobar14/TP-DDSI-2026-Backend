@@ -22,7 +22,7 @@ public class PersonaJuridica {
     @Setter
     private String nroDocumento;
     private List<Contacto> contactos;
-    private List<PersonaHumana> representantes;
+    private List<Representante> representantes;
 
     public PersonaJuridica(String razonSocial,
                            TipoDoc tipoDocumento,

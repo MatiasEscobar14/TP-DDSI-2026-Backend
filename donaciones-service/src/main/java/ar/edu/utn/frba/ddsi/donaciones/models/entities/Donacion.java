@@ -8,4 +8,5 @@ public class Donacion {
     private String descripcion;
     private PersonaHumana donanteHumano;
     private PersonaJuridica donanteJuridico;
+    private Representante representante;
 }

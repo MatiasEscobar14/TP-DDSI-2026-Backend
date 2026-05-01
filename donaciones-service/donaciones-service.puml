@@ -1,4 +1,5 @@
 @startuml
+
 Humana --> TipoDoc
 Humana --> Genero
 Humana --> "1..*" Contacto
@@ -6,16 +7,20 @@ Humana --> Ubicacion
 
 Juridica --> TipoOrganizacion
 Juridica --> "1..*" Contacto
-Juridica --> "1..*" Humana
 Juridica --> "1" Rubro
 Juridica --> TipoDoc
 
 Contacto --> TipoContacto
+Representante --> Humana
+Representante --> Juridica
+
 
 Donacion --> "1..*" Bien
 Donacion --> Humana
 Donacion --> Juridica
 Donacion --> SubCategoria
+Donacion --> Representante
+SeparadorDonacion --> Donacion
 
 Bien --> SubCategoria
 Bien --> Unidad
@@ -32,6 +37,10 @@ Necesidad --> TipoNecesidad
 
 IDataReader ..left> RegistroDonanteDTO
 
+class Representante{
+    - personaHumana: Humana
+    - personasJuridicas: List<Juridica>
+}
 class Humana {
     - nombre : String
     - apellido : String
@@ -50,7 +59,7 @@ class Juridica {
    - numDocumento : Integer
    - rubro : Rubro
    - contactos : List<Contacto>
-   - representantes : List<Humana>
+   - representantes : List<Representante>
 }
 
 class Ubicacion{
@@ -100,13 +109,16 @@ enum TipoOrganizacion {
     EMPRESA
     INSTITUCION
 }
-
+class SeparadorDonacion{
+    separarDonacion(donacionDto): List<Donacion>
+}
 class Donacion {
     - bienes : List<Bien>
     - subCategoria : SubCategoria
     - descripcion : String
     - donanteHumano : Humana
     - donanteJuridico : Juridica
+    - representante : Representante
 }
 
 class Bien {
