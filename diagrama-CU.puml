@@ -1,0 +1,46 @@
+@startuml
+left to right direction
+
+actor Donante
+actor "Donante Humano" as Humana
+actor "Donante Jurídico" as Juridico
+actor Visitante
+
+Humana --|> Donante
+Juridico --|> Donante
+
+actor EntidadBeneficiaria
+actor Admin
+rectangle DonaTrack {
+    Visitante --> (Explorar información de la plataforma)
+
+    Donante --> (Registrarse)
+    Donante --> (Iniciar sesión)
+    Donante --> (Filtrar donaciones)
+    (Filtrar donaciones) .> (Ver donaciones) : <<include>>
+    Donante --> (Explorar entidades beneficiarias)
+    Humana --> (Consultar incentivos)
+    Humana --> (Consultar misiones e insignias)
+    Donante --> (Consultar notificaciones)
+    Donante --> (Visualizar entregas en un mapa)
+    (Visualizar entregas en un mapa) .> (Consultar detalle de donación) : <<extend>>
+
+    (Registrarse) <-- EntidadBeneficiaria
+    (Iniciar sesión) <-- EntidadBeneficiaria
+    (Ver donaciones) <-- EntidadBeneficiaria
+    (Registrar necesidades) <-- EntidadBeneficiaria
+    (Consultar estado de donaciones) <-- EntidadBeneficiaria
+    (Confirmar recepción de una donación) <-- EntidadBeneficiaria
+    (Confirmar recepción de una donación) .> (Adjuntar foto de confirmación) : <<extend>>
+    (Consultar notificaciones) <-- EntidadBeneficiaria
+    (Visualizar entregas en un mapa) <-- EntidadBeneficiaria
+
+    (Iniciar sesión) <-- Admin
+    (Gestionar donaciones) <-- Admin
+    (Actualizar estado de las donaciones) <-- Admin
+    (Asignar donación a entidad beneficiaria) <-- Admin
+    (Administrar los camiones disponibles) <-- Admin
+    (Visualizar rankings) <-- Admin
+    (Importar donantes) <-- Admin
+}
+@enduml

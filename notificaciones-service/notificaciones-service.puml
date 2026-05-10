@@ -1,0 +1,44 @@
+@startuml
+
+Notificador --> IEstrategiaNotificador
+Notificador --> "*" Notificacion
+
+Notificacion --> "1" MedioNotificacion
+
+class Notificador {
+    - estrategiaNotificador : IEstrategiaNotificador
+    - notificacionesPendientes : List<Notificacion>
+    - notificacionesCompletadas : List<Notificacion>
+    + notificarUsuario( notificacion : Notificacion ) : Boolean
+}
+
+interface IEstrategiaNotificador {
+    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+}
+
+class NotificadorCorreo implements IEstrategiaNotificador {
+    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+}
+
+class NotificadorSMS implements IEstrategiaNotificador {
+    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+}
+
+class NotificadorWpp implements IEstrategiaNotificador {
+    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+}
+
+class Notificacion {
+    - destinatario : Long
+    - mensaje : String
+    - medioNotificacion : MedioNotificacion
+    - completado : Boolean
+}
+
+enum MedioNotificacion {
+    CORREO
+    SMS
+    WHATSAPP
+}
+
+@enduml
