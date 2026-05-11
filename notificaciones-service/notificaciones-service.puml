@@ -2,30 +2,50 @@
 
 Notificador --> IEstrategiaNotificador
 Notificador --> "*" Notificacion
+Notificador ..> Destinatario
 
 Notificacion --> "1" MedioNotificacion
+
+NotificadorCorreo --> IAdapterNotificador
+
+NotificadorSMS --> IAdapterNotificador
+
+NotificadorWPP --> IAdapterNotificador
+
+AdapterCorreo --> AdaptadaCorreo
+
+AdapterSMS --> AdaptadaSMS
+
+AdapterWPP --> AdaptadaWPP
+
 
 class Notificador {
     - estrategiaNotificador : IEstrategiaNotificador
     - notificacionesPendientes : List<Notificacion>
     - notificacionesCompletadas : List<Notificacion>
-    + notificarUsuario( notificacion : Notificacion ) : Boolean
+    + notificarUsuario( destinatario : Destinatario, notificacion : Notificacion ) : Boolean
 }
 
 interface IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
 }
 
 class NotificadorCorreo implements IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+    - adapterCorreo : IAdapterNotificador
+
+    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
 }
 
 class NotificadorSMS implements IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+    - adapterSMS : IAdapterNotificador
+
+    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
 }
 
-class NotificadorWpp implements IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+class NotificadorWPP implements IEstrategiaNotificador {
+    - adapterWPP : IAdapterNotificador
+
+    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
 }
 
 class Notificacion {
@@ -40,5 +60,43 @@ enum MedioNotificacion {
     SMS
     WHATSAPP
 }
+
+class Destinatario {
+    - nombre : String
+    - apellido : String
+    - contacto : String
+}
+
+interface IAdapterNotificador {
+    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+}
+
+class AdapterCorreo implements IAdapterNotificador {
+    - adaptadaCorreo : AdaptadaCorreo
+
+    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+}
+
+class AdapterSMS implements IAdapterNotificador {
+    - adaptadaSMS : AdaptadaSMS
+
+    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+}
+
+class AdapterWPP implements IAdapterNotificador {
+    - adaptadaWPP : AdaptadaWPP
+
+    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+}
+
+class AdaptadaCorreo {
+}
+
+class AdaptadaSMS {
+}
+
+class AdaptadaWPP {
+}
+
 
 @enduml

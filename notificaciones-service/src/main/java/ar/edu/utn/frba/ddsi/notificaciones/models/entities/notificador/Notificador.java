@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificador;
 
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion.IEstrategiaNotificador;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import lombok.Getter;
@@ -29,8 +30,8 @@ public class Notificador {
         this.notificacionesCompletadas.add(notificacion);
     }
 
-    public Boolean notificarUsuario(Notificacion notificacion) {
-        Boolean resultado = this.estrategiaNotificador.notificarUsuario(notificacion.getDestinatario(), notificacion.getMensaje());
+    public Boolean notificarUsuario(Destinatario destinatario, Notificacion notificacion) {
+        Boolean resultado = this.estrategiaNotificador.notificarUsuario(destinatario, notificacion.getMensaje());
 
         if (!resultado) {
             // exception
