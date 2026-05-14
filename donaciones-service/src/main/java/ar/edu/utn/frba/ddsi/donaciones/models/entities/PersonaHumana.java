@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
+import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoPersona;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -41,4 +42,5 @@ public class PersonaHumana {
             this.contactos.add(contacto);
         }
     }
+
 }
