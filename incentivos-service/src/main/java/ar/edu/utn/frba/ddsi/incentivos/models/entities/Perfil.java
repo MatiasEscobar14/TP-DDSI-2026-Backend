@@ -1,33 +1,26 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
+
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
 import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoPersona;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-
 public class Perfil {
     private String alias;
     private TipoPersona tipo;
     private Integer puntuacion;
+    private List<Mision> misiones;
+    private List<Insignia> insignias;
 
-
-    public Perfil(PersonaHumana persona) {
-        this.alias = persona.getNombre()+" "+persona.getApellido();
-        this.tipo = TipoPersona.HUMANA;
-        this.puntuacion = calcularPuntuacion(persona);
-}
-
-    public Perfil(PersonaJuridica persona){
-        this.alias = persona.getRazonSocial();
-        this.tipo = TipoPersona.JURIDICA;
-        this.puntuacion = calcularPuntuacion(persona);
-
+    public Perfil(RegistroDonanteDTO donante) {
+        this.alias = donante.getNombreORazonSocial();
+        this.tipo = TipoPersona.valueOf(donante.getTipoPersona().toUpperCase());
+        this.puntuacion = calcularPuntuacion(donante);
     }
 
-    private Integer calcularPuntuacion(PersonaHumana persona) {
-            donaciones=donacionesRepository.getDonaciones(persona);
-
-                    }}
+    private Integer calcularPuntuacion(RegistroDonanteDTO donante) {
+       
+    }
+}
