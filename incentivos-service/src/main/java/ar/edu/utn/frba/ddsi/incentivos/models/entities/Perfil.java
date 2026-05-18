@@ -15,15 +15,19 @@ public class Perfil {
 
 
     public Perfil(PersonaHumana persona) {
-        alias = persona.getNombre()+" "+persona.getApellido();
-        tipo = TipoPersona.HUMANA;
-        puntuacion = 0;
+        this.alias = persona.getNombre()+" "+persona.getApellido();
+        this.tipo = TipoPersona.HUMANA;
+        this.puntuacion = calcularPuntuacion(persona);
 }
 
     public Perfil(PersonaJuridica persona){
-        alias = persona.getRazonSocial();
-        tipo = TipoPersona.JURIDICA;
-        puntuacion = 0;
+        this.alias = persona.getRazonSocial();
+        this.tipo = TipoPersona.JURIDICA;
+        this.puntuacion = calcularPuntuacion(persona);
 
     }
-                    }
+
+    private Integer calcularPuntuacion(PersonaHumana persona) {
+            donaciones=donacionesRepository.getDonaciones(persona);
+
+                    }}
