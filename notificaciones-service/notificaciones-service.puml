@@ -6,11 +6,11 @@ Notificador ..> Destinatario
 
 Notificacion --> "1" MedioNotificacion
 
-NotificadorCorreo --> IAdapterNotificador
+EstrategiaNotificadorCorreo --> IAdapterNotificador
 
-NotificadorSMS --> IAdapterNotificador
+EstrategiaNotificadorSMS --> IAdapterNotificador
 
-NotificadorWPP --> IAdapterNotificador
+EstrategiaNotificadorWPP --> IAdapterNotificador
 
 AdapterCorreo --> AdaptadaCorreo
 
@@ -27,29 +27,30 @@ class Notificador {
 }
 
 interface IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
+    + notificarUsuario( destinatario : Destinatario, asunto: String, mensaje : String ) : Boolean
 }
 
-class NotificadorCorreo implements IEstrategiaNotificador {
+class EstrategiaNotificadorCorreo implements IEstrategiaNotificador {
     - adapterCorreo : IAdapterNotificador
 
-    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
+    + notificarUsuario( destinatario : Destinatario, asunto: String, mensaje : String ) : Boolean
 }
 
-class NotificadorSMS implements IEstrategiaNotificador {
+class EstrategiaNotificadorSMS implements IEstrategiaNotificador {
     - adapterSMS : IAdapterNotificador
 
-    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
+    + notificarUsuario( destinatario : Destinatario, asunto: String, mensaje : String ) : Boolean
 }
 
-class NotificadorWPP implements IEstrategiaNotificador {
+class EstrategiaNotificadorWPP implements IEstrategiaNotificador {
     - adapterWPP : IAdapterNotificador
 
-    + notificarUsuario( destinatario : Destinatario, mensaje : String ) : Boolean
+    + notificarUsuario( destinatario : Destinatario, asunto: String, mensaje : String ) : Boolean
 }
 
 class Notificacion {
     - destinatario : Long
+    - asunto: String
     - mensaje : String
     - medioNotificacion : MedioNotificacion
     - completado : Boolean
@@ -68,29 +69,32 @@ class Destinatario {
 }
 
 interface IAdapterNotificador {
-    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+    + notificar(destinatario: Destinatario, asunto: String, mensaje: String) : Boolean
 }
 
 class AdapterCorreo implements IAdapterNotificador {
     - adaptadaCorreo : AdaptadaCorreo
 
-    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+    + notificar(destinatario: Destinatario, asunto: String, mensaje: String) : Boolean
 }
 
 class AdapterSMS implements IAdapterNotificador {
     - adaptadaSMS : AdaptadaSMS
 
-    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+    + notificar(destinatario: Destinatario, asunto: String, mensaje: String) : Boolean
 }
 
 class AdapterWPP implements IAdapterNotificador {
     - adaptadaWPP : AdaptadaWPP
 
-    + notificar(destinatario: Destinatario, mensaje: String) : Boolean
+    + notificar(destinatario: Destinatario, asunto: String, mensaje: String) : Boolean
 }
 
 class AdaptadaCorreo {
-    + enviarCorreo(destinatario: Destinatario, mensaje: String): Boolean
+    - apiKey: String
+    - fromEmail: String
+
+    + enviarCorreo(destinatario: Destinatario, asunto: String, mensaje: String): Boolean
 }
 
 class AdaptadaSMS {

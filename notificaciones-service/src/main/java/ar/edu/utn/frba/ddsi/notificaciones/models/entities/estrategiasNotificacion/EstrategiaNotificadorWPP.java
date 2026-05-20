@@ -3,16 +3,16 @@ package ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificac
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.IAdapterNotificador;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 
-public class NotificadorWPP implements IEstrategiaNotificador {
+public class EstrategiaNotificadorWPP implements IEstrategiaNotificador {
 
     private IAdapterNotificador adapterWPP;
 
-    public NotificadorWPP(IAdapterNotificador adapterWPP) {
+    public EstrategiaNotificadorWPP(IAdapterNotificador adapterWPP) {
         this.adapterWPP = adapterWPP;
     }
 
     @Override
-    public Boolean notificarUsuario(Destinatario destinatario, String mensaje) {
-        return this.adapterWPP.notificar(destinatario, mensaje);
+    public Boolean notificarUsuario(Destinatario destinatario, String asunto, String mensaje) {
+        return this.adapterWPP.notificar(destinatario, asunto, mensaje);
     }
 }

@@ -31,10 +31,10 @@ public class Notificador {
     }
 
     public Boolean notificarUsuario(Destinatario destinatario, Notificacion notificacion) {
-        Boolean resultado = this.estrategiaNotificador.notificarUsuario(destinatario, notificacion.getMensaje());
+        Boolean resultado = this.estrategiaNotificador.notificarUsuario(destinatario, notificacion.getAsunto(), notificacion.getMensaje());
 
         if (!resultado) {
-            // exception
+            // TODO
         }
 
         this.notificacionCompletada(notificacion);

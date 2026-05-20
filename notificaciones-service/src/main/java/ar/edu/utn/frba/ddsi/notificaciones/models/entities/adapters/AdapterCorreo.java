@@ -12,7 +12,7 @@ public class AdapterCorreo implements IAdapterNotificador{
     }
 
     @Override
-    public Boolean notificar(Destinatario destinatario, String mensaje) {
-        return adaptadaCorreo.enviarCorreo(destinatario, mensaje);
+    public Boolean notificar(Destinatario destinatario, String asunto, String mensaje) {
+        return adaptadaCorreo.enviarCorreo(destinatario, asunto, mensaje);
     }
 }

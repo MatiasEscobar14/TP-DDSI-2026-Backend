@@ -6,13 +6,15 @@ import lombok.Setter;
 @Getter
 public class Notificacion {
     private Long destinatario;
+    private String asunto;
     private String mensaje;
     private MedioNotificacion medioNotificacion;
     @Setter
     private Boolean completado;
 
-    public Notificacion(Long destinatario, String mensaje, MedioNotificacion medioNotificacion) {
+    public Notificacion(Long destinatario, String asunto, String mensaje, MedioNotificacion medioNotificacion) {
         this.destinatario = destinatario;
+        this.asunto = asunto;
         this.mensaje = mensaje;
         this.medioNotificacion = medioNotificacion;
         this.completado = false;
