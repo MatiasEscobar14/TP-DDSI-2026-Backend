@@ -90,12 +90,23 @@ class AdapterWPP implements IAdapterNotificador {
 }
 
 class AdaptadaCorreo {
+    + enviarCorreo(destinatario: Destinatario, mensaje: String): Boolean
 }
 
 class AdaptadaSMS {
+    - accountSid: String
+    - authToken: String
+    - fromNumber: String
+
+    + enviarSMS(destinatario: Destinatario, mensaje: String): Boolean
 }
 
 class AdaptadaWPP {
+    - accountSid: String
+    - authToken: String
+    - fromNumber: String
+
+    + enviarWPP(destinatario: Destinatario, mensaje: String): Boolean
 }
 
 

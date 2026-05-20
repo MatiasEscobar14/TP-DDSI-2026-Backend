@@ -1,11 +1,21 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificador;
 
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.AdaptadaWPP;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.AdapterCorreo;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.AdapterSMS;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.AdapterWPP;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion.IEstrategiaNotificador;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion.NotificadorCorreo;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion.NotificadorSMS;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion.NotificadorWPP;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.MedioNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
 import static org.mockito.Mockito.*;
 
 class NotificadorTest {
@@ -54,7 +64,7 @@ class NotificadorTest {
 
         IEstrategiaNotificador estrategiaNotificador = mock(IEstrategiaNotificador.class);
 
-        Destinatario destinatario = new Destinatario("jose", "carmona", "asd@gmail.com");
+        Destinatario destinatario = new Destinatario("jose", "carmona", "+11111");
 
         when(estrategiaNotificador.notificarUsuario(destinatario, notificacion.getMensaje())).thenReturn(true);
 

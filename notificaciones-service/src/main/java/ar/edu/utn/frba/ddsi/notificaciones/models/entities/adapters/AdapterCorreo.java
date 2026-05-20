@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
+import org.springframework.stereotype.Component;
 
+@Component
 public class AdapterCorreo implements IAdapterNotificador{
     private AdaptadaCorreo adaptadaCorreo;
 
@@ -11,6 +13,6 @@ public class AdapterCorreo implements IAdapterNotificador{
 
     @Override
     public Boolean notificar(Destinatario destinatario, String mensaje) {
-        return null;
+        return adaptadaCorreo.enviarCorreo(destinatario, mensaje);
     }
 }
