@@ -2,9 +2,11 @@
 
 Notificador --> IEstrategiaNotificador
 Notificador --> "*" Notificacion
-Notificador ..> Destinatario
 
 Notificacion --> "1" MedioNotificacion
+Notificacion --> "1" Destinatario
+
+IEstrategiaNotificador ..> Destinatario
 
 EstrategiaNotificadorCorreo --> IAdapterNotificador
 
@@ -23,7 +25,7 @@ class Notificador {
     - estrategiaNotificador : IEstrategiaNotificador
     - notificacionesPendientes : List<Notificacion>
     - notificacionesCompletadas : List<Notificacion>
-    + notificarUsuario( destinatario : Destinatario, notificacion : Notificacion ) : Boolean
+    + notificarUsuario( notificacion : Notificacion ) : Boolean
 }
 
 interface IEstrategiaNotificador {
@@ -49,7 +51,8 @@ class EstrategiaNotificadorWPP implements IEstrategiaNotificador {
 }
 
 class Notificacion {
-    - destinatario : Long
+    - id: Long
+    - destinatario : Destinatario
     - asunto: String
     - mensaje : String
     - medioNotificacion : MedioNotificacion

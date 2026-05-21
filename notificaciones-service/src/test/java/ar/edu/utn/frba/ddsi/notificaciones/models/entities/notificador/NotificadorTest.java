@@ -13,11 +13,11 @@ class NotificadorTest {
 
     @Test
     public void notificadorTestCorreo() {
-        Notificacion notificacion = new Notificacion(1L, "Notificacion importante", "Hola!", MedioNotificacion.CORREO);
+        Destinatario destinatario = new Destinatario("jose", "asd@gmail.com");
+
+        Notificacion notificacion = new Notificacion(destinatario, "Notificacion importante", "Hola!", MedioNotificacion.CORREO);
 
         IEstrategiaNotificador estrategiaNotificador = mock(IEstrategiaNotificador.class);
-
-        Destinatario destinatario = new Destinatario("jose", "carmona", "asd@gmail.com");
 
         when(estrategiaNotificador.notificarUsuario(destinatario, notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
 
@@ -27,16 +27,16 @@ class NotificadorTest {
 
         Notificacion notificacion1 = notificador.getNotificacionesPendientes().getFirst();
 
-        Assertions.assertTrue(notificador.notificarUsuario(destinatario, notificacion1));
+        Assertions.assertTrue(notificador.notificarUsuario(notificacion1));
     }
 
     @Test
     public void notificadorTestSMS() {
-        Notificacion notificacion = new Notificacion(1L, "Notificacion importante", "Hola!", MedioNotificacion.SMS);
+        Destinatario destinatario = new Destinatario("jose", "+111");
+
+        Notificacion notificacion = new Notificacion(destinatario, "Notificacion importante", "Hola!", MedioNotificacion.SMS);
 
         IEstrategiaNotificador estrategiaNotificador = mock(IEstrategiaNotificador.class);
-
-        Destinatario destinatario = new Destinatario("jose", "carmona", "asd@gmail.com");
 
         when(estrategiaNotificador.notificarUsuario(destinatario, notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
 
@@ -46,16 +46,16 @@ class NotificadorTest {
 
         Notificacion notificacion1 = notificador.getNotificacionesPendientes().getFirst();
 
-        Assertions.assertTrue(notificador.notificarUsuario(destinatario, notificacion1));
+        Assertions.assertTrue(notificador.notificarUsuario(notificacion1));
     }
 
     @Test
     public void notificadorTestWPP() {
-        Notificacion notificacion = new Notificacion(1L,"Notificacion importante", "Hola!", MedioNotificacion.WHATSAPP);
+        Destinatario destinatario = new Destinatario("jose", "+11111");
+
+        Notificacion notificacion = new Notificacion(destinatario,"Notificacion importante", "Hola!", MedioNotificacion.WHATSAPP);
 
         IEstrategiaNotificador estrategiaNotificador = mock(IEstrategiaNotificador.class);
-
-        Destinatario destinatario = new Destinatario("jose", "carmona", "+11111");
 
         when(estrategiaNotificador.notificarUsuario(destinatario, notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
 
@@ -65,6 +65,6 @@ class NotificadorTest {
 
         Notificacion notificacion1 = notificador.getNotificacionesPendientes().getFirst();
 
-        Assertions.assertTrue(notificador.notificarUsuario(destinatario, notificacion1));
+        Assertions.assertTrue(notificador.notificarUsuario(notificacion1));
     }
 }
