@@ -37,8 +37,8 @@ Necesidad --> TipoNecesidad
 
 IDataReader ..left> RegistroDonanteDTO
 
-ProcesoMatchmaking --> IEstrategiaAlgoritmo
-ProcesoMatchmaking --> ResultadoMatchmaking
+ProcesoMatchmaking -->"1..*" IAlgoritmo
+
 class Representante{
     - personaHumana: Humana
     - personasJuridicas: List<Juridica>
@@ -163,24 +163,19 @@ class EntidadBeneficiaria {
     - necesidades : List<Necesidad>
 }
 class ProcesoMatchmaking{
-    - algortimos : List<IEstrategiaAlgoritmo>
-    + procesarAsignacion(donacion : Donacion, entidades : List <EntidadBeneficiaria>) : ResultadoMatchmaking
+    - algortimos : List<IAlgoritmo>
+    + procesarAsignacion(donacion : Donacion, entidades : List <EntidadBeneficiaria>) : List<EntidadBeneficiaria>
+    + consolidadResultados(List<List<EntidadBeneficiaria>>): List<EntidadBeneficiaria
 }
 
-class ResultadoMatchmaking{
-    - propuestasPorAlgoritmo : Map<IEstrategiaAlgoritmo,List <EntidadBeneficiaria>>
-    + agregarResultado(algoritmo: IEstrategiaAlgoritmo,entidades : List<EntidadBeneficiaria>): void
-    + obtenerSugerenciasFiltradas(): List<EntidadBeneficiaria>
-}
-
-interface IEstrategiaAlgoritmo{
+interface IAlgoritmo{
     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
 }
 
-class CompatibilidadSemantica implements IEstrategiaAlgoritmo{
+class CompatibilidadSemantica implements IAlgoritmo{
      + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
 }
-class PrioridadSubAtendidos implements IEstrategiaAlgoritmo{
+class PrioridadSubAtendidos implements IAlgoritmo{
      + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
 }
 
