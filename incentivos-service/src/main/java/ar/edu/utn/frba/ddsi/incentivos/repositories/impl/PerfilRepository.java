@@ -1,6 +1,5 @@
-package ar.edu.utn.frba.ddsi.incentivos.repositories;
+package ar.edu.utn.frba.ddsi.incentivos.repositories.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil;
 
 import java.util.ArrayList;

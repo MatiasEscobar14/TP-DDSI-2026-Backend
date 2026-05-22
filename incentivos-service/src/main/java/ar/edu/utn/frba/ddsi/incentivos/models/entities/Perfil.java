@@ -1,9 +1,13 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoPersona;
+import java.util.ArrayList;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -17,10 +21,27 @@ public class Perfil {
     public Perfil(RegistroDonanteDTO donante) {
         this.alias = donante.getNombreORazonSocial();
         this.tipo = TipoPersona.valueOf(donante.getTipoPersona().toUpperCase());
-        this.puntuacion = calcularPuntuacion(donante);
+        this.puntuacion = 0;
+        this.misiones = new ArrayList<>();
+        this.insignias = new ArrayList<>();
     }
 
-    private Integer calcularPuntuacion(RegistroDonanteDTO donante) {
-       
+    public void calcularPuntuacion(List<Donacion> donaciones) {
+        this.puntuacion = misiones.stream()
+                .mapToInt(m -> {
+                    m.calcularPuntos(donaciones);
+                    return m.getPuntosOtorgados();
+                })
+                .sum();
+    }
+
+    public void addMision(Mision mision){
+
+        this.misiones.add(mision);
+    }
+
+    public void addInsignia(Insignia insignia){
+
+        this.insignias.add(insignia);
     }
 }
