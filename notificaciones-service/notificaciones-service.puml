@@ -3,8 +3,9 @@
 Notificador --> IEstrategiaNotificador
 Notificador --> "*" Notificacion
 
-Notificacion --> "1" MedioNotificacion
 Notificacion --> "1" Destinatario
+Notificacion --> "1" MedioNotificacion
+Notificacion --> "1" EstadoNotificacion
 
 IEstrategiaNotificador ..> Destinatario
 
@@ -23,8 +24,8 @@ AdapterWPP --> AdaptadaWPP
 
 class Notificador {
     - estrategiaNotificador : IEstrategiaNotificador
-    - notificacionesPendientes : List<Notificacion>
     - notificacionesCompletadas : List<Notificacion>
+
     + notificarUsuario( notificacion : Notificacion ) : Boolean
 }
 
@@ -56,7 +57,15 @@ class Notificacion {
     - asunto: String
     - mensaje : String
     - medioNotificacion : MedioNotificacion
-    - completado : Boolean
+    - estado: EstadoNotificacion
+    - fechaEnvio: LocalDateTime
+}
+
+enum EstadoNotificacion {
+    PENDIENTE,
+    EN_PROCESO,
+    ENVIADA,
+    FALLIDA
 }
 
 enum MedioNotificacion {

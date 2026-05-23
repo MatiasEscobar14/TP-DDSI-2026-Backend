@@ -23,11 +23,7 @@ class NotificadorTest {
 
         Notificador notificador = new Notificador(estrategiaNotificador);
 
-        notificador.agregarNotificacion(notificacion);
-
-        Notificacion notificacion1 = notificador.getNotificacionesPendientes().getFirst();
-
-        Assertions.assertTrue(notificador.notificarUsuario(notificacion1));
+        Assertions.assertTrue(notificador.notificarUsuario(notificacion));
     }
 
     @Test
@@ -42,11 +38,7 @@ class NotificadorTest {
 
         Notificador notificador = new Notificador(estrategiaNotificador);
 
-        notificador.agregarNotificacion(notificacion);
-
-        Notificacion notificacion1 = notificador.getNotificacionesPendientes().getFirst();
-
-        Assertions.assertTrue(notificador.notificarUsuario(notificacion1));
+        Assertions.assertTrue(notificador.notificarUsuario(notificacion));
     }
 
     @Test
@@ -61,10 +53,6 @@ class NotificadorTest {
 
         Notificador notificador = new Notificador(estrategiaNotificador);
 
-        notificador.agregarNotificacion(notificacion);
-
-        Notificacion notificacion1 = notificador.getNotificacionesPendientes().getFirst();
-
-        Assertions.assertTrue(notificador.notificarUsuario(notificacion1));
+        Assertions.assertTrue(notificador.notificarUsuario(notificacion));
     }
 }

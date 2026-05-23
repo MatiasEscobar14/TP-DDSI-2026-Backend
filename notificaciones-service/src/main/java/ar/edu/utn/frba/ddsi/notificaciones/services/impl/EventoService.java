@@ -2,18 +2,28 @@ package ar.edu.utn.frba.ddsi.notificaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.notificaciones.dto.*;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.MedioNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificador.Notificador;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.INotificacionRepository;
 import ar.edu.utn.frba.ddsi.notificaciones.services.IEventoService;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EventoService implements IEventoService {
 
+    private final Notificador notificadorCorreo;
+    private final Notificador notificadorSMS;
+    private final Notificador notificadorWPP;
     private final INotificacionRepository notificacionRepository;
 
-    public EventoService(INotificacionRepository notificacionRepository) {
+    public EventoService(Notificador notificadorCorreo, Notificador notificadorSMS, Notificador notificadorWPP, INotificacionRepository notificacionRepository) {
+        this.notificadorCorreo = notificadorCorreo;
+        this.notificadorSMS = notificadorSMS;
+        this.notificadorWPP = notificadorWPP;
         this.notificacionRepository = notificacionRepository;
     }
 
@@ -26,7 +36,9 @@ public class EventoService implements IEventoService {
         MedioNotificacion medio = mapearMedio(donante.medio());
 
         Notificacion notificacion = new Notificacion(destinatario, asunto, mensaje, medio);
-        this.notificacionRepository.save(notificacion);
+        notificacion = this.notificacionRepository.save(notificacion);
+
+        this.procesarEnvio(notificacion);
     }
 
     @Override
@@ -38,8 +50,9 @@ public class EventoService implements IEventoService {
         MedioNotificacion medio = mapearMedio(asignacionEntidad.getEntidad().medio());
 
         Notificacion notificacion = new Notificacion(destinatario, asunto, mensaje, medio);
-        this.notificacionRepository.save(notificacion);
+        notificacion = this.notificacionRepository.save(notificacion);
 
+        this.procesarEnvio(notificacion);
     }
 
     @Override
@@ -51,7 +64,9 @@ public class EventoService implements IEventoService {
         MedioNotificacion medio = mapearMedio(asignacionDonante.getDonante().medio());
 
         Notificacion notificacion = new Notificacion(destinatario, asunto, mensaje, medio);
-        this.notificacionRepository.save(notificacion);
+        notificacion = this.notificacionRepository.save(notificacion);
+
+        this.procesarEnvio(notificacion);
     }
 
     @Override
@@ -63,7 +78,9 @@ public class EventoService implements IEventoService {
         MedioNotificacion medio = mapearMedio(cumplimientoMision.getDonante().medio());
 
         Notificacion notificacion = new Notificacion(destinatario, asunto, mensaje, medio);
-        this.notificacionRepository.save(notificacion);
+        notificacion = this.notificacionRepository.save(notificacion);
+
+        this.procesarEnvio(notificacion);
     }
 
     @Override
@@ -75,14 +92,45 @@ public class EventoService implements IEventoService {
         MedioNotificacion medio = mapearMedio(cambioCategoria.getDonante().medio());
 
         Notificacion notificacion = new Notificacion(destinatario, asunto, mensaje, medio);
-        this.notificacionRepository.save(notificacion);
+        notificacion = this.notificacionRepository.save(notificacion);
+
+        this.procesarEnvio(notificacion);
     }
 
-    public MedioNotificacion mapearMedio(String medio) {
+    private MedioNotificacion mapearMedio(String medio) {
         return switch (medio.toLowerCase()) {
             case "correo" -> MedioNotificacion.CORREO;
             case "sms" -> MedioNotificacion.SMS;
             default -> MedioNotificacion.WHATSAPP;
         };
+    }
+
+    @Async
+    protected void procesarEnvio(Notificacion notificacion) {
+        notificacion.setEstado(EstadoNotificacion.EN_PROCESO);
+        this.notificacionRepository.save(notificacion);
+
+        MedioNotificacion medio = notificacion.getMedioNotificacion();
+        Notificador notificador;
+
+        switch(medio) {
+            case CORREO -> notificador = this.notificadorCorreo;
+            case SMS -> notificador = this.notificadorSMS;
+            default -> notificador = this.notificadorWPP;
+        }
+
+        if(notificador.notificarUsuario(notificacion)) {
+            this.notificacionRepository.save(notificacion);
+        } else {
+            notificacion.setEstado(EstadoNotificacion.FALLIDA);
+            this.notificacionRepository.save(notificacion);
+        }
+    }
+
+    @Scheduled(fixedDelay = 300000) // Cada 5 minutos
+    public void reintentarNotificacionesFallidas() {
+        this.notificacionRepository.findAll().stream()
+            .filter(n -> n.getEstado() == EstadoNotificacion.FALLIDA)
+            .forEach(this::procesarEnvio);
     }
 }

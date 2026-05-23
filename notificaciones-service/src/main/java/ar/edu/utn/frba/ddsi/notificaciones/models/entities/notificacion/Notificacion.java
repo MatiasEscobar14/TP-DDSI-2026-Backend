@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinat
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Getter
 public class Notificacion {
     @Setter
@@ -13,13 +15,15 @@ public class Notificacion {
     private String mensaje;
     private MedioNotificacion medioNotificacion;
     @Setter
-    private Boolean completado;
+    private EstadoNotificacion estado;
+    @Setter
+    private LocalDateTime fechaEnvio;
 
     public Notificacion(Destinatario destinatario, String asunto, String mensaje, MedioNotificacion medioNotificacion) {
         this.destinatario = destinatario;
         this.asunto = asunto;
         this.mensaje = mensaje;
         this.medioNotificacion = medioNotificacion;
-        this.completado = false;
+        this.estado = EstadoNotificacion.PENDIENTE;
     }
 }
