@@ -20,6 +20,7 @@ Donacion --> Humana
 Donacion --> Juridica
 Donacion --> SubCategoria
 Donacion --> Representante
+Donacion --> "0..1" EntidadBeneficiaria
 SeparadorDonacion --> Donacion
 
 Bien --> SubCategoria
@@ -38,6 +39,8 @@ Necesidad --> TipoNecesidad
 IDataReader ..left> RegistroDonanteDTO
 
 ProcesoMatchmaking -->"1..*" IAlgoritmo
+ProcesoMatchmaking ..> Donacion
+ProcesoMatchmaking ..> EntidadBeneficiaria
 
 class Representante{
     - personaHumana: Humana
@@ -121,6 +124,7 @@ class Donacion {
     - donanteHumano : Humana
     - donanteJuridico : Juridica
     - representante : Representante
+    - entidadDestino : EntidadBeneficiaria
 }
 
 class Bien {
@@ -161,11 +165,16 @@ class EntidadBeneficiaria {
     - ubicacion : Ubicacion
     - contactosRepresentantes : List<Contacto>
     - necesidades : List<Necesidad>
+    + leSirveSubCategoria(subCategoriaDonacion SubCategoria) : Boolean
+    + cantidadDonacionesUltimoTrimestre() : int
 }
 class ProcesoMatchmaking{
-    - algortimos : List<IAlgoritmo>
-    + procesarAsignacion(donacion : Donacion, entidades : List <EntidadBeneficiaria>) : List<EntidadBeneficiaria>
-    + consolidadResultados(List<List<EntidadBeneficiaria>>): List<EntidadBeneficiaria
+    - algoritmos : List<IAlgoritmo>
+    + procesarAsignación(donación : Donacion, entidades : List <EntidadBeneficiaria>) : List<EntidadBeneficiaria>
+    + consolidadResultados(todosLosRankings : List<List<EntidadBeneficiaria>>): List<EntidadBeneficiaria
+    + obtenerInterseccion(rankings : List<List<EntidadBeneficiaria>>) : List<EntidadBeneficiaria>
+    + obtenerUnionSinDuplicados(rankings : List<List<EntidadBeneficiaria>>) : List<EntidadBeneficiaria>
+
 }
 
 interface IAlgoritmo{
