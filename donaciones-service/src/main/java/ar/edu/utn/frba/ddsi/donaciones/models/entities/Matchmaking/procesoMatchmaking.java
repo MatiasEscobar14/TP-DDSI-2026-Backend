@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.IAlgoritmo;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,34 +12,44 @@ import java.util.stream.Collectors;
 public class procesoMatchmaking {
     private final List<IAlgoritmo> algoritmos;
 
-    public  procesoMatchmaking(List<IAlgoritmo> algoritmos){
+    public procesoMatchmaking(List<IAlgoritmo> algoritmos) {
         this.algoritmos = algoritmos;
     }
 
-    public List<EntidadBeneficiaria> procesarDonacion(Donacion donacion, List<EntidadBeneficiaria> entidades) {
+    public List<Necesidad> procesarDonacion(Donacion donacion, List<EntidadBeneficiaria> entidades) {
+        List<List<Necesidad>> todosLosTop10 = algoritmos.stream()
+                .map(algoritmo -> algoritmo.rankearDonacion(donacion, entidades).stream()
+                        .limit(10)
+                        .collect(Collectors.toList()))
+                .collect(Collectors.toList());
 
-        List<List<EntidadBeneficiaria>> todosLosRankings = algoritmos.stream().map(algoritmo -> algoritmo.rankearDonacion(donacion,entidades)).collect(Collectors.toList());
-
-        return consolidarResultados(todosLosRankings);
+        return consolidarResultados(todosLosTop10);
     }
 
-    public List<EntidadBeneficiaria> consolidarResultados(List<List<EntidadBeneficiaria>> todosLosRankings){
-        if(todosLosRankings == null || todosLosRankings.isEmpty()){
+    public List<Necesidad> consolidarResultados(List<List<Necesidad>> todosLosTop10) {
+        if (todosLosTop10 == null || todosLosTop10.isEmpty()) {
             return new ArrayList<>();
         }
-        List<EntidadBeneficiaria> coincidenciasTotales = obtenerInterseccion(todosLosRankings);
-
-        if(!coincidenciasTotales.isEmpty()){
+        List<Necesidad> coincidenciasTotales = obtenerInterseccion(todosLosTop10);
+        if (!coincidenciasTotales.isEmpty()) {
             return coincidenciasTotales;
         }
-        return obtenerUnionSinDuplicados(todosLosRankings);
+        return obtenerUnionSinDuplicados(todosLosTop10);
     }
-    public List<EntidadBeneficiaria> obtenerInterseccion(List<List<EntidadBeneficiaria>> rankings){
-        List<EntidadBeneficiaria> resultado = new ArrayList<>(rankings.getFirst());
-        rankings.forEach(resultado :: retainAll);
+
+    public List<Necesidad> obtenerInterseccion(List<List<Necesidad>> rankings) {
+        if (rankings == null || rankings.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Necesidad> resultado = new ArrayList<>(rankings.getFirst());
+        rankings.forEach(resultado::retainAll);
         return resultado;
     }
-    public List<EntidadBeneficiaria> obtenerUnionSinDuplicados(List<List<EntidadBeneficiaria>> rankings){
-       return rankings.stream().flatMap(List::stream).distinct().collect(Collectors.toList());
+
+    public List<Necesidad> obtenerUnionSinDuplicados(List<List<Necesidad>> rankings) {
+        return rankings.stream()
+                .flatMap(List::stream)
+                .distinct()
+                .collect(Collectors.toList());
     }
 }

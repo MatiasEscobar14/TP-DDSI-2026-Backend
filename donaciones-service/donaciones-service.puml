@@ -170,22 +170,26 @@ class EntidadBeneficiaria {
 }
 class ProcesoMatchmaking{
     - algoritmos : List<IAlgoritmo>
-    + procesarAsignación(donación : Donacion, entidades : List <EntidadBeneficiaria>) : List<EntidadBeneficiaria>
-    + consolidadResultados(todosLosRankings : List<List<EntidadBeneficiaria>>): List<EntidadBeneficiaria
-    + obtenerInterseccion(rankings : List<List<EntidadBeneficiaria>>) : List<EntidadBeneficiaria>
-    + obtenerUnionSinDuplicados(rankings : List<List<EntidadBeneficiaria>>) : List<EntidadBeneficiaria>
+    + procesarDonación(donación : Donacion, entidades : List <EntidadBeneficiaria>) : List<Necesidad>
+    + consolidadResultados(todosLosRankings : List<List<Necesidad>>): List<Necesidad>
+    + obtenerInterseccion(rankings : List<List<Necesidad>>) : List<Necesidad>
+    + obtenerUnionSinDuplicados(rankings : List<List<Necesidad>>) : List<Necesidad>
 
 }
 
 interface IAlgoritmo{
-    + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
+    + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
 }
 
 class CompatibilidadSemantica implements IAlgoritmo{
-     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
+     - a1 : double
+     - a2 : double
+     - a3 : double
+     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
 }
 class PrioridadSubAtendidos implements IAlgoritmo{
-     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
+     - alpha : double
+     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
 }
 
 class Necesidad {
