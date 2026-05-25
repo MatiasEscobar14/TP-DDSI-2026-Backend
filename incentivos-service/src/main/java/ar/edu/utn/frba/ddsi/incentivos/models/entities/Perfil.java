@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoPersona;
 import java.util.ArrayList;
 import lombok.Getter;
