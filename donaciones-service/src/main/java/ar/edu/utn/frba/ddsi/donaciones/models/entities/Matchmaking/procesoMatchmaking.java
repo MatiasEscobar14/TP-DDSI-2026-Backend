@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking;
 
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.Algoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.IAlgoritmo;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.Algoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
 
 import java.util.ArrayList;
@@ -10,9 +11,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class procesoMatchmaking {
-    private final List<IAlgoritmo> algoritmos;
+    private final List<Algoritmo> algoritmos;
 
-    public procesoMatchmaking(List<IAlgoritmo> algoritmos) {
+    public procesoMatchmaking(List<Algoritmo> algoritmos) {
         this.algoritmos = algoritmos;
     }
 

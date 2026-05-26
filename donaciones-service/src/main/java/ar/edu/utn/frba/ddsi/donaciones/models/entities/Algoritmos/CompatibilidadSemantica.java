@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 
-public class CompatibilidadSemantica implements IAlgoritmo{
+public class CompatibilidadSemantica extends Algoritmo{
 
     private final Double a1;
     private final Double a2;
@@ -33,13 +33,9 @@ public class CompatibilidadSemantica implements IAlgoritmo{
     @Override
     public List<Necesidad> rankearDonacion(Donacion donacion, List<EntidadBeneficiaria>entidades){
         //TODO
-        return  entidades.stream()
-                .flatMap(entidad-> entidad.getNecesidades().stream())
-                .filter(necesidad -> !necesidad.getCompletada() &&
-                        necesidad.getSubCategoria().getNombre()
-                                .equalsIgnoreCase(donacion.getSubCategoria().getNombre()))
-                .sorted(Comparator.comparingDouble((Necesidad n)-> calcularScoreSemantico(donacion, n))
-                        .reversed())
+        List<Necesidad> candidatas = this.obtenerNecesidadesCandidatas(donacion, entidades);
+        return candidatas.stream()
+                .sorted(Comparator.comparingDouble((Necesidad n)-> calcularScoreSemantico(donacion, n)).reversed())
                 .collect(Collectors.toList());
     }
     private double calcularScoreSemantico(Donacion donacion, Necesidad necesidad){

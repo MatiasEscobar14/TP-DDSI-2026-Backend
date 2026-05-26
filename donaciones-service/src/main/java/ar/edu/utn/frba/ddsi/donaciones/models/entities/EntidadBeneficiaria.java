@@ -26,10 +26,6 @@ public class EntidadBeneficiaria {
                 .toList();
     }
 
-    public boolean leSirveSubCategoria(SubCategoria subCategoriaDonacion){
-        return this.getNecesidadesPendientes().stream()
-                .anyMatch(necesidad -> necesidad.getSubCategoria().equals(subCategoriaDonacion));
-    }
     public int cantidadDonacionesUltimoTrimestre(){
         LocalDate haceTresMeses = LocalDate.now().minusMonths(3);
         //TODO
