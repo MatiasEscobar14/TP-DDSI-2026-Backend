@@ -4,12 +4,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteImportMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.services.impl.DonanteService;
+import ar.edu.utn.frba.ddsi.donaciones.services.impl.ImportacionDonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.interfaces.IDataReader;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ import java.io.ByteArrayInputStream;
 import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
-public class DonanteServiceTest {
+public class ImportacionDonanteServiceTest {
 
   @Mock
   private IDataReader dataReader;
@@ -34,10 +34,10 @@ public class DonanteServiceTest {
   private IPersonaJuridicaRepository juridicaRepository;
 
   @Mock
-  private IDonanteImportMapper mapper;
+  private IDonanteMapper mapper;
 
   @InjectMocks
-  private DonanteService service;
+  private ImportacionDonanteService service;
 
   @Test
   @DisplayName("Importar correctamente donante humano")
@@ -130,7 +130,7 @@ public class DonanteServiceTest {
 
     when(dataReader.leerDatos(any())).thenReturn(List.of(dto1, dto2));
 
-    when(mapper.toHumana(any()))
+    when(mapper.toHumana(any(RegistroDonanteDTO.class)))
         .thenThrow(new RuntimeException("error"))
         .thenReturn(new PersonaHumana("Pedro", null, "456"));
 
