@@ -4,11 +4,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.IAlgoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
+import org.springframework.stereotype.Component;
 import java.util.concurrent.CompletableFuture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Component
 public class procesoMatchmaking {
     private final List<IAlgoritmo> algoritmos;
 

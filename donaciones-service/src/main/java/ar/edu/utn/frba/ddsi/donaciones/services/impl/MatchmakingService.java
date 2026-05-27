@@ -20,9 +20,9 @@ public class MatchmakingService {
 
     @Scheduled(cron = "0 0 0 * * ?") // 12 de la noche diaria
     public void ejecutarMatchmakingDiario() {
-        System.out.println("⏰ Cron activado (00:00 AM) - Ejecutando proceso diario...");
+        System.out.println("Cron activado (00:00 AM) - Ejecutando proceso diario...");
 
-        List<Donacion> donaciones = donacionRepository.buscarDonacionesPendientes();
+        List<Donacion> donaciones = donacionRepository.findDonacionesPendientes();
         List<EntidadBeneficiaria> entidades = entidadRepository.obtenerTodas();
 
         if (donaciones.isEmpty()) return;

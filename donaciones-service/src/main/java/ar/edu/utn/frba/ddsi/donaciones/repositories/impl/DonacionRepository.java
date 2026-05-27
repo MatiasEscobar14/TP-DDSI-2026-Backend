@@ -59,6 +59,7 @@ public class DonacionRepository implements IDonacionRepository {
         .anyMatch(d -> d.getId().equals(id));
   }
 
+  //TODO: NECESARIO PARA RESOLVER ASIGNACIONES
   @Override
   public List<Donacion> findDonacionesPendientes() {
     return List.of();
