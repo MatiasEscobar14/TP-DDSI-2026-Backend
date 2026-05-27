@@ -1,0 +1,16 @@
+package ar.edu.utn.frba.ddsi.donaciones.services.interfaces;
+
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import java.util.List;
+
+public interface IDonacionService {
+  DonacionDTO crear(DonacionCreateDTO dto);
+  DonacionDTO obtenerPorId(Long id);
+  List<DonacionDTO> obtenerTodas();
+  DonacionDTO actualizar(Long id, DonacionUpdateDTO dto);
+  void eliminar(Long id);
+  DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto);
+}

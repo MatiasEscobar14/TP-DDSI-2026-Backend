@@ -1,4 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.enums;
 
 public enum Rubro {
+  AGRICULTURA,
+  GANADERIA,
+  CAZA,
+  PESCA,
+  MANUFACTURERIA,
+  SERVICIOS,
+  CONSTRUCCION,
+  TECNOLOGIA,
+  TRANSPORTE,
+  TURISMO,
+  INFORMACION_Y_COMUNICACIONES,
+  INMOBILIARIO
 }

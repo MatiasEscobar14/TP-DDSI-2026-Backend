@@ -1,10 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Contacto {
     private String detalle;
     private TipoContacto tipoContacto;

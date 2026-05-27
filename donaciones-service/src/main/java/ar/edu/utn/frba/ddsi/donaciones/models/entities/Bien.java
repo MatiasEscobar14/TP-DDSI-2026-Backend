@@ -1,22 +1,26 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Unidad;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
 
-@Getter
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Bien {
-    @Setter
+    private Long id;
     private String descripcion;
     private Foto foto;
     private SubCategoria subCategoria;
     private Boolean estaUsado;
-    private LocalDate fecVenc;
-    @Setter
+    private LocalDate fechaVencimiento;
     private Unidad unidad;
-    @Setter
     private Integer cantidad;
 
     public Bien(String descripcion,

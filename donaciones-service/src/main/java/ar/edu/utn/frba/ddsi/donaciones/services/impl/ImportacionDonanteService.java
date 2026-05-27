@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteImportMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteMapper;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonanteService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IImportacionDonanteService;
 import ar.edu.utn.frba.ddsi.donaciones.utils.interfaces.IDataReader;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -15,10 +15,10 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DonanteService implements IDonanteService {
+public class ImportacionDonanteService implements IImportacionDonanteService {
 
-  private static final Logger log = LoggerFactory.getLogger(DonanteService.class);
-  private final IDonanteImportMapper mapper;
+  private static final Logger log = LoggerFactory.getLogger(ImportacionDonanteService.class);
+  private final IDonanteMapper mapper;
   private final IDataReader dataReader;
   private final IPersonaHumanaRepository humanaRepository;
   private final IPersonaJuridicaRepository juridicaRepository;

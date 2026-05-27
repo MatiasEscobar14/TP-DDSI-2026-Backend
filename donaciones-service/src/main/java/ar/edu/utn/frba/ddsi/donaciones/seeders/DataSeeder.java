@@ -1,0 +1,24 @@
+package ar.edu.utn.frba.ddsi.donaciones.seeders;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class DataSeeder implements CommandLineRunner {
+
+  private final PersonaHumanaSeeder personaHumanaSeeder;
+  private final PersonaJuridicaSeeder personaJuridicaSeeder;
+  private final CategoriaSeeder categoriaSeeder;
+  private final SubCategoriaSeeder subCategoriaSeeder;
+
+  @Override
+  public void run(String... args) {
+
+    categoriaSeeder.seed();
+    subCategoriaSeeder.seed();
+    personaHumanaSeeder.seed();
+    personaJuridicaSeeder.seed();
+  }
+}

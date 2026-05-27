@@ -3,26 +3,27 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Rubro;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoOrganizacion;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Getter
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class PersonaJuridica {
-    @Setter
+    private Long id;
     private String razonSocial;
-    @Setter
     private TipoOrganizacion tipoOrganizacion;
-    @Setter
     private Rubro rubro;
-    @Setter
     private TipoDoc tipoDocumento;
-    @Setter
     private String nroDocumento;
-    private List<Contacto> contactos;
-    private List<Representante> representantes;
+    private List<Contacto> contactos = new ArrayList<>();
+    private List<Representante> representantes = new ArrayList<>();
 
     public PersonaJuridica(String razonSocial,
                            TipoDoc tipoDocumento,
@@ -30,7 +31,6 @@ public class PersonaJuridica {
         this.razonSocial = razonSocial;
         this.tipoDocumento = tipoDocumento;
         this.nroDocumento = nroDocumento;
-        this.contactos = new ArrayList<>();
     }
 
     public void addContact(Contacto contacto) {
