@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.IAlgoritmo;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
-
+import java.util.concurrent.CompletableFuture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,14 +16,18 @@ public class procesoMatchmaking {
         this.algoritmos = algoritmos;
     }
 
-    public List<Necesidad> procesarDonacion(Donacion donacion, List<EntidadBeneficiaria> entidades) {
-        List<List<Necesidad>> todosLosTop10 = algoritmos.stream()
-                .map(algoritmo -> algoritmo.rankearDonacion(donacion, entidades).stream()
-                        .limit(10)
-                        .collect(Collectors.toList()))
-                .collect(Collectors.toList());
+    //TODO: no estoy seguro que este bien esto de asincrónico
+    public CompletableFuture<List<Necesidad>> procesarDonacion(Donacion donacion, List<EntidadBeneficiaria> entidades) {
+        return CompletableFuture.supplyAsync(() -> {
 
-        return consolidarResultados(todosLosTop10);
+            List<List<Necesidad>> todosLosTop10 = algoritmos.stream()
+                    .map(algoritmo -> algoritmo.rankearDonacion(donacion, entidades).stream()
+                            .limit(10)
+                            .collect(Collectors.toList()))
+                    .collect(Collectors.toList());
+
+            return consolidarResultados(todosLosTop10);
+        });
     }
 
     public List<Necesidad> consolidarResultados(List<List<Necesidad>> todosLosTop10) {
