@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
@@ -14,6 +15,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ public class DonacionService implements IDonacionService {
   private final IDonacionMapper mapper;
   private final IPersonaHumanaRepository humanaRepository;
   private final IPersonaJuridicaRepository juridicaRepository;
+  private final ISubCategoriaRepository subCategoriaRepository;
 
   @Override
   public List<DonacionDTO> obtenerTodas() {
@@ -50,16 +53,35 @@ public class DonacionService implements IDonacionService {
     PersonaHumana humano = validateDonanteHumano(dto.donanteHumanoId());
     PersonaJuridica juridico = validateDonanteJuridico(dto.donanteJuridicoId());
 
+    //MAPEO DONACION BASE (SIN BIENES)
     Donacion donacion = mapper.toDonacion(dto);
 
     donacion.setDonanteHumano(humano);
     donacion.setDonanteJuridico(juridico);
 
+    donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
     donacion.setFechaCreacion(LocalDateTime.now());
     donacion.setFechaUltimaModificacion(LocalDateTime.now());
 
-    donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
+    //ARMO BIENES CON SUBCATEGORIA
+    List<Bien> bienes = dto.bienes()
+        .stream()
+        .map(b -> {
 
+          Bien bien = mapper.toBien(b);
+
+          var subCategoria = subCategoriaRepository.findById(b.subCategoriaId())
+              .orElseThrow(() -> new ResourceNotFoundException("Subcategoría no encontrada: " + b.subCategoriaId()));
+
+          bien.setSubCategoria(subCategoria);
+
+          return bien;
+        })
+        .toList();
+
+    donacion.setBienes(bienes);
+
+    //PERSISTO
     repository.save(donacion);
 
     return mapper.toDTO(donacion);

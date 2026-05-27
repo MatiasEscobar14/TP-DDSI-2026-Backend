@@ -17,6 +17,7 @@ import org.mapstruct.MappingTarget;
 public interface IDonacionMapper {
 
   //DONACION
+  @Mapping(target = "bienes", ignore = true)
   Donacion toDonacion(DonacionCreateDTO dto);
 
   @Mapping(target = "nombreDonante", expression = "java(mapNombreDonante(donacion))")
@@ -26,6 +27,7 @@ public interface IDonacionMapper {
   Bien toBien(BienCreateDTO dto);
 
   @Mapping(target = "subCategoria", expression = "java(mapSubCategoria(bien.getSubCategoria()))")
+  @Mapping(target = "categoria", expression = "java(mapCategoria(bien.getSubCategoria()))")
   BienDTO toDTO(Bien bien);
 
   void updateDonacion(DonacionUpdateDTO dto, @MappingTarget Donacion donacion);
@@ -52,6 +54,14 @@ public interface IDonacionMapper {
     }
 
     return subCategoria.getNombre();
+  }
+
+  default String mapCategoria(SubCategoria subCategoria) {
+    if (subCategoria == null || subCategoria.getCategoria() == null) {
+      return null;
+    }
+
+    return subCategoria.getCategoria().getNombre();
   }
 
 }
