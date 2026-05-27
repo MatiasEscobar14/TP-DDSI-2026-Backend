@@ -9,25 +9,27 @@ Juridica --> TipoOrganizacion
 Juridica --> "1..*" Contacto
 Juridica --> "1" Rubro
 Juridica --> TipoDoc
+Juridica --> "1..*" Representante
 
 Contacto --> TipoContacto
-Representante --> Humana
-Representante --> Juridica
-
 
 Donacion --> "1..*" Bien
 Donacion --> Humana
 Donacion --> Juridica
 Donacion --> SubCategoria
-Donacion --> Representante
 Donacion --> "0..1" EntidadBeneficiaria
+Donacion --> EstadoDonacion
+Donacion --> "1..*" HistorialEstadoDonacion
+
+HistorialEstadoDonacion --> "2" EstadoDonacion
+
 SeparadorDonacion --> Donacion
 
 Bien --> SubCategoria
 Bien --> Unidad
 Bien --> Foto
 
-Categoria --> "1..*" SubCategoria
+SubCategoria --> "1" Categoria
 
 EntidadBeneficiaria --> "1..*" Contacto
 EntidadBeneficiaria --> "0..*" Necesidad
@@ -43,26 +45,32 @@ ProcesoMatchmaking ..> Donacion
 ProcesoMatchmaking ..> EntidadBeneficiaria
 PrioridadSubAtendidos ..> AlgoritmoHelper
 CompatibilidadSemantica ..> AlgoritmoHelper
-class Representante{
-    - personaHumana: Humana
-    - personasJuridicas: List<Juridica>
+
+class Representante {
+    - nombre: String
+    - apellido: String
+    - cargo: String
+    - telefono: String
 }
+
 class Humana {
+    - id: Long
     - nombre : String
     - apellido : String
     - fechaDeNacimiento : LocalDate
     - tipoDocumento : TipoDoc
-    - numDocumento : Integer
+    - nroDocumento : Integer
     - genero : Genero
     - ubicacion : Ubicacion
     - contactos : List<Contacto>
 }
 
 class Juridica {
+   - id: Long
    - razonSocial : String
    - tipoOrganizacion : TipoOrganizacion
    - tipoDocumento : TipoDoc
-   - numDocumento : Integer
+   - nroDocumento : Integer
    - rubro : Rubro
    - contactos : List<Contacto>
    - representantes : List<Representante>
@@ -118,14 +126,38 @@ enum TipoOrganizacion {
 class SeparadorDonacion{
     separarDonacion(donacionDto): List<Donacion>
 }
+
 class Donacion {
+    - id: Long
     - bienes : List<Bien>
     - subCategoria : SubCategoria
     - descripcion : String
     - donanteHumano : Humana
     - donanteJuridico : Juridica
-    - representante : Representante
-    - entidadDestino : EntidadBeneficiaria
+    - entidadAsignada : EntidadBeneficiaria
+    - fechaCreacion: LocalDateTime
+    - fechaUltimaModificacion: LocalDateTime
+    - estado: EstadoDonacion
+    - historialEstados: List<HistorialEstadoDonacion>
+}
+
+enum EstadoDonacion {
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+}
+
+class HistorialEstadoDonacion{
+    - id: Long
+    - estadoAnterior: EstadoDonacion
+    - estadoNuevo: EstadoDonacion
+    - fechaCambio: LocalDateTime
+    - observacion: String
+    - usuarioResponsable: String
 }
 
 class Bien {
@@ -147,12 +179,14 @@ class Foto{
 }
 
 class Categoria {
+    - id: Long
     - nombre : String
-    - subCategorias : List<SubCategoria>
 }
 
 class SubCategoria {
+    - id: Long
     - nombre : String
+    - categoria: Categoria
 }
 
 enum Unidad {
