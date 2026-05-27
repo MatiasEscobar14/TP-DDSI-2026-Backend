@@ -12,5 +12,4 @@ import java.util.List;
 public class Categoria {
     Long id;
     private String nombre;
-    private List<SubCategoria> subCategorias;
 }

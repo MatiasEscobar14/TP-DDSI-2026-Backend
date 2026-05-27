@@ -1,0 +1,269 @@
+package ar.edu.utn.frba.ddsi.donaciones.services;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaHumana.PersonaHumanaCreateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaHumana.PersonaHumanaUpdateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.PersonaHumanaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteMapper;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.Genero;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.services.impl.PersonaHumanaService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@ExtendWith(MockitoExtension.class)
+public class PersonaHumanaServiceTest {
+
+  @Mock
+  private IPersonaHumanaRepository repository;
+
+  @Mock
+  private IDonanteMapper mapper;
+
+  @InjectMocks
+  private PersonaHumanaService service;
+
+  @Test
+  @DisplayName("Crear persona humana correctamente")
+  void crearPersonaHumanaCorrectamente() {
+
+    PersonaHumanaCreateDTO dto = createDTO();
+
+    PersonaHumana persona = new PersonaHumana();
+
+    when(repository.findByNroDocumento("12345678"))
+        .thenReturn(Optional.empty());
+
+    when(mapper.dtoToHumana(dto)).thenReturn(persona);
+
+    when(mapper.humanaToDTO(any(PersonaHumana.class)))
+        .thenReturn(mock(PersonaHumanaDTO.class));
+
+    service.crear(dto);
+
+    verify(repository).save(persona);
+  }
+
+  @Test
+  @DisplayName("Crear persona humana con documento duplicado")
+  void crearPersonaHumanaDocumentoDuplicado() {
+
+    PersonaHumanaCreateDTO dto = createDTO();
+
+    when(repository.findByNroDocumento("12345678"))
+        .thenReturn(Optional.of(new PersonaHumana()));
+
+    assertThrows(BusinessException.class, () -> service.crear(dto));
+  }
+
+  @Test
+  @DisplayName("Crear persona humana sin correo")
+  void crearPersonaHumanaSinCorreo() {
+
+    PersonaHumanaCreateDTO dto = new PersonaHumanaCreateDTO(
+        "Juan",
+        "Perez",
+        LocalDate.of(1990,1,1),
+        TipoDoc.DNI,
+        "12345678",
+        Genero.MASCULINO,
+        List.of(
+            new ContactoDTO(
+                "1122334455",
+                TipoContacto.WHATSAPP,
+                true
+            )
+        )
+    );
+
+    when(repository.findByNroDocumento("12345678"))
+        .thenReturn(Optional.empty());
+
+    assertThrows(BusinessException.class, () -> service.crear(dto));
+  }
+
+  @Test
+  @DisplayName("Crear persona humana con contactos duplicados")
+  void crearPersonaHumanaConContactosDuplicados() {
+
+    PersonaHumanaCreateDTO dto = new PersonaHumanaCreateDTO(
+        "Juan",
+        "Perez",
+        LocalDate.of(1990,1,1),
+        TipoDoc.DNI,
+        "12345678",
+        Genero.MASCULINO,
+        List.of(
+            new ContactoDTO(
+                "juan@mail.com",
+                TipoContacto.CORREO,
+                true
+            ),
+            new ContactoDTO(
+                "juan@mail.com",
+                TipoContacto.CORREO,
+                true
+            )
+        )
+    );
+
+    when(repository.findByNroDocumento("12345678"))
+        .thenReturn(Optional.empty());
+
+    assertThrows(BusinessException.class, () -> service.crear(dto));
+  }
+
+  @Test
+  @DisplayName("Actualizar persona humana correctamente")
+  void actualizarPersonaHumanaCorrectamente() {
+
+    PersonaHumana persona = new PersonaHumana();
+
+    when(repository.findById(1L))
+        .thenReturn(Optional.of(persona));
+
+    when(mapper.humanaToDTO(any(PersonaHumana.class)))
+        .thenReturn(mock(PersonaHumanaDTO.class));
+
+    PersonaHumanaUpdateDTO dto =
+        new PersonaHumanaUpdateDTO(
+            "Pedro",
+            "Gomez",
+            null,
+            null,
+            contactosValidos()
+        );
+
+    service.actualizar(1L, dto);
+
+    verify(mapper).updateHumana(dto, persona);
+    verify(repository).save(persona);
+  }
+
+  @Test
+  @DisplayName("Actualizar persona inexistente")
+  void actualizarPersonaInexistente() {
+
+    when(repository.findById(1L))
+        .thenReturn(Optional.empty());
+
+    PersonaHumanaUpdateDTO dto =
+        new PersonaHumanaUpdateDTO(
+            "Pedro",
+            null,
+            null,
+            null,
+            null
+        );
+
+    assertThrows(ResourceNotFoundException.class, () -> service.actualizar(1L, dto));
+  }
+
+  @Test
+  @DisplayName("Eliminar persona humana correctamente")
+  void eliminarPersonaHumanaCorrectamente() {
+
+    PersonaHumana persona = new PersonaHumana();
+
+    when(repository.findById(1L))
+        .thenReturn(Optional.of(persona));
+
+    service.eliminar(1L);
+
+    verify(repository).delete(persona);
+  }
+
+  @Test
+  @DisplayName("Eliminar persona inexistente")
+  void eliminarPersonaInexistente() {
+
+    when(repository.findById(1L))
+        .thenReturn(Optional.empty());
+
+    assertThrows(ResourceNotFoundException.class, () -> service.eliminar(1L));
+  }
+
+  @Test
+  @DisplayName("Obtener persona humana por id")
+  void obtenerPersonaHumanaPorId() {
+
+    PersonaHumana persona = new PersonaHumana();
+
+    when(repository.findById(1L))
+        .thenReturn(Optional.of(persona));
+
+    when(mapper.humanaToDTO(persona))
+        .thenReturn(mock(PersonaHumanaDTO.class));
+
+    PersonaHumanaDTO resultado = service.obtenerPorId(1L);
+
+    assertNotNull(resultado);
+  }
+
+  @Test
+  @DisplayName("Listar personas humanas")
+  void listarPersonasHumanas() {
+
+    when(repository.findAll())
+        .thenReturn(List.of(
+            new PersonaHumana(),
+            new PersonaHumana()
+        ));
+
+    when(mapper.humanaToDTO(any(PersonaHumana.class)))
+        .thenReturn(mock(PersonaHumanaDTO.class));
+
+    List<PersonaHumanaDTO> resultado =
+        service.obtenerTodas();
+
+    assertEquals(2, resultado.size());
+  }
+
+  // HELPERS
+
+  private PersonaHumanaCreateDTO createDTO() {
+
+    return new PersonaHumanaCreateDTO(
+        "Juan",
+        "Perez",
+        LocalDate.of(1990,1,1),
+        TipoDoc.DNI,
+        "12345678",
+        Genero.MASCULINO,
+        contactosValidos()
+    );
+  }
+
+  private List<ContactoDTO> contactosValidos() {
+
+    return List.of(
+        new ContactoDTO(
+            "juan@mail.com",
+            TipoContacto.CORREO,
+            true
+        ),
+        new ContactoDTO(
+            "1122334455",
+            TipoContacto.WHATSAPP,
+            false
+        )
+    );
+  }
+}
