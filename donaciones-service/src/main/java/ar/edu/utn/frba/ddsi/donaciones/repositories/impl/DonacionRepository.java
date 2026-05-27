@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.utils.GeneradorIdSecuencial;
 import org.springframework.stereotype.Repository;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.*;
 
 @Repository
@@ -55,5 +57,10 @@ public class DonacionRepository implements IDonacionRepository {
   public boolean existsById(Long id) {
     return donaciones.stream()
         .anyMatch(d -> d.getId().equals(id));
+  }
+
+  @Override
+  public List<Donacion> findDonacionesPendientes() {
+    return List.of();
   }
 }

@@ -16,4 +16,6 @@ public interface IDonacionRepository {
   void delete(Donacion donacion);
 
   boolean existsById(Long id);
+
+  List<Donacion> findDonacionesPendientes();
 }
