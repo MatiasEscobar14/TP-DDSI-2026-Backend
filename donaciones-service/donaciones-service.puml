@@ -20,6 +20,7 @@ Donacion --> Humana
 Donacion --> Juridica
 Donacion --> SubCategoria
 Donacion --> Representante
+Donacion --> "0..1" EntidadBeneficiaria
 SeparadorDonacion --> Donacion
 
 Bien --> SubCategoria
@@ -37,8 +38,11 @@ Necesidad --> TipoNecesidad
 
 IDataReader ..left> RegistroDonanteDTO
 
-ProcesoMatchmaking --> IEstrategiaAlgoritmo
-ProcesoMatchmaking --> ResultadoMatchmaking
+ProcesoMatchmaking -->"1..*" IAlgoritmo
+ProcesoMatchmaking ..> Donacion
+ProcesoMatchmaking ..> EntidadBeneficiaria
+PrioridadSubAtendidos ..> AlgoritmoHelper
+CompatibilidadSemantica ..> AlgoritmoHelper
 class Representante{
     - personaHumana: Humana
     - personasJuridicas: List<Juridica>
@@ -121,6 +125,7 @@ class Donacion {
     - donanteHumano : Humana
     - donanteJuridico : Juridica
     - representante : Representante
+    - entidadDestino : EntidadBeneficiaria
 }
 
 class Bien {
@@ -161,27 +166,38 @@ class EntidadBeneficiaria {
     - ubicacion : Ubicacion
     - contactosRepresentantes : List<Contacto>
     - necesidades : List<Necesidad>
+    + cantidadDonacionesUltimoTrimestre() : int
 }
 class ProcesoMatchmaking{
-    - algortimos : List<IEstrategiaAlgoritmo>
-    + procesarAsignacion(donacion : Donacion, entidades : List <EntidadBeneficiaria>) : ResultadoMatchmaking
+    - algoritmos : List<IAlgoritmo>
+    + procesarDonación(donación : Donacion, entidades : List <EntidadBeneficiaria>) : List<Necesidad>
+    + consolidadResultados(todosLosRankings : List<List<Necesidad>>): List<Necesidad>
+    + obtenerInterseccion(rankings : List<List<Necesidad>>) : List<Necesidad>
+    + obtenerUnionSinDuplicados(rankings : List<List<Necesidad>>) : List<Necesidad>
+
 }
 
-class ResultadoMatchmaking{
-    - propuestasPorAlgoritmo : Map<IEstrategiaAlgoritmo,List <EntidadBeneficiaria>>
-    + agregarResultado(algoritmo: IEstrategiaAlgoritmo,entidades : List<EntidadBeneficiaria>): void
-    + obtenerSugerenciasFiltradas(): List<EntidadBeneficiaria>
+interface IAlgoritmo{
+    + rankear(donacion: Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
 }
+class AlgoritmoHelper {
+    + obtenerNecesidadesCandidatas(donacion: Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
+}
+class CompatibilidadSemantica extends IAlgoritmo{
+     - a1 : double
+     - a2 : double
+     - a3 : double
+     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
+     + calcularScoreSemantico(donacion: Donacion, Necesidad : necesidad): double
+     + calcularVariableSimilitudTextual(donacion: Donacion, Necesidad : necesidad): double
+     + calcularVariableCoberturaVolumen(donacion: Donacion, Necesidad : necesidad): double
+     + calcularVariableTipoNecesidad(necesidad: Necesidad): double
+}
+class PrioridadSubAtendidos extends IAlgoritmo{
+     - alpha : double
+     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
+     + calcularScoreSubAtendidos(entidad : EntidadBeneficiaria)
 
-interface IEstrategiaAlgoritmo{
-    + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
-}
-
-class CompatibilidadSemantica implements IEstrategiaAlgoritmo{
-     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
-}
-class PrioridadSubAtendidos implements IEstrategiaAlgoritmo{
-     + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<EntidadBeneficiaria>
 }
 
 class Necesidad {
