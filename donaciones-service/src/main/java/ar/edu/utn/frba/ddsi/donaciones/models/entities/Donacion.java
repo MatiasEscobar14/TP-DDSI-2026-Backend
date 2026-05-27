@@ -22,4 +22,5 @@ public class Donacion {
     private LocalDateTime fechaCreacion;
     private LocalDateTime fechaUltimaModificacion;
     private EstadoDonacion estado;
+    private List<HistorialEstadoDonacion> historialEstados = new ArrayList<>();
 }

@@ -17,6 +17,7 @@ public class PrioridadSubAtendidos implements IAlgoritmo {
         }
         this.alpha = alpha;
     }
+
     @Override
     public List<Necesidad> rankearDonacion(Donacion donacion, List<EntidadBeneficiaria> entidades){
         //TODO
@@ -29,6 +30,7 @@ public class PrioridadSubAtendidos implements IAlgoritmo {
                 .filter(necesidadesValidas::contains)
                 .collect(Collectors.toList());
     }
+
     private double calcularScoreSubAtendidos(EntidadBeneficiaria entidad){
         int cantDonacionesTrimestre = entidad.cantidadDonacionesUltimoTrimestre();
 

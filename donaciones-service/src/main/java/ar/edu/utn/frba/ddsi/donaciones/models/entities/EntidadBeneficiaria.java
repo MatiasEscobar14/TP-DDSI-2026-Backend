@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -27,10 +28,10 @@ public class EntidadBeneficiaria {
     }
 
     public int cantidadDonacionesUltimoTrimestre(){
-        LocalDate haceTresMeses = LocalDate.now().minusMonths(3);
-        //TODO
+        LocalDateTime haceTresMeses =  LocalDateTime.now().minusMonths(3);
+
         return (int) this.donacionesRecibidas.stream()
-                .filter(d -> d.getFecha().isAfter(haceTresMeses)|| d.getFecha().equals(haceTresMeses))
+                .filter(d -> d.getFechaCreacion().isAfter(haceTresMeses) || d.getFechaCreacion().equals(haceTresMeses))
                 .count();
     }
 }

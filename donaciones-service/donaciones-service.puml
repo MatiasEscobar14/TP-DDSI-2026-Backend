@@ -171,7 +171,7 @@ class EntidadBeneficiaria {
 class ProcesoMatchmaking{
     - algoritmos : List<IAlgoritmo>
     + procesarDonación(donación : Donacion, entidades : List <EntidadBeneficiaria>) : List<Necesidad>
-    + consolidadResultados(todosLosRankings : List<List<Necesidad>>): List<Necesidad>
+    + consolidarResultados(todosLosRankings : List<List<Necesidad>>): List<Necesidad>
     + obtenerInterseccion(rankings : List<List<Necesidad>>) : List<Necesidad>
     + obtenerUnionSinDuplicados(rankings : List<List<Necesidad>>) : List<Necesidad>
 

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.controllers.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.controllers.interfaces.IDonacionesController;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
@@ -51,4 +52,10 @@ public class DonacionesController
     public void eliminar(@PathVariable Long id) {
         service.eliminar(id);
     }
+
+    @PatchMapping("/{id}/estado")
+    public DonacionDTO cambiarEstado(@PathVariable Long id, @Valid @RequestBody CambioEstadoDonacionDTO dto) {
+        return service.cambiarEstado(id, dto);
+    }
+
 }

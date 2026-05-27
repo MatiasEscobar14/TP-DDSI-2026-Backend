@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.input.BienCreateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.HistorialEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
@@ -17,6 +18,7 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRep
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.validators.EstadoDonacionValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -60,6 +62,7 @@ public class DonacionService implements IDonacionService {
     donacion.setDonanteJuridico(juridico);
 
     donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
+    registrarHistorialEstado(donacion, null, EstadoDonacion.EN_DEPOSITO, null, "Administrador");
     donacion.setFechaCreacion(LocalDateTime.now());
     donacion.setFechaUltimaModificacion(LocalDateTime.now());
 
@@ -112,6 +115,33 @@ public class DonacionService implements IDonacionService {
     repository.delete(donacion);
   }
 
+  @Override
+  public DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto) {
+    validateCambioEstado(id,dto);
+
+    Donacion donacion = getDonacionOrThrow(id);
+
+    EstadoDonacion estadoActual = donacion.getEstado();
+    EstadoDonacion nuevoEstado = dto.nuevoEstado();
+
+    boolean transicionValida = EstadoDonacionValidator.esTransicionValida(estadoActual, nuevoEstado);
+
+    if(!transicionValida) {
+      throw new BusinessException("No es posible pasar de " + estadoActual + " a " + nuevoEstado);
+    }
+
+    validarObservaciones(dto);
+
+    registrarHistorialEstado(donacion, estadoActual, nuevoEstado, dto.observacion(), dto.usuarioResponsable());
+
+    donacion.setEstado(nuevoEstado);
+    donacion.setFechaUltimaModificacion(LocalDateTime.now());
+
+    repository.save(donacion);
+
+    return mapper.toDTO(donacion);
+  }
+
   private Donacion getDonacionOrThrow(Long id) {
     return repository.findById(id)
         .orElseThrow(() ->
@@ -127,6 +157,16 @@ public class DonacionService implements IDonacionService {
   }
 
   private void validateUpdate(Long id, DonacionUpdateDTO dto) {
+    if (id == null) {
+      throw new BusinessException("El id de la donación es obligatorio");
+    }
+
+    if (dto == null) {
+      throw new BusinessException("El body de la donación es obligatorio");
+    }
+  }
+
+  private void validateCambioEstado(Long id, CambioEstadoDonacionDTO dto) {
     if (id == null) {
       throw new BusinessException("El id de la donación es obligatorio");
     }
@@ -167,6 +207,27 @@ public class DonacionService implements IDonacionService {
 
     return humanaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Persona humana no encontrada"));
+  }
+
+  private void registrarHistorialEstado(Donacion donacion, EstadoDonacion estadoAnterior, EstadoDonacion estadoNuevo, String observacion, String usuarioResponsable) {
+    HistorialEstadoDonacion historial = new HistorialEstadoDonacion();
+
+    historial.setEstadoAnterior(estadoAnterior);
+    historial.setEstadoNuevo(estadoNuevo);
+    historial.setFechaCambio(LocalDateTime.now());
+    historial.setObservacion(observacion);
+    historial.setUsuarioResponsable(usuarioResponsable);
+
+    donacion.getHistorialEstados().add(historial);
+  }
+
+  private void validarObservaciones(CambioEstadoDonacionDTO dto) {
+    if(dto.nuevoEstado() == EstadoDonacion.ENTREGA_FALLIDA) {
+
+      if(dto.observacion() == null || dto.observacion().isBlank()) {
+        throw new BusinessException("Debe indicar una observación para entrega fallida");
+      }
+    }
   }
 
 }
