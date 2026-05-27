@@ -17,17 +17,14 @@ public class procesoMatchmaking {
     }
 
     //TODO: no estoy seguro que este bien esto de asincrónico
-    public CompletableFuture<List<Necesidad>> procesarDonacion(Donacion donacion, List<EntidadBeneficiaria> entidades) {
-        return CompletableFuture.supplyAsync(() -> {
+    public List<Necesidad> procesarDonacion(Donacion donacion, List<EntidadBeneficiaria> entidades) {
+        List<List<Necesidad>> todosLosTop10 = algoritmos.stream()
+                .map(algoritmo -> algoritmo.rankearDonacion(donacion, entidades).stream()
+                        .limit(10)
+                        .collect(Collectors.toList()))
+                .collect(Collectors.toList());
 
-            List<List<Necesidad>> todosLosTop10 = algoritmos.stream()
-                    .map(algoritmo -> algoritmo.rankearDonacion(donacion, entidades).stream()
-                            .limit(10)
-                            .collect(Collectors.toList()))
-                    .collect(Collectors.toList());
-
-            return consolidarResultados(todosLosTop10);
-        });
+        return consolidarResultados(todosLosTop10);
     }
 
     public List<Necesidad> consolidarResultados(List<List<Necesidad>> todosLosTop10) {
