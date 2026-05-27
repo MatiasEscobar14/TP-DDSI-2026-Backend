@@ -9,7 +9,6 @@ public record DonacionDTO(
     String descripcion,
     List<BienDTO> bienes,
     String nombreDonante,
-    String representante,
     EstadoDonacion estado,
     LocalDateTime fechaCreacion,
     LocalDateTime fechaUltimaModificacion

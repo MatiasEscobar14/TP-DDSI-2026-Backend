@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -34,13 +35,13 @@ public class DonacionesController
     @Override
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public DonacionDTO crear(@RequestBody DonacionCreateDTO dto) {
+    public DonacionDTO crear(@Valid @RequestBody DonacionCreateDTO dto) {
         return service.crear(dto);
     }
 
     @Override
     @PutMapping("/{id}")
-    public DonacionDTO actualizar(@PathVariable Long id,@RequestBody DonacionUpdateDTO dto) {
+    public DonacionDTO actualizar(@PathVariable Long id, @Valid @RequestBody DonacionUpdateDTO dto) {
         return service.actualizar(id, dto);
     }
 

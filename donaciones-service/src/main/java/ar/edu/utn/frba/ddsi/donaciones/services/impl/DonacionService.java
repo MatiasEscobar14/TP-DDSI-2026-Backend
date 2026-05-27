@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.BienCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
@@ -9,6 +10,7 @@ import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
@@ -45,13 +47,18 @@ public class DonacionService implements IDonacionService {
   public DonacionDTO crear(DonacionCreateDTO dto) {
     validateCreate(dto);
 
-    Donacion donacion = mapper.toEntity(dto);
+    PersonaHumana humano = validateDonanteHumano(dto.donanteHumanoId());
+    PersonaJuridica juridico = validateDonanteJuridico(dto.donanteJuridicoId());
 
-    donacion.setDonanteHumano(validateDonanteHumano(dto.donanteHumanoId()));
-    donacion.setDonanteJuridico(validateDonanteJuridico(dto.donanteJuridicoId()));
+    Donacion donacion = mapper.toDonacion(dto);
+
+    donacion.setDonanteHumano(humano);
+    donacion.setDonanteJuridico(juridico);
 
     donacion.setFechaCreacion(LocalDateTime.now());
     donacion.setFechaUltimaModificacion(LocalDateTime.now());
+
+    donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
 
     repository.save(donacion);
 
@@ -61,9 +68,13 @@ public class DonacionService implements IDonacionService {
   @Override
   public DonacionDTO actualizar(Long id, DonacionUpdateDTO dto) {
     validateUpdate(id, dto);
+
     Donacion donacion = getDonacionOrThrow(id);
+
     mapper.updateDonacion(dto, donacion);
+
     donacion.setFechaUltimaModificacion(LocalDateTime.now());
+
     repository.save(donacion);
     return mapper.toDTO(donacion);
   }
@@ -71,6 +82,11 @@ public class DonacionService implements IDonacionService {
   @Override
   public void eliminar(Long id) {
     Donacion donacion = getDonacionOrThrow(id);
+
+    if (donacion.getEstado() != EstadoDonacion.EN_DEPOSITO) {
+      throw new BusinessException("Solo pueden eliminarse donaciones en depósito");
+    }
+
     repository.delete(donacion);
   }
 
@@ -85,11 +101,10 @@ public class DonacionService implements IDonacionService {
       throw new BusinessException("El body de la donación es obligatorio");
     }
 
-    validateDescripcion(dto.descripcion());
+    validateDonante(dto.donanteHumanoId(), dto.donanteJuridicoId());
   }
 
   private void validateUpdate(Long id, DonacionUpdateDTO dto) {
-
     if (id == null) {
       throw new BusinessException("El id de la donación es obligatorio");
     }
@@ -97,14 +112,19 @@ public class DonacionService implements IDonacionService {
     if (dto == null) {
       throw new BusinessException("El body de la donación es obligatorio");
     }
-
-    validateDescripcion(dto.descripcion());
   }
 
-  private void validateDescripcion(String descripcion) {
+  private void validateDonante(Long humanoId, Long juridicoId) {
 
-    if (descripcion == null || descripcion.isBlank()) {
-      throw new BusinessException("La descripción de la donación es obligatoria");
+    boolean tieneHumano = humanoId != null;
+    boolean tieneJuridico = juridicoId != null;
+
+    if (!tieneHumano && !tieneJuridico) {
+      throw new BusinessException("La donación debe tener un donante");
+    }
+
+    if (tieneHumano && tieneJuridico) {
+      throw new BusinessException("La donación no puede tener ambos tipos de donante");
     }
   }
 
@@ -114,16 +134,17 @@ public class DonacionService implements IDonacionService {
     }
 
     return juridicaRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Donante jurídico no encontrado"));
+        .orElseThrow(() -> new ResourceNotFoundException("Persona jurídica no encontrada"));
   }
 
   private PersonaHumana validateDonanteHumano(Long id) {
+
     if (id == null) {
       return null;
     }
 
     return humanaRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Donante humano no encontrado"));
+        .orElseThrow(() -> new ResourceNotFoundException("Persona humana no encontrada"));
   }
 
 }

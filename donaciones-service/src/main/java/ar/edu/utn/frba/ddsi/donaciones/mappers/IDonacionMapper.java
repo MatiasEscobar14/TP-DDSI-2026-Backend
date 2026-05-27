@@ -16,13 +16,14 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface IDonacionMapper {
 
-  Donacion toEntity(DonacionCreateDTO dto);
+  //DONACION
+  Donacion toDonacion(DonacionCreateDTO dto);
 
   @Mapping(target = "nombreDonante", expression = "java(mapNombreDonante(donacion))")
-  @Mapping(target = "representante", expression = "java(mapRepresentante(donacion.getRepresentante()))")
   DonacionDTO toDTO(Donacion donacion);
 
-  Bien toEntity(BienCreateDTO dto);
+  //BIEN
+  Bien toBien(BienCreateDTO dto);
 
   @Mapping(target = "subCategoria", expression = "java(mapSubCategoria(bien.getSubCategoria()))")
   BienDTO toDTO(Bien bien);
@@ -34,7 +35,7 @@ public interface IDonacionMapper {
   default String mapNombreDonante(Donacion donacion) {
 
     if (donacion.getDonanteHumano() != null) {
-      return donacion.getDonanteHumano().getNombre();
+      return (donacion.getDonanteHumano().getNombre() + donacion.getDonanteHumano().getApellido());
     }
 
     if (donacion.getDonanteJuridico() != null) {
@@ -42,15 +43,6 @@ public interface IDonacionMapper {
     }
 
     return null;
-  }
-
-  default String mapRepresentante(Representante representante) {
-
-    if (representante == null) {
-      return null;
-    }
-
-    return representante.getNombre() + " " + representante.getApellido();
   }
 
   default String mapSubCategoria(SubCategoria subCategoria) {
