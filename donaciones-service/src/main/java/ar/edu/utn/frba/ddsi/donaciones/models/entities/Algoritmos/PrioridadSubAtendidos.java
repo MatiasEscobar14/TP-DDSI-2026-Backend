@@ -9,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class PrioridadSubAtendidos extends Algoritmo {
+public class PrioridadSubAtendidos implements IAlgoritmo {
     private final Double alpha;
     public PrioridadSubAtendidos(Double alpha) {
         if (alpha <= 0) {
@@ -23,7 +23,7 @@ public class PrioridadSubAtendidos extends Algoritmo {
         List<EntidadBeneficiaria> entidadesOrdenadas = entidades.stream()
                 .sorted(Comparator.comparingDouble(this::calcularScoreSubAtendidos).reversed())
                 .toList();
-        List<Necesidad> necesidadesValidas = this.obtenerNecesidadesCandidatas(donacion, entidades);
+        List<Necesidad> necesidadesValidas = AlgoritmoHelper.obtenerNecesidadesCandidatas(donacion, entidades);
         return entidadesOrdenadas.stream()
                 .flatMap(entidad -> entidad.getNecesidades().stream())
                 .filter(necesidadesValidas::contains)
