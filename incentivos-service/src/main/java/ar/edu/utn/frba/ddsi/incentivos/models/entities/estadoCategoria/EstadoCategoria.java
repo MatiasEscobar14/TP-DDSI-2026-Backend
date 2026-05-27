@@ -26,6 +26,7 @@ public abstract class EstadoCategoria {
             return;
         }
 
+        donante.agregarMisionCompletada(misionActual);
         donante.otorgarInsignia(misionActual.otorgarInsignia());
 
         if(todasLasMisionesCompletadas()){

@@ -12,13 +12,14 @@ import java.util.List;
 
 @Getter
 public class Completitud implements Mision {
+    private final String nombre = "Completitud";
     private Boolean completada;
-    private int cantidadDeCategoriasNecesarias;
+    private int cantidadNecesaria;
     private List<Categoria> categoriasDonadas = new ArrayList<>();
 
-    public Completitud(int cantidadDeCategoriasNecesarias) {
+    public Completitud(int cantidadNecesaria) {
         this.completada = false;
-        this.cantidadDeCategoriasNecesarias = cantidadDeCategoriasNecesarias;
+        this.cantidadNecesaria = cantidadNecesaria;
     }
 
     @Override
@@ -34,12 +35,12 @@ public class Completitud implements Mision {
 
     @Override
     public Boolean misionCompletada() {
-        return categoriasDonadas.size() >= cantidadDeCategoriasNecesarias;
+        return categoriasDonadas.size() >= cantidadNecesaria;
     }
 
     @Override
-    public Integer distanciaAlObjetivo() {
-        return cantidadDeCategoriasNecesarias - categoriasDonadas.size();
+    public int distanciaAlObjetivo() {
+        return cantidadNecesaria - categoriasDonadas.size();
     }
 
     @Override

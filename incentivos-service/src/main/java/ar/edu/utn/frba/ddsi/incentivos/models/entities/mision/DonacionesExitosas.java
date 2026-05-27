@@ -8,13 +8,14 @@ import java.time.LocalDate;
 
 @Getter
 public class DonacionesExitosas implements Mision {
+    private final String nombre = "Donaciones Exitosas";
     private Boolean completada;
-    private Integer cantidadDeDonacionesNecesaria;
-    private Integer rachaActual;
+    private int cantidadNecesaria;
+    private int rachaActual;
 
-    public DonacionesExitosas(Integer cantidadDeDonacionesNecesaria) {
+    public DonacionesExitosas(Integer cantidadNecesaria) {
         this.completada = false;
-        this.cantidadDeDonacionesNecesaria = cantidadDeDonacionesNecesaria;
+        this.cantidadNecesaria = cantidadNecesaria;
         this.rachaActual = 0;
     }
 
@@ -29,12 +30,12 @@ public class DonacionesExitosas implements Mision {
 
     @Override
     public Boolean misionCompletada() {
-        return rachaActual >= cantidadDeDonacionesNecesaria;
+        return rachaActual >= cantidadNecesaria;
     }
 
     @Override
-    public Integer distanciaAlObjetivo() {
-        return cantidadDeDonacionesNecesaria - rachaActual;
+    public int distanciaAlObjetivo() {
+        return cantidadNecesaria - rachaActual;
     }
 
     @Override

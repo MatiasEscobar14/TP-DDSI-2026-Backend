@@ -21,6 +21,7 @@ class Donante{
     - id : Long
     - insignias : List<Insigna>
     - donaciones : List<Donacion>
+    - misionesCompletadas : List<Mision>
     - estado : EstadoCategoria
 }
 
@@ -60,7 +61,7 @@ interface Mision{
 
 class Racha implements Mision{
     - completada : Boolean
-    - cantidadDeMesesConsecutivosNecesarios : int
+    - cantidadNecesaria : int
     - ultimoMes : int
     - ultimoAnio : int
     - rachaActual : int
@@ -68,19 +69,19 @@ class Racha implements Mision{
 
 class Completitud implements Mision{
     - completada : Boolean
-    - cantidadDeCategoriasNecesarias : int
+    - cantidadNecesaria : int
     - categoriasDonadas : List<Categoria>
 }
 
 class HabilDonador implements Mision{
     - completada : Boolean
-    - cantidadDeBienesNecesaria : Int
+    - cantidadNecesaria : Int
     - cantidadDeBienesUltimaDonacion : int
 }
 
 class DonacionesExitosas implements Mision{
     - completada : Boolean
-    - cantidadDeDonacionesNecesaria : Int
+    - cantidadNecesaria : Int
     - rachaActual : int
 }
 

@@ -8,12 +8,13 @@ import java.time.LocalDate;
 
 @Getter
 public class HabilDonador implements Mision {
+    private final String nombre = "Habil Donador";
     private Boolean completada;
-    private Integer cantidadMinimaBienes;
-    private Integer cantidadDeBienesUltimaDonacion;
+    private int cantidadNecesaria;
+    private int cantidadDeBienesUltimaDonacion;
 
-    public HabilDonador(Integer cantidadMinimaBienes) {
-        this.cantidadMinimaBienes = cantidadMinimaBienes;
+    public HabilDonador(Integer cantidadNecesaria) {
+        this.cantidadNecesaria = cantidadNecesaria;
         this.completada = false;
         this.cantidadDeBienesUltimaDonacion = 0;
     }
@@ -26,12 +27,12 @@ public class HabilDonador implements Mision {
 
     @Override
     public Boolean misionCompletada() {
-        return cantidadDeBienesUltimaDonacion >= cantidadMinimaBienes;
+        return cantidadDeBienesUltimaDonacion >= cantidadNecesaria;
     }
 
     @Override
-    public Integer distanciaAlObjetivo() {
-        return cantidadMinimaBienes;
+    public int distanciaAlObjetivo() {
+        return cantidadNecesaria;
     }
 
     @Override

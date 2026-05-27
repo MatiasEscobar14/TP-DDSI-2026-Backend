@@ -8,6 +8,8 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.MisionesResponse;
 import ar.edu.utn.frba.ddsi.incentivos.services.IIncentivosService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/incentivos")
 public class IncentivosController implements IIncentivosController {
@@ -25,13 +27,13 @@ public class IncentivosController implements IIncentivosController {
 
     @Override
     @GetMapping("/donante/{id}/misiones")
-    public MisionesResponse obtenerMisiones(long id) {
+    public List<MisionesResponse> obtenerMisiones(long id) {
         return this.incentivosService.obtenerMisiones(id);
     }
 
     @Override
     @GetMapping("/donante/{id}/insignias")
-    public InsigniasResponse obtenerInsignias(long id) {
+    public List<InsigniasResponse> obtenerInsignias(long id) {
         return this.incentivosService.obtenerInsignias(id);
     }
 

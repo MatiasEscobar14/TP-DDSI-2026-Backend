@@ -6,7 +6,9 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
 public interface Mision {
     void procesarDonacion(Donacion donacion);
     Boolean misionCompletada();
-    Boolean getCompletada();
-    Integer distanciaAlObjetivo();
+    int distanciaAlObjetivo();
     Insignia otorgarInsignia();
+    Boolean getCompletada();
+    String getNombre();
+    int getCantidadNecesaria();
 }

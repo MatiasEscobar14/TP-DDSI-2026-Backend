@@ -8,15 +8,16 @@ import java.time.LocalDate;
 
 @Getter
 public class Racha implements Mision {
+    private final String nombre = "Racha";
     private Boolean completada;
-    private int cantidadDeMesesConsecutivosNecesarios;
+    private int cantidadNecesaria;
     private int ultimoAnio;
     private int ultimoMes;
     private int rachaActual;
 
-    public Racha(Integer cantidadDeMesesConsecutivosNecesarios){
+    public Racha(Integer cantidadNecesaria){
         this.completada = false;
-        this.cantidadDeMesesConsecutivosNecesarios = cantidadDeMesesConsecutivosNecesarios;
+        this.cantidadNecesaria = cantidadNecesaria;
         this.ultimoAnio = 0;
         this.ultimoMes = 0;
         this.rachaActual = 0;
@@ -47,12 +48,12 @@ public class Racha implements Mision {
 
     @Override
     public Boolean misionCompletada() {
-        return rachaActual >= cantidadDeMesesConsecutivosNecesarios;
+        return rachaActual >= cantidadNecesaria;
     }
 
     @Override
-    public Integer distanciaAlObjetivo() {
-        return cantidadDeMesesConsecutivosNecesarios - rachaActual;
+    public int distanciaAlObjetivo() {
+        return cantidadNecesaria - rachaActual;
     }
 
     @Override
