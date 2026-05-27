@@ -13,9 +13,9 @@ public class Insignia {
     private String descripcion;
     private Boolean visible;
 
-    public Insignia(String nombre, LocalDate fechaOtorgamiento, String descripcion) {
+    public Insignia(String nombre, String descripcion) {
         this.nombre = nombre;
-        this.fechaOtorgamiento = fechaOtorgamiento;
+        this.fechaOtorgamiento = LocalDate.now();
         this.descripcion = descripcion;
     }
 }

@@ -5,11 +5,13 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 public class HabilDonador implements Mision {
     private final String nombre = "Habil Donador";
     private Boolean completada;
+    private LocalDateTime fechaDeCompletada;
     private int cantidadNecesaria;
     private int cantidadDeBienesUltimaDonacion;
 
@@ -22,7 +24,9 @@ public class HabilDonador implements Mision {
     @Override
     public void procesarDonacion(Donacion donacion) {
         this.cantidadDeBienesUltimaDonacion = donacion.getCantidadDeBienes();
-        this.completada = misionCompletada();
+        if(completada = misionCompletada()){
+            this.fechaDeCompletada = LocalDateTime.now();
+        }
     }
 
     @Override
@@ -37,7 +41,7 @@ public class HabilDonador implements Mision {
 
     @Override
     public Insignia otorgarInsignia() {
-        return new Insignia("Habil Donador", LocalDate.now(),
+        return new Insignia("Habil Donador",
                 "Insigna otorgada por completar la mision 'Habil Donador'");
     }
 }

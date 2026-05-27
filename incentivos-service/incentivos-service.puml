@@ -31,6 +31,7 @@ class Categoria{
 }
 
 abstract class EstadoCategoria{
+    - nombre : String
     - misionesNecesarias : List<Mision>
     - misionActual : Mision
     - fechaDeNivelMaximo() : LocalDateTime
@@ -60,6 +61,8 @@ interface Mision{
 }
 
 class Racha implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
     - completada : Boolean
     - cantidadNecesaria : int
     - ultimoMes : int
@@ -68,18 +71,24 @@ class Racha implements Mision{
 }
 
 class Completitud implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
     - completada : Boolean
     - cantidadNecesaria : int
     - categoriasDonadas : List<Categoria>
 }
 
 class HabilDonador implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
     - completada : Boolean
     - cantidadNecesaria : Int
     - cantidadDeBienesUltimaDonacion : int
 }
 
 class DonacionesExitosas implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
     - completada : Boolean
     - cantidadNecesaria : Int
     - rachaActual : int

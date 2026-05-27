@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +15,7 @@ import java.util.List;
 public class Completitud implements Mision {
     private final String nombre = "Completitud";
     private Boolean completada;
+    private LocalDateTime fechaDeCompletada;
     private int cantidadNecesaria;
     private List<Categoria> categoriasDonadas = new ArrayList<>();
 
@@ -28,7 +30,9 @@ public class Completitud implements Mision {
                 .filter(categoria -> !categoriasDonadas.contains(categoria))
                 .forEach(categoriasDonadas::add);
 
-        this.completada = misionCompletada();
+        if(completada = misionCompletada()){
+            this.fechaDeCompletada = LocalDateTime.now();
+        }
     }
 
 
@@ -45,7 +49,7 @@ public class Completitud implements Mision {
 
     @Override
     public Insignia otorgarInsignia() {
-        return new Insignia("Completitud", LocalDate.now(),
+        return new Insignia("Completitud",
                 "Insignia otorgada por completar la mision 'Completitud'");
     }
 }

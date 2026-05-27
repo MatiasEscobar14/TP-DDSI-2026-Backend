@@ -5,11 +5,13 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 public class Racha implements Mision {
     private final String nombre = "Racha";
     private Boolean completada;
+    private LocalDateTime fechaDeCompletada;
     private int cantidadNecesaria;
     private int ultimoAnio;
     private int ultimoMes;
@@ -43,7 +45,9 @@ public class Racha implements Mision {
         ultimoMes = mesDonacion;
         ultimoAnio = anioDonacion;
 
-        completada = misionCompletada();
+        if(completada = misionCompletada()){
+            this.fechaDeCompletada = LocalDateTime.now();
+        }
     }
 
     @Override
@@ -58,7 +62,7 @@ public class Racha implements Mision {
 
     @Override
     public Insignia otorgarInsignia() {
-        return new Insignia("Racha", LocalDate.now(),
+        return new Insignia("Racha",
                 "Insigna otorgada por completar la mision 'Racha'");
     }
 }

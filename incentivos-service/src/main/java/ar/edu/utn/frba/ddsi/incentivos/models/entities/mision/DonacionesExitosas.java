@@ -5,11 +5,13 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 public class DonacionesExitosas implements Mision {
     private final String nombre = "Donaciones Exitosas";
     private Boolean completada;
+    private LocalDateTime fechaDeCompletada;
     private int cantidadNecesaria;
     private int rachaActual;
 
@@ -25,7 +27,10 @@ public class DonacionesExitosas implements Mision {
             return;
         }
         this.rachaActual ++;
-        completada = misionCompletada();
+
+        if(completada = misionCompletada()){
+            this.fechaDeCompletada = LocalDateTime.now();
+        }
     }
 
     @Override
@@ -40,7 +45,7 @@ public class DonacionesExitosas implements Mision {
 
     @Override
     public Insignia otorgarInsignia() {
-        return new Insignia("Donaciones Exitosas", LocalDate.now(),
+        return new Insignia("Donaciones Exitosas",
                 "Insigna otorgada por completar la mision 'Donaciones Exitosas'");
     }
 }

@@ -26,7 +26,7 @@ public class Donacion {
         this.entregadaExitosamente = entregadaExitosamente;
     }
 
-    public void agregarCategorias(Categoria ... categorias) {
-        this.categorias.addAll(List.of(categorias));
+    public void agregarCategorias(List<Categoria> categorias) {
+        this.categorias.addAll(categorias);
     }
 }

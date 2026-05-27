@@ -3,17 +3,25 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public abstract class EstadoCategoria {
+    private String nombre;
     private List<Mision> misionesNecesarias = new ArrayList<>();
+    @Setter
     private Mision misionActual;
     @Setter
     private LocalDateTime fechaDeNivelMaximo;
+
+    public EstadoCategoria(String nombre) {
+        this.nombre = nombre;
+    }
 
     public void procesarDonacion(Donante donante, Donacion donacion) {
         if(misionActual == null){
@@ -49,8 +57,8 @@ public abstract class EstadoCategoria {
                 .findFirst().orElse(null);
     }
 
-    public void setMisionesNecesarias(Mision ... misionesNecesarias) {
-        this.misionesNecesarias.addAll(List.of(misionesNecesarias));
+    public void setMisionesNecesarias(List<Mision> misionesNecesarias) {
+        this.misionesNecesarias.addAll(misionesNecesarias);
     }
 
     abstract void actualizarEstado(Donante donante);

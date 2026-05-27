@@ -1,9 +1,10 @@
 package ar.edu.utn.frba.ddsi.incentivos.services;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.DonacionRequest;
-import ar.edu.utn.frba.ddsi.incentivos.dto.InsigniasResponse;
-import ar.edu.utn.frba.ddsi.incentivos.dto.MetricasResponse;
-import ar.edu.utn.frba.ddsi.incentivos.dto.MisionesResponse;
+import ar.edu.utn.frba.ddsi.incentivos.dto.DonanteResponse;
+import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionRequest;
+import ar.edu.utn.frba.ddsi.incentivos.dto.insignias.InsigniasResponse;
+import ar.edu.utn.frba.ddsi.incentivos.dto.metricas.MetricasResponse;
+import ar.edu.utn.frba.ddsi.incentivos.dto.misiones.MisionesResponse;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -76,7 +78,8 @@ public class IncentivosService implements IIncentivosService {
         return donante.getMisionesCompletadas().stream()
                 .map(mision -> new MisionesResponse(
                         mision.getNombre(),
-                        mision.getCantidadNecesaria()
+                        mision.getCantidadNecesaria(),
+                        mision.getFechaDeCompletada()
                 )).toList();
     }
 
@@ -113,12 +116,23 @@ public class IncentivosService implements IIncentivosService {
                 donacionRequest.getEntregadaExitosamente()
         );
 
-        donacion.agregarCategorias((Categoria) categorias);
+        donacion.agregarCategorias(categorias);
 
         donante.agregarDonacion(donacion);
         donante.getEstadoCategoria().procesarDonacion(donante, donacion);
 
         donacionesRepository.guardarDonacion(donacion);
         donanteRepository.guardarDonante(donante);
+    }
+
+    @Override
+    public DonanteResponse obtenerDonantePorId(long id) {
+        Donante donante = donanteRepository.getDonanteById(id)
+                .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
+
+        return new DonanteResponse(
+                donante.getId(),
+                donante.getEstadoCategoria()
+        );
     }
 }
