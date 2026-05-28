@@ -1,0 +1,105 @@
+@startuml
+
+class Insigna{
+    - id : long
+    - nombre : String
+    - descripcion : String
+    - fechaDeOtorgamiento : LocalDate
+    - visible : Boolean
+}
+
+class Donacion{
+    - id : long
+    - donante : Donante
+    - fechaDeDonacion : LocalDate
+    - cantidadDeBienes : Integer
+    - categorias : List<Categoria>
+    - entregadaExitosamente : Boolean
+}
+
+class Donante{
+    - id : Long
+    - insignias : List<Insigna>
+    - donaciones : List<Donacion>
+    - misionesCompletadas : List<Mision>
+    - estado : EstadoCategoria
+}
+
+class Categoria{
+    - id : long
+    - nombre : String
+}
+
+abstract class EstadoCategoria{
+    - nombre : String
+    - misionesNecesarias : List<Mision>
+    - misionActual : Mision
+    - fechaDeNivelMaximo() : LocalDateTime
+    procesarDonacion(Donante donante, Donacion donacion) : void
+    todasLasMisionesCompletadas() : Boolean
+    siguienteMision() : Mision
+    actualizarEstado(Donante donante) : void
+}
+
+class Colaborador extends EstadoCategoria{
+    actualizarEstado(Donante donante) : void
+}
+
+class Sostenedor extends EstadoCategoria{
+    actualizarEstado(Donante donante) : void
+}
+
+class Transformador extends EstadoCategoria{
+    actualizarEstado(Donante donante) : void
+}
+
+interface Mision{
+    procesarDonacion(Donacion donacion) : void
+    misionCompletada() : Boolean
+    distanciaAlObjetivo : Integer
+    otorgarInsignia : Insigna
+}
+
+class Racha implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
+    - completada : Boolean
+    - cantidadNecesaria : int
+    - ultimoMes : int
+    - ultimoAnio : int
+    - rachaActual : int
+}
+
+class Completitud implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
+    - completada : Boolean
+    - cantidadNecesaria : int
+    - categoriasDonadas : List<Categoria>
+}
+
+class HabilDonador implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
+    - completada : Boolean
+    - cantidadNecesaria : Int
+    - cantidadDeBienesUltimaDonacion : int
+}
+
+class DonacionesExitosas implements Mision{
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
+    - completada : Boolean
+    - cantidadNecesaria : Int
+    - rachaActual : int
+}
+
+Donante -left- Insigna
+Donante -right- EstadoCategoria
+Donante -- Donacion
+Colaborador -- Mision
+Sostenedor -- Mision
+Transformador -- Mision
+Donacion-left-Categoria
+
+@enduml
