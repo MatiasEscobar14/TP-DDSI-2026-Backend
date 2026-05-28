@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AsignacionDonanteRequest {
-    private DonanteRequest donante;
-    private DonacionRequest donacion;
+public class AsignacionEntidadResponse {
+    private EntidadResponse entidad;
+    private DonacionResponse donacion;
 }

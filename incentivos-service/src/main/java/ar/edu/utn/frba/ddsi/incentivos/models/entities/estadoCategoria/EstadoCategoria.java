@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.observers.IObserver;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,7 +24,7 @@ public abstract class EstadoCategoria {
         this.nombre = nombre;
     }
 
-    public void procesarDonacion(Donante donante, Donacion donacion) {
+    public void procesarDonacion(Donante donante, Donacion donacion, List<IObserver> observers) {
         if(misionActual == null){
             this.misionActual = misionesNecesarias.get(0);
         }
@@ -38,7 +39,7 @@ public abstract class EstadoCategoria {
         donante.otorgarInsignia(misionActual.otorgarInsignia());
 
         if(todasLasMisionesCompletadas()){
-            actualizarEstado(donante);
+            actualizarEstado(donante, observers);
             return;
         }
 
@@ -61,5 +62,5 @@ public abstract class EstadoCategoria {
         this.misionesNecesarias.addAll(misionesNecesarias);
     }
 
-    abstract void actualizarEstado(Donante donante);
+    abstract void actualizarEstado(Donante donante, List<IObserver> observers);
 }

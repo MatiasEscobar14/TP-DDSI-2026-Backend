@@ -119,7 +119,7 @@ public class IncentivosService implements IIncentivosService {
         donacion.agregarCategorias(categorias);
 
         donante.agregarDonacion(donacion);
-        donante.getEstadoCategoria().procesarDonacion(donante, donacion);
+        donante.getEstadoCategoria().procesarDonacion(donante, donacion, donante.getObservers());
 
         donacionesRepository.guardarDonacion(donacion);
         donanteRepository.guardarDonante(donante);

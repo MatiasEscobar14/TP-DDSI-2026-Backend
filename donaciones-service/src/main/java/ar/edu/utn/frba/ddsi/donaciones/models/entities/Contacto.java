@@ -19,7 +19,7 @@ public class Contacto {
         this.tipoContacto = tipoContacto;
         // ver excepciones mas adelante
         //TODO
-        if (tipoContacto == TipoContacto.WHATSAPP || tipoContacto == TipoContacto.TELEFONO){
+        if (tipoContacto == TipoContacto.WHATSAPP || tipoContacto == TipoContacto.SMS){
             if(!detalle.matches("^[+]?[0-9]{8,15}$")){
                 throw new IllegalArgumentException("El formato de Telefono/Wpp es inválido:" + detalle);
             }

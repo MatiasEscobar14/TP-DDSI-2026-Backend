@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.HabilDonador;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.observers.IObserver;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,7 +18,7 @@ public class Transformador extends EstadoCategoria {
     }
 
     @Override
-    public void actualizarEstado(Donante donante) {
+    public void actualizarEstado(Donante donante, List<IObserver> observers) {
         this.setFechaDeNivelMaximo(LocalDateTime.now());
     }
 }

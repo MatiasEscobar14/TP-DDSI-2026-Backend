@@ -6,9 +6,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
 
 public interface IObserver {
-    public void serNotificadoPorInactividad(PersonaHumana donante);
-    public void serNotificadoPorInactividad(PersonaJuridica donante);
-    public void serNotificadoPorAsignacion(EntidadBeneficiaria entidad, Donacion donacion);
-    public void serNotificadoPorAsignacion(PersonaHumana donante, Donacion donacion);
-    public void serNotificadoPorAsignacion(PersonaJuridica donante, Donacion donacion);
+    void serNotificadoPorInactividad(PersonaHumana donante);
+    void serNotificadoPorInactividad(PersonaJuridica donante);
+    void serNotificadoPorAsignacion(EntidadBeneficiaria entidad, Donacion donacion);
+    void serNotificadoPorAsignacion(PersonaHumana donante, Donacion donacion);
+    void serNotificadoPorAsignacion(PersonaJuridica donante, Donacion donacion);
 }

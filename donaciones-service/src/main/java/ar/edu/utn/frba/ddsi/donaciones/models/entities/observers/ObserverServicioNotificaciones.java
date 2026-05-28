@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.observers;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.AsignacionDonanteRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.AsignacionEntidadRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonanteRequest;
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadRequest;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.AsignacionDonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.AsignacionEntidadResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonanteResponse;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadResponse;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -29,11 +29,11 @@ public class ObserverServicioNotificaciones implements  IObserver {
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("No se encontro contacto predeterminado"));
 
-            DonanteRequest donanteRequest = new DonanteRequest(donante.getNombre() + donante.getApellido(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
+            DonanteResponse donanteResponse = new DonanteResponse(donante.getNombre() + donante.getApellido(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
 
             restClient.post()
                     .uri("/notificaciones-service/eventos/inactividadDonante")
-                    .body(donanteRequest)
+                    .body(donanteResponse)
                     .retrieve()
                     .toBodilessEntity();
 
@@ -54,11 +54,11 @@ public class ObserverServicioNotificaciones implements  IObserver {
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("No se encontro contacto predeterminado"));
 
-            DonanteRequest donanteRequest = new DonanteRequest(donante.getRazonSocial(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
+            DonanteResponse donanteResponse = new DonanteResponse(donante.getRazonSocial(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
 
             restClient.post()
                     .uri("/notificaciones-service/eventos/inactividadDonante")
-                    .body(donanteRequest)
+                    .body(donanteResponse)
                     .retrieve()
                     .toBodilessEntity();
 
@@ -77,15 +77,15 @@ public class ObserverServicioNotificaciones implements  IObserver {
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("No se encontro contacto predeterminado"));
 
-            EntidadRequest entidadRequest = new EntidadRequest(entidad.getRazonSocial(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
-            DonacionRequest donacionRequest = new DonacionRequest(donacion.getSubCategoria().getNombre(), donacion.getDescripcion());
+            EntidadResponse entidadResponse = new EntidadResponse(entidad.getRazonSocial(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
+            DonacionResponse donacionResponse = new DonacionResponse(donacion.getSubCategoria().getNombre(), donacion.getDescripcion());
 
-            AsignacionEntidadRequest asignacionEntidadRequest = new AsignacionEntidadRequest(entidadRequest, donacionRequest);
+            AsignacionEntidadResponse asignacionEntidadResponse = new AsignacionEntidadResponse(entidadResponse, donacionResponse);
 
 
             restClient.post()
                     .uri("/notificaciones-service/eventos/asignacionEntidad")
-                    .body(asignacionEntidadRequest)
+                    .body(asignacionEntidadResponse)
                     .retrieve()
                     .toBodilessEntity();
 
@@ -104,14 +104,14 @@ public class ObserverServicioNotificaciones implements  IObserver {
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("No se encontro contacto predeterminado"));
 
-            DonanteRequest donanteRequest = new DonanteRequest(donante.getNombre() + donante.getApellido(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
-            DonacionRequest donacionRequest = new DonacionRequest(donacion.getSubCategoria().getNombre(), donacion.getDescripcion());
+            DonanteResponse donanteResponse = new DonanteResponse(donante.getNombre() + donante.getApellido(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
+            DonacionResponse donacionResponse = new DonacionResponse(donacion.getSubCategoria().getNombre(), donacion.getDescripcion());
 
-            AsignacionDonanteRequest asignacionDonanteRequest = new AsignacionDonanteRequest(donanteRequest, donacionRequest);
+            AsignacionDonanteResponse asignacionDonanteResponse = new AsignacionDonanteResponse(donanteResponse, donacionResponse);
 
             restClient.post()
                     .uri("/notificaciones-service/eventos/asignacionDonante")
-                    .body(asignacionDonanteRequest)
+                    .body(asignacionDonanteResponse)
                     .retrieve()
                     .toBodilessEntity();
 
@@ -129,14 +129,14 @@ public class ObserverServicioNotificaciones implements  IObserver {
                     .findFirst()
                     .orElseThrow(() -> new RuntimeException("No se encontro contacto predeterminado"));
 
-            DonanteRequest donanteRequest = new DonanteRequest(donante.getRazonSocial(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
-            DonacionRequest donacionRequest = new DonacionRequest(donacion.getSubCategoria().getNombre(), donacion.getDescripcion());
+            DonanteResponse donanteResponse = new DonanteResponse(donante.getRazonSocial(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
+            DonacionResponse donacionResponse = new DonacionResponse(donacion.getSubCategoria().getNombre(), donacion.getDescripcion());
 
-            AsignacionDonanteRequest asignacionDonanteRequest = new AsignacionDonanteRequest(donanteRequest, donacionRequest);
+            AsignacionDonanteResponse asignacionDonanteResponse = new AsignacionDonanteResponse(donanteResponse, donacionResponse);
 
             restClient.post()
                     .uri("/notificaciones-service/eventos/asignacionDonante")
-                    .body(asignacionDonanteRequest)
+                    .body(asignacionDonanteResponse)
                     .retrieve()
                     .toBodilessEntity();
 
