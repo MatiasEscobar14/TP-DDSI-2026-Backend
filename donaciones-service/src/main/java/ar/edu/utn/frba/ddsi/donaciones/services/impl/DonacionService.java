@@ -61,6 +61,13 @@ public class DonacionService implements IDonacionService {
     donacion.setDonanteHumano(humano);
     donacion.setDonanteJuridico(juridico);
 
+    // ACTUALIZAR INTERACCION
+    if (humano != null) {
+      humano.setFechaUltimaInteraccion(LocalDateTime.now());
+    } else if (juridico != null) {
+      juridico.setFechaUltimaInteraccion(LocalDateTime.now());
+    }
+
     donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
     registrarHistorialEstado(donacion, null, EstadoDonacion.EN_DEPOSITO, null, "Administrador");
     donacion.setFechaCreacion(LocalDateTime.now());

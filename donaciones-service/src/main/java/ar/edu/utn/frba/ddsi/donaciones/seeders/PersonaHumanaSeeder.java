@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.observers.IObserver;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,7 @@ import java.util.List;
 public class PersonaHumanaSeeder {
 
   private final IPersonaHumanaRepository repo;
+  private final IObserver notificationObserver;
 
   public void seed() {
 
@@ -30,6 +32,7 @@ public class PersonaHumanaSeeder {
     p1.setTipoDocumento(TipoDoc.DNI);
     p1.setNroDocumento("40111222");
     p1.setGenero(Genero.MASCULINO);
+    p1.agregarObserver(notificationObserver);
 
     List<Contacto> contactos1 = new ArrayList<>();
     contactos1.add(new Contacto("juan@gmail.com", TipoContacto.CORREO, true));
@@ -43,6 +46,7 @@ public class PersonaHumanaSeeder {
     p2.setTipoDocumento(TipoDoc.DNI);
     p2.setNroDocumento("38999888");
     p2.setGenero(Genero.MASCULINO);
+    p2.agregarObserver(notificationObserver);
 
     List<Contacto> contactos2 = new ArrayList<>();
     contactos2.add(new Contacto("carlos@gmail.com", TipoContacto.CORREO, true));
