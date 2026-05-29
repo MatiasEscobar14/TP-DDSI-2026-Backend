@@ -3,13 +3,19 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadUpdateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.necesidad.NecesidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.NecesidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IEntidadBeneficiariaMapper;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.INecesidadMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficiariaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.INecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IEntidadBeneficiariaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +28,8 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
 
   private final IEntidadBeneficiariaRepository repository;
   private final IEntidadBeneficiariaMapper mapper;
+  private final INecesidadRepository necesidadRepository;
+  private final INecesidadMapper necesidadMapper;
 
   @Override
   public List<EntidadDTO> obtenerTodas() {
@@ -76,6 +84,27 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
     repository.delete(entidad);
   }
 
+  @Override
+  public NecesidadDTO crearNecesidad(Long entidadId, NecesidadCreateDTO dto) {
+
+    validateNecesidadCreate(entidadId, dto);
+
+    EntidadBeneficiaria entidad = getEntidadOrThrow(entidadId);
+
+    Necesidad necesidad = necesidadMapper.toNecesidad(dto);
+
+    necesidad.setEntidadBeneficiaria(entidad);
+
+    necesidadRepository.save(necesidad);
+
+    entidad.addNecesidad(necesidad);
+
+    entidad.setFechaUltimaModificacion(LocalDateTime.now());
+
+    repository.save(entidad);
+
+    return necesidadMapper.toDTO(necesidad);
+  }
   private EntidadBeneficiaria getEntidadOrThrow(Long id) {
     return repository.findById(id)
         .orElseThrow(() ->
@@ -128,4 +157,26 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
       throw new BusinessException("Existen contactos duplicados");
     }
   }
+
+  private void validateNecesidadCreate(Long entidadId, NecesidadCreateDTO dto) {
+
+    if(entidadId == null){
+      throw new BusinessException("El id de entidad es obligatorio");
+    }
+
+    if(dto == null){
+      throw new BusinessException("El body es obligatorio");
+    }
+
+    if(dto.tipoNecesidad() == TipoNecesidad.RECURRENTE
+        && dto.frecuenciaEnDias() == null){
+      throw new BusinessException("Las necesidades recurrentes deben indicar frecuencia");
+    }
+
+    if(dto.tipoNecesidad() == TipoNecesidad.EXTRAORDINARIA
+        && dto.frecuenciaEnDias() != null){
+      throw new BusinessException("Las necesidades extraordinarias no deben indicar frecuencia");
+    }
+  }
+
 }

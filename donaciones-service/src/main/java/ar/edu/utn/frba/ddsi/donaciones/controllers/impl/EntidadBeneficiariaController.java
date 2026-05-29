@@ -3,7 +3,9 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers.impl;
 import ar.edu.utn.frba.ddsi.donaciones.controllers.interfaces.IEntidadBeneficiariaController;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadUpdateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.necesidad.NecesidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.NecesidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IEntidadBeneficiariaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -57,4 +59,11 @@ public class EntidadBeneficiariaController implements IEntidadBeneficiariaContro
   public void eliminar(@PathVariable Long id) {
     service.eliminar(id);
   }
+
+  @PostMapping("/{id}/necesidades")
+  @ResponseStatus(HttpStatus.CREATED)
+  public NecesidadDTO crearNecesidad(@PathVariable Long id, @Valid @RequestBody NecesidadCreateDTO dto) {
+    return service.crearNecesidad(id, dto);
+  }
+
 }

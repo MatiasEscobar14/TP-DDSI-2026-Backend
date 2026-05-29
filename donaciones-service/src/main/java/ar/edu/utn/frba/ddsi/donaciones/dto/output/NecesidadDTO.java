@@ -9,5 +9,7 @@ public record NecesidadDTO(
     Boolean completada,
     Integer frecuenciaEnDias,
     Integer cantidadRequerida,
-    SubCategoriaDTO subCategoria
+    SubCategoriaDTO subCategoria,
+    Long entidadBeneficiariaId,
+    String entidadBeneficiaria
 ){}

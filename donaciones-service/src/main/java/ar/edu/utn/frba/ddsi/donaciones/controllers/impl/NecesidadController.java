@@ -39,13 +39,6 @@ public class NecesidadController implements INecesidadController {
   }
 
   @Override
-  @PostMapping
-  @ResponseStatus(HttpStatus.CREATED)
-  public NecesidadDTO crear(@Valid @RequestBody NecesidadCreateDTO dto) {
-    return service.crear(dto);
-  }
-
-  @Override
   @PatchMapping("/{id}")
   public NecesidadDTO actualizar(@PathVariable Long id, @Valid @RequestBody NecesidadUpdateDTO dto) {
     return service.actualizar(id, dto);

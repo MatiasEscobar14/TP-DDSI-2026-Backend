@@ -15,6 +15,8 @@ public interface INecesidadMapper {
   @Mapping(target = "subCategoria", ignore = true)
   Necesidad toNecesidad(NecesidadCreateDTO dto);
 
+  @Mapping(target = "entidadBeneficiariaId", source = "entidadBeneficiaria.id")
+  @Mapping(target = "entidadBeneficiaria", source = "entidadBeneficiaria.razonSocial")
   NecesidadDTO toDTO(Necesidad necesidad);
 
   @Mapping(target = "subCategoria", ignore = true)

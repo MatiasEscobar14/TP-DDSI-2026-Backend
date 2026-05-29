@@ -43,4 +43,8 @@ public class EntidadBeneficiaria {
                 .filter(d -> d.getFechaCreacion().isAfter(haceTresMeses) || d.getFechaCreacion().equals(haceTresMeses))
                 .count();
     }
+
+    public void addNecesidad(Necesidad necesidad){
+        this.necesidades.add(necesidad);
+    }
 }

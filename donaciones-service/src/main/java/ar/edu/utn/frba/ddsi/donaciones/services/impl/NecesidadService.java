@@ -38,21 +38,6 @@ public class NecesidadService implements INecesidadService {
   }
 
   @Override
-  public NecesidadDTO crear(NecesidadCreateDTO dto) {
-    validateCreate(dto);
-
-    SubCategoria subCategoria = getSubCategoriaOrThrow(dto.subCategoriaId());
-
-    Necesidad necesidad = mapper.toNecesidad(dto);
-
-    necesidad.setSubCategoria(subCategoria);
-
-    repository.save(necesidad);
-
-    return mapper.toDTO(necesidad);
-  }
-
-  @Override
   public NecesidadDTO actualizar(Long id, NecesidadUpdateDTO dto) {
     validateUpdate(id, dto);
 
