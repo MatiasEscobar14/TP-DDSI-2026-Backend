@@ -21,14 +21,20 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoOrganizacion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mapstruct.factory.Mappers;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.LocalDate;
 import java.util.List;
 
+@SpringBootTest
 public class DonanteMapperTest {
 
-  private final IDonanteMapper mapper = Mappers.getMapper(IDonanteMapper.class);
+  @Autowired
+  private IDonanteMapper donanteMapper;
+
+  @Autowired
+  private IContactoMapper contactoMapper;
 
   @Test
   @DisplayName("Mapear PersonaHumanaCreateDTO a PersonaHumana")
@@ -36,7 +42,7 @@ public class DonanteMapperTest {
 
     PersonaHumanaCreateDTO dto = humanaCreateDTO();
 
-    PersonaHumana persona = mapper.dtoToHumana(dto);
+    PersonaHumana persona = donanteMapper.dtoToHumana(dto);
 
     assertEquals("Juan", persona.getNombre());
     assertEquals("Perez", persona.getApellido());
@@ -52,7 +58,7 @@ public class DonanteMapperTest {
 
     PersonaHumana persona = humana();
 
-    PersonaHumanaDTO dto = mapper.humanaToDTO(persona);
+    PersonaHumanaDTO dto = donanteMapper.humanaToDTO(persona);
 
     assertEquals("Juan", dto.nombre());
     assertEquals("Perez", dto.apellido());
@@ -76,7 +82,7 @@ public class DonanteMapperTest {
             null
         );
 
-    mapper.updateHumana(dto, persona);
+    donanteMapper.updateHumana(dto, persona);
 
     assertEquals("Carlos", persona.getNombre());
 
@@ -91,7 +97,7 @@ public class DonanteMapperTest {
 
     PersonaJuridicaCreateDTO dto = juridicaCreateDTO();
 
-    PersonaJuridica persona = mapper.dtoToJuridica(dto);
+    PersonaJuridica persona = donanteMapper.dtoToJuridica(dto);
 
     assertEquals("Empresa SRL", persona.getRazonSocial());
     assertEquals(TipoOrganizacion.EMPRESA, persona.getTipoOrganizacion());
@@ -107,7 +113,7 @@ public class DonanteMapperTest {
 
     PersonaJuridica persona = juridica();
 
-    PersonaJuridicaDTO dto = mapper.juridicaToDTO(persona);
+    PersonaJuridicaDTO dto = donanteMapper.juridicaToDTO(persona);
 
     assertEquals("Empresa SRL", dto.razonSocial());
     assertEquals("30712345678", dto.nroDocumento());
@@ -130,7 +136,7 @@ public class DonanteMapperTest {
             null
         );
 
-    mapper.updateJuridica(dto, persona);
+    donanteMapper.updateJuridica(dto, persona);
 
     assertEquals("Nueva Empresa", persona.getRazonSocial());
 
@@ -149,7 +155,7 @@ public class DonanteMapperTest {
             true
         );
 
-    Contacto contacto = mapper.dtoToContacto(dto);
+    Contacto contacto = contactoMapper.toContacto(dto);
 
     assertEquals(TipoContacto.CORREO, contacto.getTipoContacto());
     assertEquals("mail@test.com", contacto.getDetalle());
@@ -167,7 +173,7 @@ public class DonanteMapperTest {
             "1122334455"
         );
 
-    Representante representante = mapper.dtoToRepresentante(dto);
+    Representante representante = donanteMapper.dtoToRepresentante(dto);
 
     assertEquals("Juan", representante.getNombre());
     assertEquals("Perez", representante.getApellido());
@@ -215,7 +221,7 @@ public class DonanteMapperTest {
 
     persona.setContactos(
         contactos().stream()
-            .map(mapper::dtoToContacto)
+            .map(contactoMapper::toContacto)
             .toList()
     );
 
@@ -234,13 +240,13 @@ public class DonanteMapperTest {
 
     persona.setContactos(
         contactos().stream()
-            .map(mapper::dtoToContacto)
+            .map(contactoMapper::toContacto)
             .toList()
     );
 
     persona.setRepresentantes(
         representantesDTO().stream()
-            .map(mapper::dtoToRepresentante)
+            .map(donanteMapper::dtoToRepresentante)
             .toList()
     );
 

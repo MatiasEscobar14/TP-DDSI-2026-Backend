@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.procesoMatchm
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficiariaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -16,14 +16,14 @@ public class MatchmakingService {
 
     private final procesoMatchmaking matchmaking;
     private final IDonacionRepository donacionRepository; // Uso de la interfaz
-    private final IEntidadRepository entidadRepository;   // Uso de la interfaz
+    private final IEntidadBeneficiariaRepository entidadRepository;   // Uso de la interfaz
 
     @Scheduled(cron = "0 0 0 * * ?") // 12 de la noche diaria
     public void ejecutarMatchmakingDiario() {
         System.out.println("Cron activado (00:00 AM) - Ejecutando proceso diario...");
 
         List<Donacion> donaciones = donacionRepository.findDonacionesPendientes();
-        List<EntidadBeneficiaria> entidades = entidadRepository.obtenerTodas();
+        List<EntidadBeneficiaria> entidades = entidadRepository.findAll();
 
         if (donaciones.isEmpty()) return;
 
