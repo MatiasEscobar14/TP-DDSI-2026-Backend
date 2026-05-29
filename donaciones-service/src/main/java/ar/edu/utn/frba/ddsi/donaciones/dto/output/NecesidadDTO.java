@@ -1,0 +1,13 @@
+package ar.edu.utn.frba.ddsi.donaciones.dto.output;
+
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
+
+public record NecesidadDTO(
+    Long id,
+    String descripcion,
+    TipoNecesidad tipoNecesidad,
+    Boolean completada,
+    Integer frecuenciaEnDias,
+    Integer cantidadRequerida,
+    SubCategoriaDTO subCategoria
+){}
