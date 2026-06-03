@@ -3,11 +3,13 @@ package ar.edu.utn.frba.ddsi.notificaciones.services.impl;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.*;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.TipoEstadoNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.MedioNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificador.Notificador;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.INotificacionRepository;
 import ar.edu.utn.frba.ddsi.notificaciones.services.IEventoService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -19,12 +21,14 @@ public class EventoService implements IEventoService {
     private final Notificador notificadorSMS;
     private final Notificador notificadorWPP;
     private final INotificacionRepository notificacionRepository;
+    private final Integer maxRetries;
 
-    public EventoService(Notificador notificadorCorreo, Notificador notificadorSMS, Notificador notificadorWPP, INotificacionRepository notificacionRepository) {
+    public EventoService(Notificador notificadorCorreo, Notificador notificadorSMS, Notificador notificadorWPP, INotificacionRepository notificacionRepository, @Value("${notificaciones.max-retries}") Integer maxRetries) {
         this.notificadorCorreo = notificadorCorreo;
         this.notificadorSMS = notificadorSMS;
         this.notificadorWPP = notificadorWPP;
         this.notificacionRepository = notificacionRepository;
+        this.maxRetries = maxRetries;
     }
 
     @Override
@@ -107,7 +111,7 @@ public class EventoService implements IEventoService {
 
     @Async
     protected void procesarEnvio(Notificacion notificacion) {
-        notificacion.setEstado(EstadoNotificacion.EN_PROCESO);
+        notificacion.cambiarEstado(TipoEstadoNotificacion.EN_PROCESO, "Esta en proceso de envío");
         this.notificacionRepository.save(notificacion);
 
         MedioNotificacion medio = notificacion.getMedioNotificacion();
@@ -118,19 +122,15 @@ public class EventoService implements IEventoService {
             case SMS -> notificador = this.notificadorSMS;
             default -> notificador = this.notificadorWPP;
         }
-
-        if(notificador.notificarUsuario(notificacion)) {
-            this.notificacionRepository.save(notificacion);
-        } else {
-            notificacion.setEstado(EstadoNotificacion.FALLIDA);
-            this.notificacionRepository.save(notificacion);
-        }
+        notificador.notificarUsuario(notificacion);
+        this.notificacionRepository.save(notificacion);
     }
 
     @Scheduled(fixedDelay = 300000) // Cada 5 minutos
     public void reintentarNotificacionesFallidas() {
         this.notificacionRepository.findAll().stream()
-            .filter(n -> n.getEstado() == EstadoNotificacion.FALLIDA)
+            .filter(n -> n.estadoActual().getTipoEstado() == TipoEstadoNotificacion.FALLIDA)
+            .filter(n -> n.cantidadReintentos() < this.maxRetries)
             .forEach(this::procesarEnvio);
     }
 }

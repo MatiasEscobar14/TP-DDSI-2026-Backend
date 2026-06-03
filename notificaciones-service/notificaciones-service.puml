@@ -5,7 +5,9 @@ Notificador --> "*" Notificacion
 
 Notificacion --> "1" Destinatario
 Notificacion --> "1" MedioNotificacion
-Notificacion --> "1" EstadoNotificacion
+Notificacion --> "*" EstadoNotificacion
+
+EstadoNotificacion --> TipoEstadoNotificacion
 
 IEstrategiaNotificador ..> Destinatario
 
@@ -57,11 +59,19 @@ class Notificacion {
     - asunto: String
     - mensaje : String
     - medioNotificacion : MedioNotificacion
-    - estado: EstadoNotificacion
-    - fechaEnvio: LocalDateTime
+    - HistorialEstados: List<EstadoNotificacion>
+
+    + estadoActual(): EstadoNotificacion
+    + cambiarEstado(tipo: TipoEstadoNotificacion, descripcion: String): void
 }
 
-enum EstadoNotificacion {
+class EstadoNotificacion {
+    - tipoEstado: TipoEstadoNotificacion
+    - fechaHoraCambio: LocalDateTime
+    - descripcion: String
+}
+
+enum TipoEstadoNotificacion {
     PENDIENTE,
     EN_PROCESO,
     ENVIADA,

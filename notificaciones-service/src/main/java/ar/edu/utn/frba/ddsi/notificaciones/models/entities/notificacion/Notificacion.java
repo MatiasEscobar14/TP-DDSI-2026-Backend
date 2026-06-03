@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 public class Notificacion {
@@ -14,16 +16,31 @@ public class Notificacion {
     private String asunto;
     private String mensaje;
     private MedioNotificacion medioNotificacion;
-    @Setter
-    private EstadoNotificacion estado;
-    @Setter
-    private LocalDateTime fechaEnvio;
+    private List<EstadoNotificacion> historialEstados;
 
     public Notificacion(Destinatario destinatario, String asunto, String mensaje, MedioNotificacion medioNotificacion) {
         this.destinatario = destinatario;
         this.asunto = asunto;
         this.mensaje = mensaje;
         this.medioNotificacion = medioNotificacion;
-        this.estado = EstadoNotificacion.PENDIENTE;
+        this.historialEstados = new ArrayList<>();
+
+        this.cambiarEstado(TipoEstadoNotificacion.PENDIENTE, "Estado inicial");
+    }
+
+    public EstadoNotificacion estadoActual() {
+        return this.historialEstados.get(this.historialEstados.size() - 1);
+    }
+
+    public void cambiarEstado(TipoEstadoNotificacion tipo, String descripcion) {
+        EstadoNotificacion nuevoEstado = new EstadoNotificacion(tipo, descripcion);
+        this.historialEstados.add(nuevoEstado);
+    }
+
+    public Integer cantidadReintentos() {
+        long cantidad = this.historialEstados.stream()
+                .filter(e -> e.getTipoEstado() == TipoEstadoNotificacion.FALLIDA)
+                .count();
+        return (int) Math.max(0, cantidad - 1);
     }
 }

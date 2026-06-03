@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificador;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion.IEstrategiaNotificador;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.TipoEstadoNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import lombok.Getter;
 
@@ -28,9 +28,10 @@ public class Notificador {
         Boolean resultado = this.estrategiaNotificador.notificarUsuario(notificacion.getDestinatario(), notificacion.getAsunto(), notificacion.getMensaje());
 
         if (resultado) {
-            notificacion.setEstado(EstadoNotificacion.ENVIADA);
-            notificacion.setFechaEnvio(LocalDateTime.now());
+            notificacion.cambiarEstado(TipoEstadoNotificacion.ENVIADA, "Se completo el envío");
             this.agregarNotificacion(notificacion);
+        } else {
+            notificacion.cambiarEstado(TipoEstadoNotificacion.FALLIDA, "No se pudo realizar el envío");
         }
 
         return resultado;
