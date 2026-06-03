@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinat
 import org.springframework.stereotype.Component;
 
 @Component
-public class AdapterSMS implements IAdapterNotificador {
+public class AdapterSMS implements IAdapterSMS {
     private AdaptadaSMS adaptadaSMS;
 
     public AdapterSMS(AdaptadaSMS adaptadaSMS) {

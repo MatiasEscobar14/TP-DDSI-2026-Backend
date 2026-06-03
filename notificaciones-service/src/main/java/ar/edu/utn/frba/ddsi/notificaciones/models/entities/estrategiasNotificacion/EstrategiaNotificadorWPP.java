@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.IAdapterNotificador;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters.IAdapterWPP;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 
 public class EstrategiaNotificadorWPP implements IEstrategiaNotificador {
 
-    private IAdapterNotificador adapterWPP;
+    private IAdapterWPP adapterWPP;
 
-    public EstrategiaNotificadorWPP(IAdapterNotificador adapterWPP) {
+    public EstrategiaNotificadorWPP(IAdapterWPP adapterWPP) {
         this.adapterWPP = adapterWPP;
     }
 

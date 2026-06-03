@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinat
 import org.springframework.stereotype.Component;
 
 @Component
-public class AdapterWPP implements IAdapterNotificador {
+public class AdapterWPP implements IAdapterWPP {
     private AdaptadaWPP adaptadaWPP;
 
     public AdapterWPP(AdaptadaWPP adaptadaWPP) {

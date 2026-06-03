@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinat
 import org.springframework.stereotype.Component;
 
 @Component
-public class AdapterCorreo implements IAdapterNotificador{
+public class AdapterCorreo implements IAdapterCorreo {
     private AdaptadaCorreo adaptadaCorreo;
 
     public AdapterCorreo(AdaptadaCorreo adaptadaCorreo) {
