@@ -11,7 +11,7 @@ public class RestClientConfig {
     @Bean
     public RestClient apiExternaRestClient() {
         return RestClient.builder()
-                .baseUrl("https://bautisen.app.n8n.cloud")
+                .baseUrl("http://localhost:5678/webhook-test")
                 .build();
     }
 }

@@ -9,13 +9,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/webhook-test/api/insignias")
+@RequestMapping("/api")
 public class N8nController {
 
     @Autowired
     private N8nService n8nService;
 
-    @PostMapping
+    @PostMapping("/insignias")
     public void notificarNuevaInsignia(@RequestBody NotificationInsigniaRequest request) {
         n8nService.notificarNuevaInsignia(request);
     }}
