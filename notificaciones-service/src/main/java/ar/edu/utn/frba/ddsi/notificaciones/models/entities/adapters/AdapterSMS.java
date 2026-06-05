@@ -12,7 +12,7 @@ public class AdapterSMS implements IAdapterSMS {
     }
 
     @Override
-    public Boolean notificar(Destinatario destinatario, String asunto, String mensaje) {
-        return this.adaptadaSMS.enviarSMS(destinatario, mensaje);
+    public Boolean notificar(String contacto, String asunto, String mensaje) {
+        return this.adaptadaSMS.enviarSMS(contacto, mensaje);
     }
 }

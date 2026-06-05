@@ -12,7 +12,7 @@ public class EstrategiaNotificadorWPP implements IEstrategiaNotificador {
     }
 
     @Override
-    public Boolean notificarUsuario(Destinatario destinatario, String asunto, String mensaje) {
-        return this.adapterWPP.notificar(destinatario, asunto, mensaje);
+    public Boolean notificarUsuario(String contacto, String asunto, String mensaje) {
+        return this.adapterWPP.notificar(contacto, asunto, mensaje);
     }
 }

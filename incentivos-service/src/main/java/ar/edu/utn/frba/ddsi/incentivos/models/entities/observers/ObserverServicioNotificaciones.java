@@ -3,11 +3,15 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.observers;
 import ar.edu.utn.frba.ddsi.incentivos.dto.output.CambioCategoriaResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.output.CumplimientoMisionResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.output.DonanteResponse;
+import ar.edu.utn.frba.ddsi.incentivos.dto.output.ContactoResponse;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Contacto;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Component
@@ -19,16 +23,19 @@ public class ObserverServicioNotificaciones implements IObserver {
         this.restClient = RestClient.builder().baseUrl(url).build();
     }
 
+    private List<ContactoResponse> mapearContactos(List<Contacto> contactos) {
+        return contactos.stream()
+                .map(c -> new ContactoResponse(c.getTipoContacto().toString(), c.getDetalle(), c.getEsPredeterminado()))
+                .collect(Collectors.toList());
+    }
+
     @Override
     public void serNotificadoPorCumplimientoMision(Donante donante, String mision) {
         try {
-            Contacto contactoPredeterminado = donante.getContactos()
-                    .stream()
-                    .filter(c -> Boolean.TRUE.equals(c.getEsPredeterminado()))
-                    .findFirst()
-                    .orElseThrow(() -> new RuntimeException("No se encontro contacto predeterminado"));
-
-            DonanteResponse donanteResponse = new DonanteResponse(donante.getNombre(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
+            DonanteResponse donanteResponse = new DonanteResponse(
+                    donante.getNombre(),
+                    mapearContactos(donante.getContactos())
+            );
 
             CumplimientoMisionResponse cumplimientoMisionResponse = new CumplimientoMisionResponse(donanteResponse, mision);
 
@@ -46,13 +53,10 @@ public class ObserverServicioNotificaciones implements IObserver {
     @Override
     public void serNotificadoPorCambioCategoria(Donante donante, String categoria) {
         try {
-            Contacto contactoPredeterminado = donante.getContactos()
-                    .stream()
-                    .filter(c -> Boolean.TRUE.equals(c.getEsPredeterminado()))
-                    .findFirst()
-                    .orElseThrow(() -> new RuntimeException("No se encontro contacto predeterminado"));
-
-            DonanteResponse donanteResponse = new DonanteResponse(donante.getNombre(), contactoPredeterminado.getTipoContacto().toString(), contactoPredeterminado.getDetalle());
+            DonanteResponse donanteResponse = new DonanteResponse(
+                    donante.getNombre(),
+                    mapearContactos(donante.getContactos())
+            );
 
             CambioCategoriaResponse cambioCategoriaResponse = new CambioCategoriaResponse(donanteResponse, categoria);
 

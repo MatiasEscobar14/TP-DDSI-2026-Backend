@@ -25,7 +25,7 @@ public class Notificador {
     }
 
     public Boolean notificarUsuario(Notificacion notificacion) {
-        Boolean resultado = this.estrategiaNotificador.notificarUsuario(notificacion.getDestinatario(), notificacion.getAsunto(), notificacion.getMensaje());
+        Boolean resultado = this.estrategiaNotificador.notificarUsuario(notificacion.getContactoDestino(), notificacion.getAsunto(), notificacion.getMensaje());
 
         if (resultado) {
             notificacion.cambiarEstado(TipoEstadoNotificacion.ENVIADA, "Se completo el envío");

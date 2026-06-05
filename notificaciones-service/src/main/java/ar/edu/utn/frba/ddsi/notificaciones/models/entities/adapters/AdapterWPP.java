@@ -12,7 +12,7 @@ public class AdapterWPP implements IAdapterWPP {
     }
 
     @Override
-    public Boolean notificar(Destinatario destinatario, String asunto, String mensaje) {
-        return this.adaptadaWPP.enviarWPP(destinatario, mensaje);
+    public Boolean notificar(String contacto, String asunto, String mensaje) {
+        return this.adaptadaWPP.enviarWPP(contacto, mensaje);
     }
 }

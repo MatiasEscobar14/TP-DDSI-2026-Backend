@@ -17,13 +17,13 @@ public class AdaptadaCorreo {
     @Value("${resend.from_email}")
     private String fromEmail;
 
-    public Boolean enviarCorreo(Destinatario destinatario, String asunto, String mensaje) {
+    public Boolean enviarCorreo(String contacto, String asunto, String mensaje) {
 
         Resend resend = new Resend(this.apiKey);
 
         CreateEmailOptions params = CreateEmailOptions.builder()
                 .from(this.fromEmail)
-                .to(destinatario.contacto())
+                .to(contacto)
                 .subject(asunto)
                 .text(mensaje)
                 .build();
@@ -32,7 +32,6 @@ public class AdaptadaCorreo {
             CreateEmailResponse data = resend.emails().send(params);
             return data.getId() != null;
         } catch (Exception e) {
-            System.err.println("Error al enviar correo" + e.getMessage());
             return false;
         }
     }

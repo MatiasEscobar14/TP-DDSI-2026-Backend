@@ -13,23 +13,28 @@ public class Notificacion {
     @Setter
     private Long id;
     private Destinatario destinatario;
+    private String contactoDestino;
     private String asunto;
     private String mensaje;
     private MedioNotificacion medioNotificacion;
     private List<EstadoNotificacion> historialEstados;
+    @Setter
+    private Boolean intentadoAlternativo;
 
-    public Notificacion(Destinatario destinatario, String asunto, String mensaje, MedioNotificacion medioNotificacion) {
+    public Notificacion(Destinatario destinatario, String contactoDestino, String asunto, String mensaje, MedioNotificacion medioNotificacion) {
         this.destinatario = destinatario;
+        this.contactoDestino = contactoDestino;
         this.asunto = asunto;
         this.mensaje = mensaje;
         this.medioNotificacion = medioNotificacion;
         this.historialEstados = new ArrayList<>();
+        this.intentadoAlternativo = false;
 
         this.cambiarEstado(TipoEstadoNotificacion.PENDIENTE, "Estado inicial");
     }
 
     public EstadoNotificacion estadoActual() {
-        return this.historialEstados.get(this.historialEstados.size() - 1);
+        return this.historialEstados.getLast();
     }
 
     public void cambiarEstado(TipoEstadoNotificacion tipo, String descripcion) {

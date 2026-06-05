@@ -1,4 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.dto;
 
-public record EntidadRequest(String razonSocial, String medio, String contacto) {
+import java.util.List;
+
+public record EntidadRequest(String razonSocial, List<ContactoRequest> contactos) {
 }

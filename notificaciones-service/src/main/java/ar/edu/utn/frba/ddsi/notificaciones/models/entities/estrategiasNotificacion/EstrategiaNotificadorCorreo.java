@@ -12,7 +12,7 @@ public class EstrategiaNotificadorCorreo implements IEstrategiaNotificador {
     }
 
     @Override
-    public Boolean notificarUsuario(Destinatario destinatario, String asunto, String mensaje) {
-        return this.adapterCorreo.notificar(destinatario, asunto, mensaje);
+    public Boolean notificarUsuario(String contacto, String asunto, String mensaje) {
+        return this.adapterCorreo.notificar(contacto, asunto, mensaje);
     }
 }
