@@ -1,4 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.dto;
 
-public record DonanteRequest(String nombre, String medio, String contacto) {
+import java.util.List;
+
+public record DonanteRequest(String nombre, List<ContactoRequest> contactos) {
 }

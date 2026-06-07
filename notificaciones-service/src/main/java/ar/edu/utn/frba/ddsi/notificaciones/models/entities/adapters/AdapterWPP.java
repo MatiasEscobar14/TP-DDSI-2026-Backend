@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinat
 import org.springframework.stereotype.Component;
 
 @Component
-public class AdapterWPP implements IAdapterNotificador {
+public class AdapterWPP implements IAdapterWPP {
     private AdaptadaWPP adaptadaWPP;
 
     public AdapterWPP(AdaptadaWPP adaptadaWPP) {
@@ -12,7 +12,7 @@ public class AdapterWPP implements IAdapterNotificador {
     }
 
     @Override
-    public Boolean notificar(Destinatario destinatario, String asunto, String mensaje) {
-        return this.adaptadaWPP.enviarWPP(destinatario, mensaje);
+    public Boolean notificar(String contacto, String asunto, String mensaje) {
+        return this.adaptadaWPP.enviarWPP(contacto, mensaje);
     }
 }

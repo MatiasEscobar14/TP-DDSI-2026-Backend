@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificador;
 
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Contacto;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.estrategiasNotificacion.IEstrategiaNotificador;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.MedioNotificacion;
@@ -7,19 +8,26 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notifica
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.mockito.Mockito.*;
 
 class NotificadorTest {
 
     @Test
     public void notificadorTestCorreo() {
-        Destinatario destinatario = new Destinatario("jose", "asd@gmail.com");
+        Contacto contactoPredeterminado = new Contacto("correo", "asd@gmail.com", true );
+        List<Contacto> contactos = new ArrayList<>();
+        contactos.add(contactoPredeterminado);
 
-        Notificacion notificacion = new Notificacion(destinatario, "Notificacion importante", "Hola!", MedioNotificacion.CORREO);
+        Destinatario destinatario = new Destinatario("jose", contactos);
+
+        Notificacion notificacion = new Notificacion(destinatario,contactoPredeterminado.contacto(), "Notificacion importante", "Hola!", MedioNotificacion.CORREO);
 
         IEstrategiaNotificador estrategiaNotificador = mock(IEstrategiaNotificador.class);
 
-        when(estrategiaNotificador.notificarUsuario(destinatario, notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
+        when(estrategiaNotificador.notificarUsuario(contactoPredeterminado.contacto(), notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
 
         Notificador notificador = new Notificador(estrategiaNotificador);
 
@@ -28,13 +36,17 @@ class NotificadorTest {
 
     @Test
     public void notificadorTestSMS() {
-        Destinatario destinatario = new Destinatario("jose", "+111");
+        Contacto contactoPredeterminado = new Contacto("sms", "+111", true );
+        List<Contacto> contactos = new ArrayList<>();
+        contactos.add(contactoPredeterminado);
 
-        Notificacion notificacion = new Notificacion(destinatario, "Notificacion importante", "Hola!", MedioNotificacion.SMS);
+        Destinatario destinatario = new Destinatario("jose", contactos);
+
+        Notificacion notificacion = new Notificacion(destinatario, contactoPredeterminado.contacto(), "Notificacion importante", "Hola!", MedioNotificacion.SMS);
 
         IEstrategiaNotificador estrategiaNotificador = mock(IEstrategiaNotificador.class);
 
-        when(estrategiaNotificador.notificarUsuario(destinatario, notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
+        when(estrategiaNotificador.notificarUsuario(contactoPredeterminado.contacto(), notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
 
         Notificador notificador = new Notificador(estrategiaNotificador);
 
@@ -43,13 +55,17 @@ class NotificadorTest {
 
     @Test
     public void notificadorTestWPP() {
-        Destinatario destinatario = new Destinatario("jose", "+11111");
+        Contacto contactoPredeterminado = new Contacto("wpp", "+11111", true );
+        List<Contacto> contactos = new ArrayList<>();
+        contactos.add(contactoPredeterminado);
 
-        Notificacion notificacion = new Notificacion(destinatario,"Notificacion importante", "Hola!", MedioNotificacion.WHATSAPP);
+        Destinatario destinatario = new Destinatario("jose", contactos);
+
+        Notificacion notificacion = new Notificacion(destinatario, contactoPredeterminado.contacto(), "Notificacion importante", "Hola!", MedioNotificacion.WHATSAPP);
 
         IEstrategiaNotificador estrategiaNotificador = mock(IEstrategiaNotificador.class);
 
-        when(estrategiaNotificador.notificarUsuario(destinatario, notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
+        when(estrategiaNotificador.notificarUsuario(contactoPredeterminado.contacto(), notificacion.getAsunto(), notificacion.getMensaje())).thenReturn(true);
 
         Notificador notificador = new Notificador(estrategiaNotificador);
 

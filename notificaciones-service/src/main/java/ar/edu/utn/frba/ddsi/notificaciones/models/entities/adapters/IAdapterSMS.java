@@ -2,6 +2,6 @@ package ar.edu.utn.frba.ddsi.notificaciones.models.entities.adapters;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 
-public interface IAdapterNotificador {
-    Boolean notificar(Destinatario destinatario, String asunto, String mensaje);
+public interface IAdapterSMS {
+    Boolean notificar(String contacto, String asunto, String mensaje);
 }
