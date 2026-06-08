@@ -7,4 +7,5 @@ public interface IMatchmakingService {
     void ejecutarMatchmakingDiario();
 
     ResultadoMatchmaking obtenerMatchmakingParaDonacion(Long idDonacion);
+    ResultadoMatchmaking procesarADemanda(Long idDonacion);
 }

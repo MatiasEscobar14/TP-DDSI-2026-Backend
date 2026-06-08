@@ -25,13 +25,11 @@ public class MatchmakingService implements IMatchmakingService {
     @Scheduled(cron = "0 0 0 * * ?") // 12 de la noche diaria
     public void ejecutarMatchmakingDiario() {
         System.out.println("Cron activado (00:00 AM) - Ejecutando proceso diario...");
-        //TODO: hacerlo en un metodo
 
         List<EntidadBeneficiaria> entidades = entidadRepository.findAll();
         List<Donacion> donaciones = buscarDonacionesEnDeposito();
 
         if (donaciones.isEmpty()) return;
-
 
         for (Donacion d : donaciones) {
             List<Necesidad> necesidadesResultado = matchmaking.procesarDonacion(d, entidades);
@@ -52,4 +50,17 @@ public class MatchmakingService implements IMatchmakingService {
                 .filter(d -> d.getEstado() == EstadoDonacion.EN_DEPOSITO)
                 .toList();
     }
+
+    public ResultadoMatchmaking procesarADemanda(Long idDonacion){
+        Donacion donacion = donacionRepository.findById(idDonacion)
+                .orElseThrow(()-> new RuntimeException("No se encontro la donacion con ID:" + idDonacion));
+
+        List<EntidadBeneficiaria>entidades = entidadRepository.findAll();
+        List <Necesidad> necesidadesResultado = matchmaking.procesarDonacion(donacion,entidades);
+
+        ResultadoMatchmaking resultadoActual = new ResultadoMatchmaking(donacion.getId(),necesidadesResultado);
+
+        return resultadoMatchmakingRepository.save(resultadoActual);
+    }
+
 }

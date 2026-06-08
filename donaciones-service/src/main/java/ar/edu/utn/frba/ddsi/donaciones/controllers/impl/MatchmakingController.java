@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/donaciones-service/matchmaking")
 @RequiredArgsConstructor
-public class MatchmakingController {
+public class MatchmakingController implements IMatchmakingController {
 
     private final MatchmakingService matchmakingService;
 
@@ -18,5 +18,15 @@ public class MatchmakingController {
     public ResponseEntity<ResultadoMatchmaking> obtenerResultados(@PathVariable("id") Long idDonacion) {
         ResultadoMatchmaking resultado = matchmakingService.obtenerMatchmakingParaDonacion(idDonacion);
         return ResponseEntity.ok(resultado);
+    }
+
+    @PostMapping("/donaciones/{id}/procesar")
+    public ResponseEntity<ResultadoMatchmaking> procesarADemanda(@PathVariable("id") Long idDonacion) {
+        try {
+            ResultadoMatchmaking resultado = matchmakingService.procesarADemanda(idDonacion);
+            return ResponseEntity.ok(resultado);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
