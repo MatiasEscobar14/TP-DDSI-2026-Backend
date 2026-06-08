@@ -1,16 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.models;
 
-
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.CompatibilidadSemantica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.IAlgoritmo;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.PrioridadSubAtendidos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.procesoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IResultadoMatchmakingRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,24 +14,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
+@SpringBootTest // 🟢 Spring levanta el contexto y lee el application.properties real
 public class ProcesoMatchmakingTest {
+
+    @Autowired // 🟢 Spring inyecta el proceso con todos sus algoritmos ya configurados desde el .properties
     private procesoMatchmaking proceso;
-
-    @BeforeEach
-    void setUp() {
-        double a1 = 0.4;
-        double a2 = 0.4;
-        double a3 = 0.2;
-
-        IAlgoritmo semantico = new CompatibilidadSemantica(a1,a2,a3);
-        double alpha = 0.5;
-        IAlgoritmo subAtendidos = new PrioridadSubAtendidos(alpha);
-
-        List<IAlgoritmo> algoritmos = List.of(semantico, subAtendidos);
-        IResultadoMatchmakingRepository resultadoRepository = Mockito.mock(IResultadoMatchmakingRepository.class);
-
-        proceso = new procesoMatchmaking(algoritmos, resultadoRepository);
-    }
 
     @Test
     void testProcesar_donacion(){

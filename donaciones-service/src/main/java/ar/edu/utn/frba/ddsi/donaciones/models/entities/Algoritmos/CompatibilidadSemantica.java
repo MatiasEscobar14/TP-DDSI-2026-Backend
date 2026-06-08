@@ -1,33 +1,29 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos;
 
+import ar.edu.utn.frba.ddsi.donaciones.config.MatchmakingProperties;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
 import ar.edu.utn.frba.ddsi.donaciones.utils.LevenshteinDistance;
+import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-
+@Component
 public class CompatibilidadSemantica implements IAlgoritmo{
 
-    private final Double a1;
-    private final Double a2;
-    private final Double a3;
 
-    public CompatibilidadSemantica(Double a1, Double a2, Double a3) {
-        //TODO
-        double suma = a1 + a2 + a3;
-        if (Math.abs(suma - 1.0) > 0.0001) {
-            throw new IllegalArgumentException("La regla de oro falló: La suma de los pesos debe ser exactamente 1.0");
-        }
-        this.a1 = a1;
-        this.a2 = a2;
-        this.a3 = a3;
+    private final MatchmakingProperties propiedades;
+
+    // 🟢 Inyección limpia de una sola variable por constructor
+    public CompatibilidadSemantica(MatchmakingProperties propiedades) {
+
+        this.propiedades = propiedades;
     }
 
     @Override
@@ -43,7 +39,7 @@ public class CompatibilidadSemantica implements IAlgoritmo{
         double x2 = calcularVariableCoberturaVolumen(donacion,necesidad);
         double x3 = calcularVariableTipoNecesidad (necesidad);
 
-        return (this.a1 * Math.pow(x1,2))+ (this.a2 * x2) + (this.a3 * x3);
+        return (this.propiedades.getPesos().getA1() * Math.pow(x1,2))+ (this.propiedades.getPesos().getA2() * x2) + (this.propiedades.getPesos().getA3() * x3);
     }
     private double calcularVariableSimilitudTextual(Donacion donacion, Necesidad necesidad){
         String nombreBien = donacion.getBienes().stream().findFirst()

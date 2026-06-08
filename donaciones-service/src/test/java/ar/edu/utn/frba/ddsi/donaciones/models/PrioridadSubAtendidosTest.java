@@ -1,30 +1,36 @@
 package ar.edu.utn.frba.ddsi.donaciones.models;
 
+import ar.edu.utn.frba.ddsi.donaciones.config.MatchmakingProperties;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.PrioridadSubAtendidos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.SubCategoria;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.mockito.Mockito;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
+@SpringBootTest //Spring levanta el contexto y lee el application.properties
 public class PrioridadSubAtendidosTest {
+
+    @Autowired // Spring te inyecta el algoritmo configurado de forma automática
     private PrioridadSubAtendidos algoritmo;
-    private final Double alpha = 0.5;
-    @BeforeEach
-    void setUp(){
-        algoritmo = new PrioridadSubAtendidos(alpha);
-    }
+
+    @Autowired
+    private MatchmakingProperties propiedades;
+
     @Test
-    void testRankearDonacionSubAtendidos(){
+    void testRankearDonacionSubAtendidos() {
+
+        assertNotNull(propiedades.getSubatendidos());
+        System.out.println("Alpha real del config en el test: " + propiedades.getSubatendidos().getAlpha());
+
         SubCategoria subCategoria = new SubCategoria();
         subCategoria.setNombre("Alimentos");
 
@@ -39,6 +45,7 @@ public class PrioridadSubAtendidosTest {
         EntidadBeneficiaria ongAtendida = Mockito.mock(EntidadBeneficiaria.class);
         when(ongAtendida.cantidadDonacionesUltimoTrimestre()).thenReturn(10);
         when(ongAtendida.getNecesidades()).thenReturn(List.of(necONGAtendida));
+
         Necesidad necONGOlvidada = new Necesidad();
         necONGOlvidada.setSubCategoria(subCategoria);
         necONGOlvidada.setDescripcion("Arroz urgente");
@@ -46,17 +53,15 @@ public class PrioridadSubAtendidosTest {
 
         // Simulamos la Entidad Olvidada
         EntidadBeneficiaria ongOlvidada = Mockito.mock(EntidadBeneficiaria.class);
-        when(ongOlvidada.cantidadDonacionesUltimoTrimestre()).thenReturn(0); // 👈 Recibió 0 donaciones!!
+        when(ongOlvidada.cantidadDonacionesUltimoTrimestre()).thenReturn(0);
         when(ongOlvidada.getNecesidades()).thenReturn(List.of(necONGOlvidada));
 
-        List <EntidadBeneficiaria> entidades = List.of(ongAtendida,ongOlvidada);
-        List <Necesidad> resultado = algoritmo.rankearDonacion(donacionNueva,entidades);
+        List<EntidadBeneficiaria> entidades = List.of(ongAtendida, ongOlvidada);
+
+        List<Necesidad> resultado = algoritmo.rankearDonacion(donacionNueva, entidades);
 
         assertNotNull(resultado, "El resultado no debe ser nulo");
-
-        assertFalse(resultado.isEmpty(),"Deberia retornar necesidades");
-        assertEquals(necONGOlvidada,resultado.getFirst(), "La ong subatendida deberia ir primero al ranking");
+        assertFalse(resultado.isEmpty(), "Deberia retornar necesidades");
+        assertEquals(necONGOlvidada, resultado.getFirst(), "La ong subatendida deberia ir primero al ranking");
     }
 }
-
-

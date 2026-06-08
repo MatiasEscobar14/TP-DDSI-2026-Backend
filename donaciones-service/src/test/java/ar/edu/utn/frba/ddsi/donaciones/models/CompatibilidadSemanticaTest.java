@@ -1,35 +1,31 @@
 package ar.edu.utn.frba.ddsi.donaciones.models;
 
 
+import ar.edu.utn.frba.ddsi.donaciones.config.MatchmakingProperties;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Algoritmos.CompatibilidadSemantica;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-
+@SpringBootTest
 public class CompatibilidadSemanticaTest {
-
+    @Autowired
     private CompatibilidadSemantica algoritmo;
+    @Autowired
+    private MatchmakingProperties propiedades;
 
-
-    @BeforeEach
-    void setUp() {
-
-      double getA1 = 0.4;
-      double getA2 = 0.4;
-      double getA3 = 0.2;
-      this.algoritmo = new CompatibilidadSemantica(getA1,getA2,getA3);
-
-    }
     @Test
     void testRankearDonacion_Semantica(){
-        
+        assertNotNull(propiedades.getPesos());
+        System.out.println("Pesos cargados en el test: " + propiedades.getPesos().getA1());
+
         SubCategoria subCategoria = new SubCategoria();
         subCategoria.setNombre("Leche Larga Vida");
 
