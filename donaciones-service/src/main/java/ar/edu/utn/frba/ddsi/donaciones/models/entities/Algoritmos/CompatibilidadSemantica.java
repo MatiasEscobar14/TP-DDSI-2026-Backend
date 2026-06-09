@@ -20,7 +20,6 @@ public class CompatibilidadSemantica implements IAlgoritmo{
 
     private final MatchmakingProperties propiedades;
 
-    // 🟢 Inyección limpia de una sola variable por constructor
     public CompatibilidadSemantica(MatchmakingProperties propiedades) {
 
         this.propiedades = propiedades;

@@ -11,12 +11,11 @@ import java.util.List;
 @AllArgsConstructor
 public class ResultadoMatchmaking {
     private Long id;
-    // O directamente la entidad Donacion
     private Long idDonacion;
-    private List<Necesidad> resultadoAlgoritmos;
+    private List<Necesidad> necesidadesResultado;
 
-    public ResultadoMatchmaking(Long idDonacion, List<Necesidad> resultadoAlgoritmos) {
+    public ResultadoMatchmaking(Long idDonacion, List<Necesidad> necesidadesResultado) {
         this.idDonacion = idDonacion;
-        this.resultadoAlgoritmos = resultadoAlgoritmos;
+        this.necesidadesResultado = necesidadesResultado;
     }
 }

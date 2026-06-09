@@ -13,10 +13,8 @@ import java.util.stream.Collectors;
 @Component
 public class PrioridadSubAtendidos implements IAlgoritmo {
 
-    // 🟢 Cambiado a MatchmakingProperties
     private final MatchmakingProperties propiedades;
 
-    // 🟢 El constructor ahora recibe el objeto de configuración unificado
     public PrioridadSubAtendidos(MatchmakingProperties propiedades) {
         this.propiedades = propiedades;
     }
@@ -36,7 +34,6 @@ public class PrioridadSubAtendidos implements IAlgoritmo {
     private double calcularScoreSubAtendidos(EntidadBeneficiaria entidad){
         int cantDonacionesTrimestre = entidad.cantidadDonacionesUltimoTrimestre();
 
-        // 🟢 Accedemos a través de la jerarquía correcta
         return 1.0 / (cantDonacionesTrimestre + this.propiedades.getSubatendidos().getAlpha());
     }
 }
