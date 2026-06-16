@@ -2,10 +2,11 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria.EstadoCategoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
-import ar.edu.utn.frba.ddsi.incentivos.events.CumplimientoMisionEvent;
+import ar.edu.utn.frba.ddsi.incentivos.events.dto.CumplimientoMisionDomainEvent;
+
 import lombok.Getter;
 import lombok.Setter;
-import lombok.AccessLevel;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +42,7 @@ public class Donante {
 
     public void agregarMisionCompletada(Mision mision) {
         this.misionesCompletadas.add(mision);
-        this.registrarEvento(new CumplimientoMisionEvent(this, mision.getNombre()));
+        this.registrarEvento(new CumplimientoMisionDomainEvent(this, mision.getNombre()));
     }
 
     public List<Object> obtenerYLimpiarEventos() {

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.*;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.*;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Contacto;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.TipoEstadoNotificacion;
@@ -36,7 +36,7 @@ public class EventoService implements IEventoService {
     }
 
     @Override
-    public void serNotificadoPorInactividad(DonanteRequest donante) {
+    public void serNotificadoPorInactividad(DonanteEvent donante) {
         String asunto = "Aviso de inactividad";
         String mensaje = String.format("%s, este es un mensaje para incentivarte a donar, no tuviste interaccion con la página durante 20 días", donante.nombre() );
 
@@ -44,7 +44,7 @@ public class EventoService implements IEventoService {
     }
 
     @Override
-    public void serNotificadoPorAsignacion(AsignacionEntidadRequest asignacionEntidad) {
+    public void serNotificadoPorAsignacion(AsignacionEntidadEvent asignacionEntidad) {
         String asunto = "Aviso de asignacion de donacion";
         String mensaje = String.format("%s, este es un mensaje para avisarte que te asignaron una nueva donacion: Descripcion: %s, SubCategoria: %s", asignacionEntidad.getEntidad().razonSocial(), asignacionEntidad.getDonacion().descripcion(), asignacionEntidad.getDonacion().subCategoria() );
 
@@ -52,7 +52,7 @@ public class EventoService implements IEventoService {
     }
 
     @Override
-    public void serNotificadoPorAsignacion(AsignacionDonanteRequest asignacionDonante) {
+    public void serNotificadoPorAsignacion(AsignacionDonanteEvent asignacionDonante) {
         String asunto = "Aviso de asignacion de donacion";
         String mensaje = String.format("%s, este es un mensaje para avisarte que una donacion tuya fue asignada: Descripcion: %s, SubCategoria: %s", asignacionDonante.getDonante().nombre(), asignacionDonante.getDonacion().descripcion(), asignacionDonante.getDonacion().subCategoria() );
 
@@ -60,7 +60,7 @@ public class EventoService implements IEventoService {
     }
 
     @Override
-    public void serNotificadoPorCumplimientoMision(CumplimientoMisionRequest cumplimientoMision) {
+    public void serNotificadoPorCumplimientoMision(CumplimientoMisionEvent cumplimientoMision) {
         String asunto = "¡Misión Cumplida!";
         String mensaje = String.format("¡Felicitaciones %s! Has cumplido la misión: %s", cumplimientoMision.getDonante().nombre(), cumplimientoMision.getNombreMision());
 
@@ -68,14 +68,14 @@ public class EventoService implements IEventoService {
     }
 
     @Override
-    public void serNotificadoPorCambioCategoria(CambioCategoriaRequest cambioCategoria) {
+    public void serNotificadoPorCambioCategoria(CambioCategoriaEvent cambioCategoria) {
         String asunto = "Cambio de Categoría";
         String mensaje = String.format("¡Felicitaciones %s! Has subido de categoría. Tu nueva categoría es: %s", cambioCategoria.getDonante().nombre(), cambioCategoria.getNuevaCategoria());
 
         this.crearYProcesarNotificacion(cambioCategoria.getDonante().nombre(), cambioCategoria.getDonante().contactos(), asunto, mensaje);
     }
 
-    private void crearYProcesarNotificacion(String nombre, List<ContactoRequest> contactosRequest, String asunto, String mensaje) {
+    private void crearYProcesarNotificacion(String nombre, List<ContactoEvent> contactosRequest, String asunto, String mensaje) {
         List<Contacto> contactos = contactosRequest.stream()
                 .map(c -> new Contacto(c.medio(), c.contacto(), c.predeterminado()))
                 .collect(Collectors.toList());

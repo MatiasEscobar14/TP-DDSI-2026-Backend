@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.notificaciones.dto;
+package ar.edu.utn.frba.ddsi.notificaciones.events.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CumplimientoMisionRequest {
-    private DonanteRequest donante;
+public class CumplimientoMisionEvent {
+    private DonanteEvent donante;
     private String nombreMision;
 }
