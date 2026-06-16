@@ -5,13 +5,12 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.utils.LevenshteinDistance;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-
+import org.apache.commons.text.similarity.LevenshteinDistance;
 
 public class CompatibilidadSemantica implements IAlgoritmo{
 
@@ -51,7 +50,7 @@ public class CompatibilidadSemantica implements IAlgoritmo{
         String descNecesidad = Objects.requireNonNullElse(necesidad.getDescripcion(),"");
         if(nombreBien.isEmpty() || descNecesidad.isEmpty()){return 0.0;}
 
-        int distancia = LevenshteinDistance.computeLevenshteinDistance(nombreBien,descNecesidad);
+        int distancia = LevenshteinDistance.getDefaultInstance().apply(nombreBien,descNecesidad);
         int maxLongitud = Math.max(nombreBien.length(),descNecesidad.length());
 
         return 1.0 - ((double) distancia/maxLongitud);
