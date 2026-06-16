@@ -17,20 +17,24 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import java.util.stream.Collectors;
 
 @Service
 public class IncentivosService implements IIncentivosService {
-    private IDonanteRepository donanteRepository;
-    private IDonacionesRepository donacionesRepository;
-    private ICategoriasRepository categoriasRepository;
+    private final IDonanteRepository donanteRepository;
+    private final IDonacionesRepository donacionesRepository;
+    private final ICategoriasRepository categoriasRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public IncentivosService(IDonanteRepository donanteRepository,
                              IDonacionesRepository donacionesRepository,
-                             ICategoriasRepository categoriasRepository) {
+                             ICategoriasRepository categoriasRepository,
+                             ApplicationEventPublisher eventPublisher) {
         this.donanteRepository = donanteRepository;
         this.donacionesRepository = donacionesRepository;
         this.categoriasRepository = categoriasRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -119,10 +123,12 @@ public class IncentivosService implements IIncentivosService {
         donacion.agregarCategorias(categorias);
 
         donante.agregarDonacion(donacion);
-        donante.getEstadoCategoria().procesarDonacion(donante, donacion, donante.getObservers());
+        donante.getEstadoCategoria().procesarDonacion(donante, donacion);
 
         donacionesRepository.guardarDonacion(donacion);
         donanteRepository.guardarDonante(donante);
+
+        donante.obtenerYLimpiarEventos().forEach(eventPublisher::publishEvent);
     }
 
     @Override

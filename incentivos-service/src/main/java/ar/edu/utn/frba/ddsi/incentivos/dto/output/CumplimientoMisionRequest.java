@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CambioCategoriaResponse {
-    private DonanteResponse donante;
-    private String nuevaCategoria;
+public class CumplimientoMisionRequest {
+    private DonanteRequest donante;
+    private String nombreMision;
 }

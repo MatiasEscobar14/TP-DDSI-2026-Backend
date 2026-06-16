@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.seeders;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.observers.IObserver;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.*;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +14,6 @@ import java.util.List;
 public class PersonaJuridicaSeeder {
 
   private final IPersonaJuridicaRepository repo;
-  private final IObserver notificationObserver;
 
   public void seed() {
 
@@ -27,7 +25,6 @@ public class PersonaJuridicaSeeder {
     j1.setRubro(Rubro.TECNOLOGIA);
     j1.setTipoDocumento(TipoDoc.CUIT);
     j1.setNroDocumento("30712345678");
-    j1.agregarObserver(notificationObserver);
 
     List<Contacto> contactos1 = new ArrayList<>();
     contactos1.add(new Contacto("contacto@mercadolibre.com", TipoContacto.CORREO, true));
@@ -44,7 +41,6 @@ public class PersonaJuridicaSeeder {
     j2.setRubro(Rubro.CONSTRUCCION);
     j2.setTipoDocumento(TipoDoc.CUIT);
     j2.setNroDocumento("30987654321");
-    j2.agregarObserver(notificationObserver);
 
     List<Contacto> contactos2 = new ArrayList<>();
     contactos2.add(new Contacto("info@fundacionsolidaria.org", TipoContacto.CORREO, true));
