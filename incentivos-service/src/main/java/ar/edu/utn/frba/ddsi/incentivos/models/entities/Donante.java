@@ -2,9 +2,10 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria.EstadoCategoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.observers.IObserver;
+import ar.edu.utn.frba.ddsi.incentivos.events.CumplimientoMisionEvent;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.AccessLevel;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,15 +19,12 @@ public class Donante {
     private List<Donacion> donaciones = new ArrayList<>();
     private List<Mision> misionesCompletadas = new ArrayList<>();
     private List<Contacto> contactos = new ArrayList<>();
-    private List<IObserver> observers = new ArrayList<>();
+
+    private final List<Object> eventosDeDominio = new ArrayList<>();
 
     public Donante(long id, EstadoCategoria estadoCategoria) {
         this.id = id;
         this.estadoCategoria = estadoCategoria;
-    }
-
-    public void agregarObserver(IObserver observer) {
-        this.observers.add(observer);
     }
 
     public void otorgarInsignia(Insignia insignia) {
@@ -37,8 +35,18 @@ public class Donante {
         this.donaciones.add(donacion);
     }
 
+    public void registrarEvento(Object evento) {
+        this.eventosDeDominio.add(evento);
+    }
+
     public void agregarMisionCompletada(Mision mision) {
         this.misionesCompletadas.add(mision);
-        this.observers.forEach(o->o.serNotificadoPorCumplimientoMision(this, mision.getNombre()));
+        this.registrarEvento(new CumplimientoMisionEvent(this, mision.getNombre()));
+    }
+
+    public List<Object> obtenerYLimpiarEventos() {
+        List<Object> eventos = new ArrayList<>(this.eventosDeDominio);
+        this.eventosDeDominio.clear();
+        return eventos;
     }
 }

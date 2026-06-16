@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.observers.IObserver;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Rubro;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoOrganizacion;
@@ -25,7 +24,6 @@ public class PersonaJuridica {
     private List<Contacto> contactos = new ArrayList<>();
     private List<Representante> representantes = new ArrayList<>();
     private LocalDateTime fechaUltimaInteraccion = LocalDateTime.now();
-    private List<IObserver> observers = new ArrayList<>();
 
     public PersonaJuridica(String razonSocial,
                            TipoDoc tipoDocumento,
@@ -39,13 +37,5 @@ public class PersonaJuridica {
         if (contacto != null) {
             this.contactos.add(contacto);
         }
-    }
-
-    public void agregarObserver(IObserver observer) {
-        this.observers.add(observer);
-    }
-
-    public void notificarInactividad() {
-        this.observers.forEach(o -> o.serNotificadoPorInactividad(this));
     }
 }
