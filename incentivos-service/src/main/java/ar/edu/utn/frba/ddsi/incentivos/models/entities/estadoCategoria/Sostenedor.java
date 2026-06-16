@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.HabilDonador;
-import ar.edu.utn.frba.ddsi.incentivos.events.CambioCategoriaEvent;
+import ar.edu.utn.frba.ddsi.incentivos.events.dto.CambioCategoriaDomainEvent;
 
 import java.util.List;
 
@@ -19,6 +19,6 @@ public class Sostenedor extends EstadoCategoria {
     public void actualizarEstado(Donante donante) {
         EstadoCategoria transformador = new Transformador();
         donante.setEstadoCategoria(transformador);
-        donante.registrarEvento(new CambioCategoriaEvent(donante, transformador.getNombre()));
+        donante.registrarEvento(new CambioCategoriaDomainEvent(donante, transformador.getNombre()));
     }
 }

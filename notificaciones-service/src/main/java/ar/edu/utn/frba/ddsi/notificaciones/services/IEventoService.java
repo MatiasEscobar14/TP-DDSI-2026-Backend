@@ -1,15 +1,15 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.*;
+import ar.edu.utn.frba.ddsi.notificaciones.events.dto.*;
 
 public interface IEventoService {
-    void serNotificadoPorInactividad(DonanteRequest donante);
+    void serNotificadoPorInactividad(DonanteEvent donante);
 
-    void serNotificadoPorAsignacion(AsignacionEntidadRequest asignacionEntidad);
+    void serNotificadoPorAsignacion(AsignacionEntidadEvent asignacionEntidad);
 
-    void serNotificadoPorAsignacion(AsignacionDonanteRequest asignacionDonante);
+    void serNotificadoPorAsignacion(AsignacionDonanteEvent asignacionDonante);
 
-    void serNotificadoPorCumplimientoMision(CumplimientoMisionRequest cumplimientoMision);
+    void serNotificadoPorCumplimientoMision(CumplimientoMisionEvent cumplimientoMision);
 
-    void serNotificadoPorCambioCategoria(CambioCategoriaRequest cambioCategoria);
+    void serNotificadoPorCambioCategoria(CambioCategoriaEvent cambioCategoria);
     }

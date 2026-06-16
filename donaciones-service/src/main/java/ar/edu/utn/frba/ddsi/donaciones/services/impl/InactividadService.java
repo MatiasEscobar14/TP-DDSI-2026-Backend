@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.donaciones.events.InactividadDonanteEvent;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.InactividadDonanteDomainEvent;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,10 +24,10 @@ public class InactividadService {
 
         humanaRepository.findAll().stream()
                 .filter(p -> p.getFechaUltimaInteraccion().isBefore(limite))
-                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteEvent(p.getNombre() + " " + p.getApellido(), p.getContactos())));
+                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getNombre() + " " + p.getApellido(), p.getContactos())));
 
         juridicaRepository.findAll().stream()
                 .filter(p -> p.getFechaUltimaInteraccion().isBefore(limite))
-                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteEvent(p.getRazonSocial(), p.getContactos())));
+                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getRazonSocial(), p.getContactos())));
     }
 }

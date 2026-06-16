@@ -8,11 +8,12 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Repository
 public class NotificacionRepository implements INotificacionRepository {
 
-    private final List<Notificacion> notificaciones = new ArrayList<>();
+    private final List<Notificacion> notificaciones = new CopyOnWriteArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
     @Override
