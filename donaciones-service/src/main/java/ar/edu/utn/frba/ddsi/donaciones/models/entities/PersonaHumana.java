@@ -2,30 +2,29 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Getter
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class PersonaHumana {
-    @Setter
+    private Long id;
     private String nombre;
-    @Setter
     private String apellido;
-    @Setter
     private LocalDate fechaDeNacimiento;
-    @Setter
     private TipoDoc tipoDocumento;
-    @Setter
     private String nroDocumento;
-    @Setter
     private Genero genero;
-    @Setter
     private Ubicacion ubicacion;
-    private List<Contacto> contactos;
+    private List<Contacto> contactos = new ArrayList<>();
+    private LocalDateTime fechaUltimaInteraccion = LocalDateTime.now();
 
     public PersonaHumana(String nombre,
                          TipoDoc tipoDocumento,
@@ -33,7 +32,6 @@ public class PersonaHumana {
         this.nombre = nombre;
         this.tipoDocumento = tipoDocumento;
         this.nroDocumento = nroDocumento;
-        this.contactos = new ArrayList<>();
     }
 
     public void addContact(Contacto contacto) {

@@ -1,14 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonanteService;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableScheduling
 public class DonacionesServiceApplication {
     public static void main(String[] args) {
 

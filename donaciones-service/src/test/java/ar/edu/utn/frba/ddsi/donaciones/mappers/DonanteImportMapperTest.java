@@ -13,7 +13,7 @@ import org.mapstruct.factory.Mappers;
 
 public class DonanteImportMapperTest {
 
-  private IDonanteImportMapper mapper = Mappers.getMapper(IDonanteImportMapper.class);
+  private IDonanteMapper mapper = Mappers.getMapper(IDonanteMapper.class);
 
   @Test
   @DisplayName("Mapear correctamente persona humana con contactos")

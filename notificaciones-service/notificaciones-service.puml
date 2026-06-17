@@ -3,36 +3,82 @@
 Notificador --> IEstrategiaNotificador
 Notificador --> "*" Notificacion
 
+Notificacion --> "1" Destinatario
 Notificacion --> "1" MedioNotificacion
+Notificacion --> "*" EstadoNotificacion
+
+Destinatario --> "*" Contacto
+
+EstadoNotificacion --> TipoEstadoNotificacion
+
+EstrategiaNotificadorCorreo --> IAdapterCorreo
+
+EstrategiaNotificadorSMS --> IAdapterSMS
+
+EstrategiaNotificadorWPP --> IAdapterWPP
+
+AdapterCorreo --> AdaptadaCorreo
+
+AdapterSMS --> AdaptadaSMS
+
+AdapterWPP --> AdaptadaWPP
+
 
 class Notificador {
     - estrategiaNotificador : IEstrategiaNotificador
-    - notificacionesPendientes : List<Notificacion>
     - notificacionesCompletadas : List<Notificacion>
+
     + notificarUsuario( notificacion : Notificacion ) : Boolean
 }
 
 interface IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+    + notificarUsuario(contacto: String, asunto: String, mensaje : String ) : Boolean
 }
 
-class NotificadorCorreo implements IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+class EstrategiaNotificadorCorreo implements IEstrategiaNotificador {
+    - adapterCorreo : IAdapterCorreo
+
+    + notificarUsuario(contacto: String, asunto: String, mensaje : String ) : Boolean
 }
 
-class NotificadorSMS implements IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+class EstrategiaNotificadorSMS implements IEstrategiaNotificador {
+    - adapterSMS : IAdapterSMS
+
+    + notificarUsuario(contacto: String, asunto: String, mensaje : String ) : Boolean
 }
 
-class NotificadorWpp implements IEstrategiaNotificador {
-    + notificarUsuario( destinatario : Long, mensaje : String ) : Boolean
+class EstrategiaNotificadorWPP implements IEstrategiaNotificador {
+    - adapterWPP : IAdapterWPP
+
+    + notificarUsuario(contacto: String, asunto: String, mensaje : String ) : Boolean
 }
 
 class Notificacion {
-    - destinatario : Long
+    - id: Long
+    - destinatario : Destinatario
+    - contactoDestino: String
+    - asunto: String
     - mensaje : String
     - medioNotificacion : MedioNotificacion
-    - completado : Boolean
+    - historialEstados: List<EstadoNotificacion>
+    - intentadoAlternativo: Boolean
+
+    + estadoActual(): EstadoNotificacion
+    + cambiarEstado(tipo: TipoEstadoNotificacion, descripcion: String): void
+    + cantidadReintentos(): Integer
+}
+
+class EstadoNotificacion {
+    - tipoEstado: TipoEstadoNotificacion
+    - fechaHoraCambio: LocalDateTime
+    - descripcion: String
+}
+
+enum TipoEstadoNotificacion {
+    PENDIENTE,
+    EN_PROCESO,
+    ENVIADA,
+    FALLIDA
 }
 
 enum MedioNotificacion {
@@ -40,5 +86,70 @@ enum MedioNotificacion {
     SMS
     WHATSAPP
 }
+
+class Destinatario {
+    - nombre : String
+    - contactos : List<Contacto>
+}
+
+class Contacto {
+    - medio: String
+    - contacto: String
+    - predeterminado: Boolean
+}
+
+interface IAdapterCorreo {
+    + notificar(contacto: String, asunto: String, mensaje: String) : Boolean
+}
+
+interface IAdapterSMS {
+    + notificar(contacto: String, asunto: String, mensaje: String) : Boolean
+}
+
+interface IAdapterWPP {
+    + notificar(contacto: String, asunto: String, mensaje: String) : Boolean
+}
+
+class AdapterCorreo implements IAdapterCorreo {
+    - adaptadaCorreo : AdaptadaCorreo
+
+    + notificar(contacto: String, asunto: String, mensaje: String) : Boolean
+}
+
+class AdapterSMS implements IAdapterSMS {
+    - adaptadaSMS : AdaptadaSMS
+
+    + notificar(contacto: String, asunto: String, mensaje: String) : Boolean
+}
+
+class AdapterWPP implements IAdapterWPP {
+    - adaptadaWPP : AdaptadaWPP
+
+    + notificar(contacto: String, asunto: String, mensaje: String) : Boolean
+}
+
+class AdaptadaCorreo {
+    - apiKey: String
+    - fromEmail: String
+
+    + enviarCorreo(contacto: String, asunto: String, mensaje: String): Boolean
+}
+
+class AdaptadaSMS {
+    - accountSid: String
+    - authToken: String
+    - fromNumber: String
+
+    + enviarSMS(contacto: String, mensaje: String): Boolean
+}
+
+class AdaptadaWPP {
+    - accountSid: String
+    - authToken: String
+    - fromNumber: String
+
+    + enviarWPP(contacto: String, mensaje: String): Boolean
+}
+
 
 @enduml

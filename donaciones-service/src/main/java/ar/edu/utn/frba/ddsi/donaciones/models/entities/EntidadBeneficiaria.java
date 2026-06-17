@@ -3,6 +3,8 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -11,6 +13,7 @@ public class EntidadBeneficiaria {
     private Ubicacion ubicacion;
     private List<Contacto> contactosRepresentantes;
     private List<Necesidad> necesidades;
+    private List<Donacion> donacionesRecibidas;
 
     public List<Necesidad> getNecesidadesCompletadas(){
         return necesidades.stream()
@@ -22,5 +25,13 @@ public class EntidadBeneficiaria {
         return necesidades.stream()
                 .filter(necesidad -> !necesidad.getCompletada())
                 .toList();
+    }
+
+    public int cantidadDonacionesUltimoTrimestre(){
+        LocalDateTime haceTresMeses =  LocalDateTime.now().minusMonths(3);
+
+        return (int) this.donacionesRecibidas.stream()
+                .filter(d -> d.getFechaCreacion().isAfter(haceTresMeses) || d.getFechaCreacion().equals(haceTresMeses))
+                .count();
     }
 }

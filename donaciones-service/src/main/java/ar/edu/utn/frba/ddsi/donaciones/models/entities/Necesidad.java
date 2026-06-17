@@ -11,5 +11,6 @@ public class Necesidad {
     private TipoNecesidad tipoNecesidad;
     private Boolean completada;
 
+    private Integer cantidadRequerida;
 
 }

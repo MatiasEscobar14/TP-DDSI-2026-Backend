@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
-
-import java.util.List;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Categoria {
+    Long id;
     private String nombre;
-    private List<SubCategoria> subCategorias;
 }

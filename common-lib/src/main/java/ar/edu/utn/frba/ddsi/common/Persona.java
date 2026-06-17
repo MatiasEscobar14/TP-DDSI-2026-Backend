@@ -12,4 +12,6 @@ public class Persona {
     public String nombreCompleto(){
         return this.nombre + " " + this.apellido;
     }
+
+
 }
