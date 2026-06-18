@@ -6,8 +6,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Categoria;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface ICategoriaMapper {
 
   Categoria toCategoria(CategoriaCreateDTO dto);

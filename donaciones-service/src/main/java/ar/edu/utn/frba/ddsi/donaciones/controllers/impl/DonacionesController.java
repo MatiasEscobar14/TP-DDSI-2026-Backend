@@ -41,7 +41,7 @@ public class DonacionesController
     }
 
     @Override
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     public DonacionDTO actualizar(@PathVariable Long id, @Valid @RequestBody DonacionUpdateDTO dto) {
         return service.actualizar(id, dto);
     }

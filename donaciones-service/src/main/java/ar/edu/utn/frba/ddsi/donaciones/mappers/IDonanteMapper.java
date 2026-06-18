@@ -21,7 +21,8 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+@Mapper(componentModel = "spring", uses = {IContactoMapper.class},
+    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface IDonanteMapper extends IContactoMapperHelper {
 
     //MAPEO REST PERSONA HUMANA
@@ -44,12 +45,6 @@ public interface IDonanteMapper extends IContactoMapperHelper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateJuridica(PersonaJuridicaUpdateDTO dto, @MappingTarget PersonaJuridica persona);
-
-    // CONTACTOS
-
-    Contacto dtoToContacto(ContactoDTO dto);
-
-    ContactoDTO contactoToDTO(Contacto contacto);
 
     // REPRESENTANTES
 
