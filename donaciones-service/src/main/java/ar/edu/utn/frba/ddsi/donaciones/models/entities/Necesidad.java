@@ -5,12 +5,12 @@ import lombok.Data;
 
 @Data
 public class Necesidad {
+    private Long id;
     private SubCategoria subCategoria;
     private Integer frecuenciaEnDias;
     private String descripcion;
     private TipoNecesidad tipoNecesidad;
     private Boolean completada;
-
     private Integer cantidadRequerida;
-
+    private EntidadBeneficiaria entidadBeneficiaria;
 }
