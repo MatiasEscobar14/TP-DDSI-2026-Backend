@@ -32,6 +32,7 @@ public class NecesidadService implements INecesidadService {
 
   @Override
   public NecesidadDTO crearNecesidad(Long entidadId, NecesidadCreateDTO dto) {
+    LocalDateTime fechaOperacion = LocalDateTime.now();
 
     validateNecesidadCreate(entidadId, dto);
 
@@ -50,7 +51,7 @@ public class NecesidadService implements INecesidadService {
 
     entidad.addNecesidad(necesidad);
 
-    entidad.setFechaUltimaModificacion(LocalDateTime.now());
+    entidad.setFechaUltimaModificacion(fechaOperacion);
 
     entidadRepository.save(entidad);
 
@@ -123,6 +124,8 @@ public class NecesidadService implements INecesidadService {
   public NecesidadDTO actualizarPorEntidad(Long idEntidad, Long idNecesidad, NecesidadUpdateDTO dto) {
     EntidadBeneficiaria entidad = getEntidadOrThrow(idEntidad);
 
+    LocalDateTime fechaOperacion = LocalDateTime.now();
+
     Necesidad necesidad = entidad.getNecesidades()
         .stream()
         .filter(n -> n.getId().equals(idNecesidad))
@@ -131,7 +134,7 @@ public class NecesidadService implements INecesidadService {
 
     mapper.update(dto, necesidad);
 
-    entidad.setFechaUltimaModificacion(LocalDateTime.now());
+    entidad.setFechaUltimaModificacion(fechaOperacion);
 
     entidadRepository.save(entidad);
     necesidadRepository.save(necesidad);

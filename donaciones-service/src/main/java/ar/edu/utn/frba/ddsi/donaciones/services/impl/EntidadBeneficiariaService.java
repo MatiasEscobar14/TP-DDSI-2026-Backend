@@ -38,12 +38,13 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
 
   @Override
   public EntidadDTO crear(EntidadCreateDTO dto) {
+    LocalDateTime fechaOperacion = LocalDateTime.now();
     validateCreate(dto);
 
     EntidadBeneficiaria entidad = mapper.toEntidadBeneficiaria(dto);
 
-    entidad.setFechaCreacion(LocalDateTime.now());
-    entidad.setFechaUltimaModificacion(LocalDateTime.now());
+    entidad.setFechaCreacion(fechaOperacion);
+    entidad.setFechaUltimaModificacion(fechaOperacion);
 
     repository.save(entidad);
 
@@ -52,13 +53,15 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
 
   @Override
   public EntidadDTO actualizar(Long id, EntidadUpdateDTO dto) {
+    LocalDateTime fechaOperacion = LocalDateTime.now();
+
     validateUpdate(id, dto);
 
     EntidadBeneficiaria entidad = getEntidadOrThrow(id);
 
     mapper.updateEntidadBeneficiaria(dto, entidad);
 
-    entidad.setFechaUltimaModificacion(LocalDateTime.now());
+    entidad.setFechaUltimaModificacion(fechaOperacion);
 
     repository.save(entidad);
 
