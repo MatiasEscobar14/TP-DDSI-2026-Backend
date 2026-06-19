@@ -50,6 +50,8 @@ public class DonacionService implements IDonacionService {
 
   @Override
   public DonacionDTO crear(DonacionCreateDTO dto) {
+    LocalDateTime fechaOperacion = LocalDateTime.now();
+
     validateCreate(dto);
 
     PersonaHumana humano = validateDonanteHumano(dto.donanteHumanoId());
@@ -63,15 +65,15 @@ public class DonacionService implements IDonacionService {
 
     // ACTUALIZAR INTERACCION
     if (humano != null) {
-      humano.setFechaUltimaInteraccion(LocalDateTime.now());
+      humano.setFechaUltimaInteraccion(fechaOperacion);
     } else if (juridico != null) {
-      juridico.setFechaUltimaInteraccion(LocalDateTime.now());
+      juridico.setFechaUltimaInteraccion(fechaOperacion);
     }
 
     donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
-    registrarHistorialEstado(donacion, null, EstadoDonacion.EN_DEPOSITO, null, "Administrador");
-    donacion.setFechaCreacion(LocalDateTime.now());
-    donacion.setFechaUltimaModificacion(LocalDateTime.now());
+    registrarHistorialEstado(donacion, null, EstadoDonacion.EN_DEPOSITO, null, "Administrador", fechaOperacion);
+    donacion.setFechaCreacion(fechaOperacion);
+    donacion.setFechaUltimaModificacion(fechaOperacion);
 
     //ARMO BIENES CON SUBCATEGORIA
     List<Bien> bienes = dto.bienes()
@@ -99,13 +101,15 @@ public class DonacionService implements IDonacionService {
 
   @Override
   public DonacionDTO actualizar(Long id, DonacionUpdateDTO dto) {
+    LocalDateTime fechaOperacion = LocalDateTime.now();
+
     validateUpdate(id, dto);
 
     Donacion donacion = getDonacionOrThrow(id);
 
     mapper.updateDonacion(dto, donacion);
 
-    donacion.setFechaUltimaModificacion(LocalDateTime.now());
+    donacion.setFechaUltimaModificacion(fechaOperacion);
 
     repository.save(donacion);
     return mapper.toDTO(donacion);
@@ -124,6 +128,8 @@ public class DonacionService implements IDonacionService {
 
   @Override
   public DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto) {
+    LocalDateTime fechaOperacion = LocalDateTime.now();
+
     validateCambioEstado(id,dto);
 
     Donacion donacion = getDonacionOrThrow(id);
@@ -139,10 +145,10 @@ public class DonacionService implements IDonacionService {
 
     validarObservaciones(dto);
 
-    registrarHistorialEstado(donacion, estadoActual, nuevoEstado, dto.observacion(), dto.usuarioResponsable());
+    registrarHistorialEstado(donacion, estadoActual, nuevoEstado, dto.observacion(), dto.usuarioResponsable(), fechaOperacion);
 
     donacion.setEstado(nuevoEstado);
-    donacion.setFechaUltimaModificacion(LocalDateTime.now());
+    donacion.setFechaUltimaModificacion(fechaOperacion);
 
     repository.save(donacion);
 
@@ -216,12 +222,12 @@ public class DonacionService implements IDonacionService {
         .orElseThrow(() -> new ResourceNotFoundException("Persona humana no encontrada"));
   }
 
-  private void registrarHistorialEstado(Donacion donacion, EstadoDonacion estadoAnterior, EstadoDonacion estadoNuevo, String observacion, String usuarioResponsable) {
+  private void registrarHistorialEstado(Donacion donacion, EstadoDonacion estadoAnterior, EstadoDonacion estadoNuevo, String observacion, String usuarioResponsable, LocalDateTime fechaOperacion) {
     HistorialEstadoDonacion historial = new HistorialEstadoDonacion();
 
     historial.setEstadoAnterior(estadoAnterior);
     historial.setEstadoNuevo(estadoNuevo);
-    historial.setFechaCambio(LocalDateTime.now());
+    historial.setFechaCambio(fechaOperacion);
     historial.setObservacion(observacion);
     historial.setUsuarioResponsable(usuarioResponsable);
 

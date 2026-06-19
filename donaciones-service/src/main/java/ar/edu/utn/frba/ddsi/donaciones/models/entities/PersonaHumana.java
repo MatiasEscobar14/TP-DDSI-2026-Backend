@@ -24,7 +24,7 @@ public class PersonaHumana {
     private Genero genero;
     private Ubicacion ubicacion;
     private List<Contacto> contactos = new ArrayList<>();
-    private LocalDateTime fechaUltimaInteraccion = LocalDateTime.now();
+    private LocalDateTime fechaUltimaInteraccion;
 
     public PersonaHumana(String nombre,
                          TipoDoc tipoDocumento,

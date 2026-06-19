@@ -23,7 +23,7 @@ public class PersonaJuridica {
     private String nroDocumento;
     private List<Contacto> contactos = new ArrayList<>();
     private List<Representante> representantes = new ArrayList<>();
-    private LocalDateTime fechaUltimaInteraccion = LocalDateTime.now();
+    private LocalDateTime fechaUltimaInteraccion;
 
     public PersonaJuridica(String razonSocial,
                            TipoDoc tipoDocumento,

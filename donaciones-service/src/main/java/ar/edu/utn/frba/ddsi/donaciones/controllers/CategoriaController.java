@@ -1,10 +1,9 @@
-package ar.edu.utn.frba.ddsi.donaciones.controllers.impl;
+package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.controllers.interfaces.ISubCategoriaController;
-import ar.edu.utn.frba.ddsi.donaciones.dto.input.subcategoria.SubCategoriaCreateDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.input.subcategoria.SubCategoriaUpdateDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.SubCategoriaDTO;
-import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ISubCategoriaService;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.categoria.CategoriaCreateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.categoria.CategoriaUpdateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.CategoriaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ICategoriaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,38 +19,33 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/donaciones-service/subcategorias")
+@RequestMapping("/donaciones-service/categorias")
 @RequiredArgsConstructor
-public class SubCategoriaController implements ISubCategoriaController {
+public class CategoriaController{
 
-  private final ISubCategoriaService service;
+  private final ICategoriaService service;
 
-  @Override
   @GetMapping
-  public List<SubCategoriaDTO> obtenerTodas() {
+  public List<CategoriaDTO> obtenerTodas() {
     return service.obtenerTodas();
   }
 
-  @Override
   @GetMapping("/{id}")
-  public SubCategoriaDTO obtenerPorId(@PathVariable Long id) {
+  public CategoriaDTO obtenerPorId(@PathVariable Long id) {
     return service.obtenerPorId(id);
   }
 
-  @Override
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public SubCategoriaDTO crear(@Valid @RequestBody SubCategoriaCreateDTO dto) {
+  public CategoriaDTO crear(@Valid @RequestBody CategoriaCreateDTO dto) {
     return service.crear(dto);
   }
 
-  @Override
   @PutMapping("/{id}")
-  public SubCategoriaDTO actualizar(@PathVariable Long id, @Valid @RequestBody SubCategoriaUpdateDTO dto) {
+  public CategoriaDTO actualizar(@PathVariable Long id, @Valid @RequestBody CategoriaUpdateDTO dto) {
     return service.actualizar(id, dto);
   }
 
-  @Override
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void eliminar(@PathVariable Long id) {

@@ -1,6 +1,5 @@
-package ar.edu.utn.frba.ddsi.donaciones.controllers.impl;
+package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.controllers.interfaces.IDonacionesController;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
@@ -16,37 +15,31 @@ import java.util.List;
 @RestController
 @RequestMapping("/donaciones-service/donaciones")
 @RequiredArgsConstructor
-public class DonacionesController
-    implements IDonacionesController {
+public class DonacionesController {
 
     private final IDonacionService service;
 
-    @Override
     @GetMapping
     public List<DonacionDTO> obtenerTodas() {
         return service.obtenerTodas();
     }
 
-    @Override
     @GetMapping("/{id}")
     public DonacionDTO obtenerPorId(@PathVariable Long id) {
         return service.obtenerPorId(id);
     }
 
-    @Override
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DonacionDTO crear(@Valid @RequestBody DonacionCreateDTO dto) {
         return service.crear(dto);
     }
 
-    @Override
     @PatchMapping("/{id}")
     public DonacionDTO actualizar(@PathVariable Long id, @Valid @RequestBody DonacionUpdateDTO dto) {
         return service.actualizar(id, dto);
     }
 
-    @Override
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id) {
