@@ -1,6 +1,5 @@
-package ar.edu.utn.frba.ddsi.donaciones.controllers.impl;
+package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.donaciones.controllers.interfaces.IEntidadBeneficiariaController;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.necesidad.NecesidadCreateDTO;
@@ -26,39 +25,34 @@ import java.util.List;
 @RestController
 @RequestMapping("/donaciones-service/entidades-beneficiarias")
 @RequiredArgsConstructor
-public class EntidadBeneficiariaController implements IEntidadBeneficiariaController {
+public class EntidadBeneficiariaController {
 
   private final IEntidadBeneficiariaService entidadService;
   private final INecesidadService necesidadService;
 
   // ENTIDAD
 
-  @Override
   @GetMapping
   public List<EntidadDTO> obtenerTodas() {
     return entidadService.obtenerTodas();
   }
 
-  @Override
   @GetMapping("/{idEntidad}")
   public EntidadDTO obtenerPorId(@PathVariable Long idEntidad) {
     return entidadService.obtenerPorId(idEntidad);
   }
 
-  @Override
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public EntidadDTO crear(@Valid @RequestBody EntidadCreateDTO dto) {
     return entidadService.crear(dto);
   }
 
-  @Override
   @PatchMapping("/{idEntidad}")
   public EntidadDTO actualizar(@PathVariable Long idEntidad, @Valid @RequestBody EntidadUpdateDTO dto) {
     return entidadService.actualizar(idEntidad, dto);
   }
 
-  @Override
   @DeleteMapping("/{idEntidad}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void eliminar(@PathVariable Long idEntidad) {
@@ -67,26 +61,22 @@ public class EntidadBeneficiariaController implements IEntidadBeneficiariaContro
 
   // NECESIDADES
 
-  @Override
   @PostMapping("/{idEntidad}/necesidades")
   @ResponseStatus(HttpStatus.CREATED)
   public NecesidadDTO crearNecesidad(@PathVariable Long idEntidad, @Valid @RequestBody NecesidadCreateDTO dto) {
     return necesidadService.crearNecesidad(idEntidad, dto);
   }
 
-  @Override
   @GetMapping("/{idEntidad}/necesidades")
   public List<NecesidadDTO> obtenerNecesidades(@PathVariable Long idEntidad) {
     return necesidadService.obtenerPorEntidad(idEntidad);
   }
 
-  @Override
   @GetMapping("/{idEntidad}/necesidades/{idNecesidad}")
   public NecesidadDTO obtenerNecesidadPorId(@PathVariable Long idEntidad,@PathVariable Long idNecesidad) {
     return necesidadService.obtenerPorEntidadYId(idEntidad, idNecesidad);
   }
 
-  @Override
   @PatchMapping("/{idEntidad}/necesidades/{idNecesidad}")
   public NecesidadDTO actualizarNecesidad(@PathVariable Long idEntidad, @PathVariable Long idNecesidad, @RequestBody NecesidadUpdateDTO dto) {
     return necesidadService.actualizarPorEntidad(idEntidad, idNecesidad, dto);
@@ -94,7 +84,6 @@ public class EntidadBeneficiariaController implements IEntidadBeneficiariaContro
 
   @DeleteMapping("/{idEntidad}/necesidades/{idNecesidad}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  @Override
   public void eliminarNecesidad(@PathVariable Long idEntidad, @PathVariable Long idNecesidad) {
     necesidadService.eliminarPorEntidad(idEntidad, idNecesidad);
   }
