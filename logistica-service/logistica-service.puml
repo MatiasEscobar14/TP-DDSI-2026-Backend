@@ -1,5 +1,6 @@
 @startuml
 class Camion{
+    - idCamion : Long
     - patente : String
     - capacidadVolumen : Integer
     - altura : Integer
@@ -11,13 +12,17 @@ class Ruta{
     - idRuta : Long
     - camionAsignado : Camion
     - entregas : List<Entrega>
+    - enCurso : Boolean
+    + inicarRuta()
 
 }
 class Entrega{
     - idEntrega : Long
+    - camion : Camion
     - bienes : List<Bien>
     - destino : EntidadBeneficiaria
     - estado : EstadoEntrega
+    - fotos : List<Foto>
 }
 
 enum EstadoEntrega {
@@ -29,7 +34,13 @@ enum EstadoEntrega {
     ENTREGA_FALLIDA
     VENCIDA
 }
-
+class Foto{
+     - link : String
+     - descripcion : String
+     - tamanio : String
+     - extension : String
+     - fechaDeCarga : LocalDateTime
+}
 class Bien{
     - descripcion : String
     - cantidad : Integer
@@ -51,23 +62,41 @@ class Ubicacion{
     - latitud : String
     - longitud : String
 }
-class GeneradorRutas{
-    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
-}
 class Donacion{
     - id : Long
     - bienes : List <Bien>
     - entidadDestino : EntidadBeneficiaria
     - String : estado
 }
+interface IGeneradorRutas{
+    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
+}
+class AdapterGeneradorRutas{
+    - adaptadoGenerador : AdaptadoGenerador
+    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
+}
+class AdaptadoGenerador{
+    - apiExterna :String
+    + generarRuta()
+}
+
 Ruta "1" *-- "1..*" Entrega
 Ruta --> Camion
+
+Entrega --> Camion
 Entrega --> EntidadBeneficiaria
 Entrega *-- "1..*" Bien
 Entrega --> EstadoEntrega
+
 Bien --> Unidad
-GeneradorRutas ..> Ruta
-GeneradorRutas ..> Donacion
+Entrega <-- Foto
+
+EntidadBeneficiaria --> Ubicacion
+
+IGeneradorRutas ..> Ruta : <<use>>
+IGeneradorRutas <|.. AdapterGeneradorRutas
+AdapterGeneradorRutas --> AdaptadoGenerador
+AdapterGeneradorRutas ..> Donacion
 
 
 @enduml
