@@ -30,6 +30,15 @@ public class RabbitMQConfig {
     @Value("${notificaciones.routing-keys.cambio-categoria}")
     private String routingKeyCambioCategoria;
 
+    @Value("${notificaciones.routing-keys.inicio-ruta}")
+    private String routingKeyInicioRuta;
+
+    @Value("${notificaciones.routing-keys.entrega-exitosa}")
+    private String routingKeyEntregaExitosa;
+
+    @Value("${notificaciones.routing-keys.entrega-fallida}")
+    private String routingKeyEntregaFallida;
+
     @Value("${notificaciones.queues.inactividad-donante}")
     private String queueInactividadDonanteName;
 
@@ -44,6 +53,16 @@ public class RabbitMQConfig {
 
     @Value("${notificaciones.queues.cambio-categoria}")
     private String queueCambioCategoriaName;
+
+    @Value("${notificaciones.queues.inicio-ruta}")
+    private String queueInicioRutaName;
+
+    @Value("${notificaciones.queues.entrega-exitosa}")
+    private String queueEntregaExitosaName;
+
+    @Value("${notificaciones.queues.entrega-fallida}")
+    private String queueEntregaFallidaName;
+
 
     @Bean
     public MessageConverter jsonMessageConverter() {
@@ -81,6 +100,21 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue queueInicioRuta() {
+        return QueueBuilder.durable(queueInicioRutaName).build();
+    }
+
+    @Bean
+    public Queue queueEntregaExitosa() {
+        return QueueBuilder.durable(queueEntregaExitosaName).build();
+    }
+
+    @Bean
+    public Queue queueEntregaFallida() {
+        return QueueBuilder.durable(queueEntregaFallidaName).build();
+    }
+
+    @Bean
     public Binding bindingInactividadDonante(Queue queueInactividadDonante, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueInactividadDonante).to(eventosExchange).with(routingKeyInactividadDonante);
     }
@@ -103,5 +137,20 @@ public class RabbitMQConfig {
     @Bean
     public Binding bindingCambioCategoria(Queue queueCambioCategoria, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueCambioCategoria).to(eventosExchange).with(routingKeyCambioCategoria);
+    }
+
+    @Bean
+    public Binding bindingInicioRuta(Queue queueInicioRuta, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueInicioRuta).to(eventosExchange).with(routingKeyInicioRuta);
+    }
+
+    @Bean
+    public Binding bindingEntregaExitosa(Queue queueEntregaExitosa, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueEntregaExitosa).to(eventosExchange).with(routingKeyEntregaExitosa);
+    }
+
+    @Bean
+    public Binding bindingEntregaFallida(Queue queueEntregaFallida, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueEntregaFallida).to(eventosExchange).with(routingKeyEntregaFallida);
     }
 }

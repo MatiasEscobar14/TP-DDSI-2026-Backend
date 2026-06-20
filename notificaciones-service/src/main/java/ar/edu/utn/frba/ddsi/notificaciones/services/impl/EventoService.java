@@ -26,13 +26,25 @@ public class EventoService implements IEventoService {
     private final Notificador notificadorWPP;
     private final INotificacionRepository notificacionRepository;
     private final Integer maxRetries;
+    private final String adminEmail;
+    private final String adminPhone;
 
-    public EventoService(Notificador notificadorCorreo, Notificador notificadorSMS, Notificador notificadorWPP, INotificacionRepository notificacionRepository, @Value("${notificaciones.max-retries}") Integer maxRetries) {
+    public EventoService(
+            Notificador notificadorCorreo,
+            Notificador notificadorSMS,
+            Notificador notificadorWPP,
+            INotificacionRepository notificacionRepository,
+            @Value("${notificaciones.max-retries}") Integer maxRetries,
+            @Value("${notificaciones.admin.email:admin@sistemadonaciones.org}") String adminEmail,
+            @Value("${notificaciones.admin.phone:+5491100000000}") String adminPhone
+    ) {
         this.notificadorCorreo = notificadorCorreo;
         this.notificadorSMS = notificadorSMS;
         this.notificadorWPP = notificadorWPP;
         this.notificacionRepository = notificacionRepository;
         this.maxRetries = maxRetries;
+        this.adminEmail = adminEmail;
+        this.adminPhone = adminPhone;
     }
 
     @Override
@@ -73,6 +85,106 @@ public class EventoService implements IEventoService {
         String mensaje = String.format("¡Felicitaciones %s! Has subido de categoría. Tu nueva categoría es: %s", cambioCategoria.getDonante().nombre(), cambioCategoria.getNuevaCategoria());
 
         this.crearYProcesarNotificacion(cambioCategoria.getDonante().nombre(), cambioCategoria.getDonante().contactos(), asunto, mensaje);
+    }
+
+    @Override
+    public void serNotificadoPorInicioRuta(InicioRutaEvent inicioRuta) {
+        String asunto = "Seguimiento en tiempo real: ¡Ruta de entrega iniciada!";
+        
+        inicioRuta.getDonantes().forEach(d -> {
+            String mensaje = String.format(
+                "Hola %s,\n\nTe informamos que el chofer ha iniciado la ruta de distribución en la cual participa tu donación.\n" +
+                "Podés realizar el seguimiento de la entrega en tiempo real ingresando al siguiente enlace al mapa interactivo:\n%s\n\n" +
+                "¡Muchas gracias!",
+                d.nombre(), inicioRuta.getLinkMapa()
+            );
+            this.crearYProcesarNotificacion(d.nombre(), d.contactos(), asunto, mensaje);
+        });
+
+        inicioRuta.getEntidades().forEach(e -> {
+            String mensaje = String.format(
+                "Hola %s,\n\nTe informamos que el chofer ha iniciado la ruta de entrega hacia tu entidad.\n" +
+                "Podés realizar el seguimiento de la entrega y ver su ubicación en tiempo real ingresando al siguiente enlace al mapa interactivo:\n%s\n\n" +
+                "¡Que tengas un excelente día!",
+                e.razonSocial(), inicioRuta.getLinkMapa()
+            );
+            this.crearYProcesarNotificacion(e.razonSocial(), e.contactos(), asunto, mensaje);
+        });
+    }
+
+    @Override
+    public void serNotificadoPorEntregaExitosa(EntregaExitosaEvent entregaExitosa) {
+        String asunto = "Confirmación de Entrega Exitosa - Comprobante de Recepción";
+        
+        java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        String fechaHoraStr = entregaExitosa.getComprobante().getFechaHora().format(formatter);
+        String patenteCamion = entregaExitosa.getComprobante().getCamionResponsable().patente();
+
+        String mensajeDonante = String.format(
+            "Hola %s,\n\n¡Excelentes noticias! La entidad beneficiaria %s ha confirmado la recepción satisfactoria de tu donación.\n\n" +
+            "Detalles del Comprobante de Entrega:\n" +
+            "- Fecha y Hora: %s\n" +
+            "- Camión responsable: %s\n\n" +
+            "Queremos agradecerte enormemente por tu valiosa colaboración y compromiso constante.",
+            entregaExitosa.getDonante().nombre(),
+            entregaExitosa.getEntidad().razonSocial(),
+            fechaHoraStr,
+            patenteCamion
+        );
+
+        String mensajeEntidad = String.format(
+            "Hola %s,\n\nConfirmamos que has registrado con éxito la recepción satisfactoria de la donación provista por %s.\n\n" +
+            "Detalles del Comprobante de Entrega:\n" +
+            "- Fecha y Hora: %s\n" +
+            "- Camión responsable: %s\n\n" +
+            "¡Muchas gracias por tu trabajo diario y colaboración en nuestra red!",
+            entregaExitosa.getEntidad().razonSocial(),
+            entregaExitosa.getDonante().nombre(),
+            fechaHoraStr,
+            patenteCamion
+        );
+
+        this.crearYProcesarNotificacion(entregaExitosa.getDonante().nombre(), entregaExitosa.getDonante().contactos(), asunto, mensajeDonante);
+        this.crearYProcesarNotificacion(entregaExitosa.getEntidad().razonSocial(), entregaExitosa.getEntidad().contactos(), asunto, mensajeEntidad);
+    }
+
+    @Override
+    public void serNotificadoPorEntregaFallida(EntregaFallidaEvent entregaFallida) {
+        String asunto = "Novedad sobre entrega de donación - No satisfactoria";
+        String motivo = entregaFallida.getMotivo();
+        boolean sePuedeReplanificar = !motivo.toLowerCase().contains("vencimiento") 
+                && !motivo.toLowerCase().contains("vencido") 
+                && !motivo.toLowerCase().contains("expirado");
+
+        String replanificacionMsg;
+        if (sePuedeReplanificar) {
+            replanificacionMsg = "La entrega se encuentra sujeta a replanificación. Se ha dejado constancia en el sistema y se generará una nueva asignación de ruta para la donación a la brevedad.";
+        } else {
+            replanificacionMsg = "Debido al motivo indicado (vencimiento de los bienes), la donación ha quedado registrada como fallida definitiva y no podrá ser replanificada.";
+        }
+
+        String mensajeDonante = String.format(
+            "Hola %s,\n\nTe informamos que la entrega de tu donación a la entidad %s no pudo concretarse por el siguiente motivo: %s.\n\n" +
+            "%s\n\n" +
+            "Agradecemos enormemente tu compromiso y te mantendremos al tanto de cualquier novedad.",
+            entregaFallida.getDonante().nombre(),
+            entregaFallida.getEntidad().razonSocial(),
+            motivo,
+            replanificacionMsg
+        );
+
+        String mensajeEntidad = String.format(
+            "Hola %s,\n\nLamentamos informarte que la entrega de la donación provista por %s no pudo concretarse por el siguiente motivo: %s.\n\n" +
+            "%s\n\n" +
+            "Quedamos a tu disposición por cualquier consulta.",
+            entregaFallida.getEntidad().razonSocial(),
+            entregaFallida.getDonante().nombre(),
+            motivo,
+            replanificacionMsg
+        );
+
+        this.crearYProcesarNotificacion(entregaFallida.getDonante().nombre(), entregaFallida.getDonante().contactos(), asunto, mensajeDonante);
+        this.crearYProcesarNotificacion(entregaFallida.getEntidad().razonSocial(), entregaFallida.getEntidad().contactos(), asunto, mensajeEntidad);
     }
 
     private void crearYProcesarNotificacion(String nombre, List<ContactoEvent> contactosRequest, String asunto, String mensaje) {

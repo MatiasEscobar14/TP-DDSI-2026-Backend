@@ -38,4 +38,21 @@ public class EventoListener {
     public void recibirCambioCategoria(CambioCategoriaEvent cambioCategoria) {
         this.eventoService.serNotificadoPorCambioCategoria(cambioCategoria);
     }
+
+    @RabbitListener(queues = "${notificaciones.queues.inicio-ruta}")
+    public void recibirInicioRuta(InicioRutaEvent inicioRuta) {
+        this.eventoService.serNotificadoPorInicioRuta(inicioRuta);
+    }
+
+    @RabbitListener(queues = "${notificaciones.queues.entrega-exitosa}")
+    public void recibirEntregaExitosa(EntregaExitosaEvent entregaExitosa) {
+        this.eventoService.serNotificadoPorEntregaExitosa(entregaExitosa);
+    }
+
+    @RabbitListener(queues = "${notificaciones.queues.entrega-fallida}")
+    public void recibirEntregaFallida(EntregaFallidaEvent entregaFallida) {
+        this.eventoService.serNotificadoPorEntregaFallida(entregaFallida);
+    }
+
+
 }
