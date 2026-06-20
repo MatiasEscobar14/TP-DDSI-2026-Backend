@@ -1,3 +1,73 @@
 @startuml
-BG
+class Camion{
+    - patente : String
+    - capacidadVolumen : Integer
+    - altura : Integer
+    - capacidadCarga : Integer
+    - estaEnDeposito : Boolean
+}
+
+class Ruta{
+    - idRuta : Long
+    - camionAsignado : Camion
+    - entregas : List<Entrega>
+
+}
+class Entrega{
+    - idEntrega : Long
+    - bienes : List<Bien>
+    - destino : EntidadBeneficiaria
+    - estado : EstadoEntrega
+}
+
+enum EstadoEntrega {
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+}
+
+class Bien{
+    - descripcion : String
+    - cantidad : Integer
+    - unidad : Unidad
+}
+
+enum Unidad {
+    KILOGRAMO
+    GRAMO
+    UNIDAD
+}
+
+class EntidadBeneficiaria{
+    - razonSocial: String
+    - ubicacion : Ubicacion
+}
+class Ubicacion{
+    - direccion : String
+    - latitud : String
+    - longitud : String
+}
+class GeneradorRutas{
+    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
+}
+class Donacion{
+    - id : Long
+    - bienes : List <Bien>
+    - entidadDestino : EntidadBeneficiaria
+    - String : estado
+}
+Ruta "1" *-- "1..*" Entrega
+Ruta --> Camion
+Entrega --> EntidadBeneficiaria
+Entrega *-- "1..*" Bien
+Entrega --> EstadoEntrega
+Bien --> Unidad
+GeneradorRutas ..> Ruta
+GeneradorRutas ..> Donacion
+
+
 @enduml
