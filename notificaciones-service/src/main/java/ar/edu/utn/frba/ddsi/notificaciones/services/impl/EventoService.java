@@ -36,9 +36,9 @@ public class EventoService implements IEventoService {
             Notificador notificadorWPP,
             INotificacionRepository notificacionRepository,
             @Value("${notificaciones.max-retries}") Integer maxRetries,
-            @Value("${notificaciones.administradores.correos:}") String adminCorreos,
-            @Value("${notificaciones.administradores.sms:}") String adminSms,
-            @Value("${notificaciones.administradores.whatsapp:}") String adminWhatsapp
+            @Value("${notificaciones.administradores.correos}") String adminCorreos,
+            @Value("${notificaciones.administradores.sms}") String adminSms,
+            @Value("${notificaciones.administradores.whatsapp}") String adminWhatsapp
     ) {
         this.notificadorCorreo = notificadorCorreo;
         this.notificadorSMS = notificadorSMS;
@@ -205,7 +205,7 @@ public class EventoService implements IEventoService {
             for (String email : this.adminCorreos.trim().split("\\s+")) {
                 this.crearYProcesarNotificacion(
                         "Administrador",
-                        List.of(new ContactoEvent("correo", email, true)),
+                        List.of(new ContactoDTO("correo", email, true)),
                         asunto,
                         mensajeAdmin
                 );
@@ -216,7 +216,7 @@ public class EventoService implements IEventoService {
             for (String sms : this.adminSms.trim().split("\\s+")) {
                 this.crearYProcesarNotificacion(
                         "Administrador",
-                        List.of(new ContactoEvent("sms", sms, true)),
+                        List.of(new ContactoDTO("sms", sms, true)),
                         asunto,
                         mensajeAdmin
                 );
@@ -227,7 +227,7 @@ public class EventoService implements IEventoService {
             for (String wpp : this.adminWhatsapp.trim().split("\\s+")) {
                 this.crearYProcesarNotificacion(
                         "Administrador",
-                        List.of(new ContactoEvent("whatsapp", wpp, true)),
+                        List.of(new ContactoDTO("whatsapp", wpp, true)),
                         asunto,
                         mensajeAdmin
                 );
@@ -235,7 +235,7 @@ public class EventoService implements IEventoService {
         }
     }
 
-    private void crearYProcesarNotificacion(String nombre, List<ContactoEvent> contactosRequest, String asunto, String mensaje) {
+    private void crearYProcesarNotificacion(String nombre, List<ContactoDTO> contactosRequest, String asunto, String mensaje) {
         List<Contacto> contactos = contactosRequest.stream()
                 .map(c -> new Contacto(c.medio(), c.contacto(), c.predeterminado()))
                 .collect(Collectors.toList());
