@@ -56,17 +56,35 @@ enum Unidad {
 class EntidadBeneficiaria{
     - razonSocial: String
     - ubicacion : Ubicacion
+    - contacto : List<Contacto>
 }
 class Ubicacion{
     - direccion : String
     - latitud : String
     - longitud : String
 }
+class Donante{
+    - nombre : String
+    - contacto : List<Contacto>
+}
 class Donacion{
     - id : Long
     - bienes : List <Bien>
     - entidadDestino : EntidadBeneficiaria
-    - String : estado
+    - estado : EstadoEntrega
+    - donante : Donante
+
+}
+class Contacto {
+    - tipoContacto : TipoContacto
+    - detalle : String
+    - predeterminado : Boolean
+}
+
+enum TipoContacto {
+    CORREO
+    SMS
+    WHATSAPP
 }
 interface IGeneradorRutas{
     + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
@@ -92,6 +110,12 @@ Bien --> Unidad
 Entrega <-- Foto
 
 EntidadBeneficiaria --> Ubicacion
+EntidadBeneficiaria <-- Contacto
+
+Donante <-- Contacto
+Donacion --> Donante
+Donacion --> EntidadBeneficiaria
+Contacto <-- TipoContacto
 
 IGeneradorRutas ..> Ruta : <<use>>
 IGeneradorRutas <|.. AdapterGeneradorRutas
