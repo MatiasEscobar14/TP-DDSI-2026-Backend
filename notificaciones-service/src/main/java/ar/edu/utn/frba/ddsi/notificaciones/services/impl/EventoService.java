@@ -26,8 +26,9 @@ public class EventoService implements IEventoService {
     private final Notificador notificadorWPP;
     private final INotificacionRepository notificacionRepository;
     private final Integer maxRetries;
-    private final String adminEmail;
-    private final String adminPhone;
+    private final String adminCorreos;
+    private final String adminSms;
+    private final String adminWhatsapp;
 
     public EventoService(
             Notificador notificadorCorreo,
@@ -35,16 +36,18 @@ public class EventoService implements IEventoService {
             Notificador notificadorWPP,
             INotificacionRepository notificacionRepository,
             @Value("${notificaciones.max-retries}") Integer maxRetries,
-            @Value("${notificaciones.admin.email:admin@sistemadonaciones.org}") String adminEmail,
-            @Value("${notificaciones.admin.phone:+5491100000000}") String adminPhone
+            @Value("${notificaciones.administradores.correos:}") String adminCorreos,
+            @Value("${notificaciones.administradores.sms:}") String adminSms,
+            @Value("${notificaciones.administradores.whatsapp:}") String adminWhatsapp
     ) {
         this.notificadorCorreo = notificadorCorreo;
         this.notificadorSMS = notificadorSMS;
         this.notificadorWPP = notificadorWPP;
         this.notificacionRepository = notificacionRepository;
         this.maxRetries = maxRetries;
-        this.adminEmail = adminEmail;
-        this.adminPhone = adminPhone;
+        this.adminCorreos = adminCorreos;
+        this.adminSms = adminSms;
+        this.adminWhatsapp = adminWhatsapp;
     }
 
     @Override
@@ -183,8 +186,53 @@ public class EventoService implements IEventoService {
             replanificacionMsg
         );
 
+        String mensajeAdmin = String.format(
+            "Estimado Administrador,\n\nTe informamos que la entrega de la donación provista por %s para la entidad %s no pudo concretarse.\n\n" +
+            "Detalles del incidente:\n" +
+            "- Motivo: %s\n" +
+            "- Estado de replanificación: %s\n\n" +
+            "Por favor, revisa el estado correspondiente en el sistema.",
+            entregaFallida.getDonante().nombre(),
+            entregaFallida.getEntidad().razonSocial(),
+            motivo,
+            sePuedeReplanificar ? "Replanificable (se generará una nueva asignación de ruta)" : "No replanificable (fallida definitiva)"
+        );
+
         this.crearYProcesarNotificacion(entregaFallida.getDonante().nombre(), entregaFallida.getDonante().contactos(), asunto, mensajeDonante);
         this.crearYProcesarNotificacion(entregaFallida.getEntidad().razonSocial(), entregaFallida.getEntidad().contactos(), asunto, mensajeEntidad);
+
+        if (this.adminCorreos != null && !this.adminCorreos.trim().isEmpty()) {
+            for (String email : this.adminCorreos.trim().split("\\s+")) {
+                this.crearYProcesarNotificacion(
+                        "Administrador",
+                        List.of(new ContactoEvent("correo", email, true)),
+                        asunto,
+                        mensajeAdmin
+                );
+            }
+        }
+
+        if (this.adminSms != null && !this.adminSms.trim().isEmpty()) {
+            for (String sms : this.adminSms.trim().split("\\s+")) {
+                this.crearYProcesarNotificacion(
+                        "Administrador",
+                        List.of(new ContactoEvent("sms", sms, true)),
+                        asunto,
+                        mensajeAdmin
+                );
+            }
+        }
+
+        if (this.adminWhatsapp != null && !this.adminWhatsapp.trim().isEmpty()) {
+            for (String wpp : this.adminWhatsapp.trim().split("\\s+")) {
+                this.crearYProcesarNotificacion(
+                        "Administrador",
+                        List.of(new ContactoEvent("whatsapp", wpp, true)),
+                        asunto,
+                        mensajeAdmin
+                );
+            }
+        }
     }
 
     private void crearYProcesarNotificacion(String nombre, List<ContactoEvent> contactosRequest, String asunto, String mensaje) {
