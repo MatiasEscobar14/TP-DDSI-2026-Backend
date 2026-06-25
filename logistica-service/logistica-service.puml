@@ -12,15 +12,14 @@ class Ruta{
     - idRuta : Long
     - camionAsignado : Camion
     - entregas : List<Entrega>
+    - fecha: LocalDateTime
     - enCurso : Boolean
     + inicarRuta()
 
 }
 class Entrega{
     - idEntrega : Long
-    - camion : Camion
-    - bienes : List<Bien>
-    - destino : EntidadBeneficiaria
+    - donacion : Donacion
     - estado : EstadoEntrega
     - fotos : List<Foto>
 }
@@ -64,6 +63,7 @@ class Ubicacion{
     - longitud : String
 }
 class Donante{
+    - idDonante : Long
     - nombre : String
     - contacto : List<Contacto>
 }
@@ -98,27 +98,31 @@ class AdaptadoGenerador{
     + generarRuta()
 }
 
-Ruta "1" *-- "1..*" Entrega
+Ruta --> Entrega
 Ruta --> Camion
 
-Entrega --> Camion
-Entrega --> EntidadBeneficiaria
-Entrega *-- "1..*" Bien
 Entrega --> EstadoEntrega
+Entrega --> Foto
+Entrega --> Donacion
 
 Bien --> Unidad
-Entrega <-- Foto
+
 
 EntidadBeneficiaria --> Ubicacion
-EntidadBeneficiaria <-- Contacto
+EntidadBeneficiaria --> Contacto
 
-Donante <-- Contacto
+Donante --> Contacto
+
 Donacion --> Donante
 Donacion --> EntidadBeneficiaria
+Donacion --> EstadoEntrega
+Donacion --> Bien
+
 Contacto <-- TipoContacto
 
 IGeneradorRutas ..> Ruta : <<use>>
 IGeneradorRutas <|.. AdapterGeneradorRutas
+
 AdapterGeneradorRutas --> AdaptadoGenerador
 AdapterGeneradorRutas ..> Donacion
 
