@@ -15,7 +15,7 @@ import java.util.List;
 @Service
 public class LogisticaService {
     private final CamionRepository camionRepo;
-    private final ICamionMapper mapper; // Inyectamos el Mapper
+    private final ICamionMapper mapper;
 
     @Autowired
     public LogisticaService(CamionRepository camionRepo, ICamionMapper mapper) {
@@ -23,27 +23,19 @@ public class LogisticaService {
         this.mapper = mapper;
     }
 
-    @Transactional
     public CamionDTO registrarCamion(CamionCreateDTO input) {
-        // Convertimos el DTO de creación a Entidad
         Camion camion = mapper.toEntityFromCreate(input);
         camion.setEstaEnDeposito(true);
-
-        // Guardamos y obtenemos el objeto con ID generado
         Camion camionGuardado = camionRepo.save(camion);
-
-        // Retornamos el DTO convertido por el mapper
         return mapper.toDTO(camionGuardado);
     }
 
     public List<CamionDTO> listarCamiones() {
-        // Usamos el mapper dentro del stream
         return camionRepo.findAll().stream()
                 .map(mapper::toDTO)
                 .toList();
     }
 
-    @Transactional
     public void eliminarCamion(Long id) {
         if (!camionRepo.existsById(id)) {
             throw new RuntimeException("No se encontró el camión con ID: " + id);

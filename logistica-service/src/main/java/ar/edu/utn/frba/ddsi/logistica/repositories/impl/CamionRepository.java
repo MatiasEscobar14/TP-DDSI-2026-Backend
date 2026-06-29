@@ -11,14 +11,11 @@ import java.util.Optional;
 @Repository
 public class CamionRepository implements ICamionRepository {
     private final List<Camion> camiones = new ArrayList<>();
-    // Si tienes un generador de IDs similar, úsalo:
-    // private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
     @Override
     public Camion save(Camion camion) {
         if(camion.getIdCamion() == null) {
-            // Asignación de ID (puedes usar tu lógica de generador aquí)
-            // camion.setIdCamion(generadorId.siguiente());
+
             camiones.add(camion);
             return camion;
         }
