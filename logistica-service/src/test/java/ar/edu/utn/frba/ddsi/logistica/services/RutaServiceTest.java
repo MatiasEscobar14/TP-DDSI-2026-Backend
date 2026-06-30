@@ -1,0 +1,127 @@
+package ar.edu.utn.frba.ddsi.logistica.services;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.IniciarRutaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
+import ar.edu.utn.frba.ddsi.logistica.mappers.IRutaMapper;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
+import ar.edu.utn.frba.ddsi.logistica.services.impl.RutaService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import java.util.List;
+import java.util.Optional;
+
+@ExtendWith(MockitoExtension.class)
+public class RutaServiceTest {
+
+  @Mock
+  private IRutaRepository repository;
+
+  @Mock
+  private IEntregaRepository entregaRepository;
+
+  @Mock
+  private IRutaMapper mapper;
+
+  @InjectMocks
+  private RutaService service;
+
+  private Ruta ruta;
+
+  @BeforeEach
+  void setUp() {
+
+    Camion camion = new Camion();
+    camion.setPatente("ABC123");
+
+    Entrega entrega = new Entrega();
+
+    ruta = new Ruta();
+    ruta.setIdRuta(1L);
+    ruta.setCamionAsignado(camion);
+    ruta.setEntregas(List.of(entrega));
+    ruta.setEnCurso(false);
+  }
+
+  @Test
+  void iniciarRuta() {
+
+    IniciarRutaDTO input = new IniciarRutaDTO("Chofer");
+
+    RutaDTO output = new RutaDTO(
+        1L,
+        "ABC123",
+        List.of(),
+        true
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(ruta));
+    when(mapper.toDTO(ruta)).thenReturn(output);
+
+    RutaDTO resultado = service.iniciarRuta(1L, input);
+
+    assertNotNull(resultado);
+    assertTrue(ruta.getEnCurso());
+
+    verify(repository).save(ruta);
+
+    verify(entregaRepository, times(ruta.getEntregas().size())).save(any(Entrega.class));
+
+    verify(mapper).toDTO(ruta);
+  }
+
+  @Test
+  void iniciarRutaYaIniciada() {
+
+    ruta.setEnCurso(true);
+
+    IniciarRutaDTO input = new IniciarRutaDTO("Chofer");
+
+    when(repository.findById(1L)).thenReturn(Optional.of(ruta));
+
+    assertThrows(BusinessException.class, () -> service.iniciarRuta(1L, input));
+
+    verify(repository, never()).save(any());
+
+    verify(entregaRepository, never()).save(any());
+
+    verify(mapper, never()).toDTO(any());
+  }
+
+  @Test
+  void iniciarRutaPoneEntregasEnTraslado() {
+
+    IniciarRutaDTO input = new IniciarRutaDTO("Chofer");
+
+    when(repository.findById(1L)).thenReturn(Optional.of(ruta));
+    when(mapper.toDTO(any())).thenReturn(mock(RutaDTO.class));
+
+    service.iniciarRuta(1L, input);
+
+    assertEquals(EstadoEntrega.EN_TRASLADO, ruta.getEntregas().getFirst().getEstado());
+
+    verify(repository).save(ruta);
+
+    verify(entregaRepository).save(ruta.getEntregas().getFirst());
+  }
+}

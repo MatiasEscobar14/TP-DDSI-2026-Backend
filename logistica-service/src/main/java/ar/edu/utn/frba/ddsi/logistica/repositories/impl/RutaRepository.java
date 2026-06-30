@@ -11,8 +11,8 @@ import java.util.Optional;
 
 @Repository
 public class RutaRepository implements IRutaRepository {
-  private final List<Ruta> rutas = new ArrayList<>();
 
+  private final List<Ruta> rutas = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
   @Override

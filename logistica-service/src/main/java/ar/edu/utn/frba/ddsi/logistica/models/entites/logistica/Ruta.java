@@ -14,8 +14,20 @@ public class Ruta {
     private Boolean enCurso;
 
     public void inicarRuta(String usuarioResponsable) {
+        validarInicioRuta();
+
         this.enCurso = true;
 
-        entregas.forEach(entrega ->entrega.iniciarTraslado(camionAsignado, usuarioResponsable));
+        entregas.forEach(entrega -> entrega.iniciarTraslado(camionAsignado, usuarioResponsable));
+    }
+
+    private void validarInicioRuta() {
+        if(Boolean.TRUE.equals(enCurso)){
+            throw new IllegalStateException("La ruta ya fue iniciada");
+        }
+
+        if(entregas == null || entregas.isEmpty()){
+            throw new IllegalStateException("La ruta no posee entregas");
+        }
     }
 }

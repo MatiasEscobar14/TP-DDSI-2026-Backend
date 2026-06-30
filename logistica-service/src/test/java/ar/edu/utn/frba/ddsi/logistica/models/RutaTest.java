@@ -72,4 +72,21 @@ public class RutaTest {
     assertEquals(camion,entrega1.getCamionResponsable());
     assertEquals(camion,entrega2.getCamionResponsable());
   }
+
+  @Test
+  @DisplayName("Iniciar ruta registra historial en todas las entregas")
+  void iniciarRutaRegistraHistorial() {
+
+    ruta.setCamionAsignado(camion);
+    ruta.setEntregas(List.of(entrega1, entrega2));
+
+    ruta.inicarRuta("Chofer");
+
+    assertEquals(1, entrega1.getHistorialEstados().size());
+    assertEquals(1, entrega2.getHistorialEstados().size());
+
+    assertEquals(EstadoEntrega.EN_TRASLADO, entrega1.getHistorialEstados().getFirst().getEstadoNuevo());
+
+    assertEquals("Chofer", entrega1.getHistorialEstados().getFirst().getUsuarioResponsable());
+  }
 }
