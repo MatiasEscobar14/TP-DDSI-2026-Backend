@@ -1,19 +1,21 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.CamionCreateDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.UbicacionInputDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ICamionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.repositories.impl.CamionRepository;
+import ar.edu.utn.frba.ddsi.logistica.services.interfaces.ILogisticaService;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
 @Service
-public class LogisticaService {
+public class LogisticaService implements ILogisticaService {
     private final CamionRepository camionRepo;
     private final ICamionMapper mapper; // Inyectamos el Mapper
 
@@ -49,5 +51,10 @@ public class LogisticaService {
             throw new RuntimeException("No se encontró el camión con ID: " + id);
         }
         camionRepo.deleteById(id);
+    }
+
+    @Override
+    public void recibirUbicacion(Long camionId, UbicacionInputDTO ubicacion) {
+        // TODO: agregar a clase camion ubicacion
     }
 }
