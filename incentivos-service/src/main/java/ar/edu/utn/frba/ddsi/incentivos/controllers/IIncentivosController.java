@@ -14,6 +14,5 @@ public interface IIncentivosController {
     MetricasResponse obtenerMetricas(long id);
     List<MisionesResponse> obtenerMisiones(long id);
     List<InsigniasResponse> obtenerInsignias(long id);
-    void registrarDonacion(DonacionRequest donacionRequest);
     DonanteResponse obtenerDonantePorId(long id);
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.events;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Contacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
@@ -24,19 +25,22 @@ public class DonacionesEventPublisher {
     private final String routingKeyInactividadDonante;
     private final String routingKeyAsignacionEntidad;
     private final String routingKeyAsignacionDonante;
+    private final String routingKeyDonacionRegistrada;
 
     public DonacionesEventPublisher(
             RabbitTemplate rabbitTemplate,
             @Value("${donaciones.exchange.eventos}") String exchange,
             @Value("${donaciones.routing-keys.inactividad-donante}") String routingKeyInactividadDonante,
             @Value("${donaciones.routing-keys.asignacion-entidad}") String routingKeyAsignacionEntidad,
-            @Value("${donaciones.routing-keys.asignacion-donante}") String routingKeyAsignacionDonante
+            @Value("${donaciones.routing-keys.asignacion-donante}") String routingKeyAsignacionDonante,
+            @Value("${donaciones.routing-keys.donacion-registrada}") String routingKeyDonacionRegistrada
     ) {
         this.rabbitTemplate = rabbitTemplate;
         this.exchange = exchange;
         this.routingKeyInactividadDonante = routingKeyInactividadDonante;
         this.routingKeyAsignacionEntidad = routingKeyAsignacionEntidad;
         this.routingKeyAsignacionDonante = routingKeyAsignacionDonante;
+        this.routingKeyDonacionRegistrada = routingKeyDonacionRegistrada;
     }
 
     public void publicarInactividadDonante(String nombre, List<Contacto> contactos) {
@@ -85,6 +89,36 @@ public class DonacionesEventPublisher {
         } catch (AmqpException ex) {
             log.error("Error publicando AsignacionDonante para donante={}: {}", nombreDonante, ex.getMessage(), ex);
         }
+    }
+
+    public void publicarDonacionCreada(Donacion donacion) {
+        Long donanteId = obtenerDonanteId(donacion);
+
+        DonacionRegistradaDTO dto = new DonacionRegistradaDTO(
+                donacion.getId(),
+                donanteId,
+                donacion.getFechaCreacion().toLocalDate(),
+                donacion.getBienes().size(),
+                (List<CategoriaDTO>) donacion.getSubCategoria().getCategoria(),
+                false
+                );
+
+        try {
+            rabbitTemplate.convertAndSend(exchange, routingKeyDonacionRegistrada, dto);
+            log.info("Evento Donacion Registrada publicado: donacion={}", dto.donacionId());
+        } catch (AmqpException ex) {
+            log.error("Error publicando Donacion Registrada para donacion={}: {}", dto.donacionId(), ex.getMessage(), ex);
+        }
+    }
+
+    private Long obtenerDonanteId(Donacion donacion) {
+        if (donacion.getDonanteJuridico() != null) {
+            return donacion.getDonanteJuridico().getId();
+        }
+        if (donacion.getDonanteHumano() != null) {
+            return donacion.getDonanteHumano().getId();
+        }
+        throw new IllegalStateException("La donación no tiene un donante asociado");
     }
 
     private List<ContactoEvent> mapearAContactoEvents(List<Contacto> contactos) {
