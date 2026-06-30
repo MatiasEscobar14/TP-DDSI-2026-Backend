@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entites.logistica;
 
-import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
 import lombok.Data;
 
 import java.time.LocalDateTime;
