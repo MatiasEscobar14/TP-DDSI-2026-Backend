@@ -1,0 +1,57 @@
+package ar.edu.utn.frba.ddsi.logistica.services.impl;
+
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.CamionCreateDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.logistica.mappers.ICamionMapper;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
+import ar.edu.utn.frba.ddsi.logistica.repositories.impl.CamionRepository;
+
+import ar.edu.utn.frba.ddsi.logistica.services.interfaces.ICamionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+
+@Service
+@RequiredArgsConstructor
+public class CamionService implements ICamionService {
+    private final CamionRepository camionRepo;
+    private final ICamionMapper mapper;
+
+    @Override
+    public CamionDTO obtenerPorId(Long id) {
+        return mapper.toDTO(getCamionOrThrow(id));
+    }
+
+    @Override
+    public List<CamionDTO> obtenerTodos() {
+        return camionRepo.findAll().stream()
+                .map(mapper::toDTO)
+                .toList();
+    }
+
+    @Override
+    public CamionDTO crear(CamionCreateDTO input) {
+        Camion camion = mapper.toEntityFromCreate(input);
+        camion.setEstaEnDeposito(true);
+        Camion camionGuardado = camionRepo.save(camion);
+        return mapper.toDTO(camionGuardado);
+    }
+
+
+    @Override
+    public void eliminar(Long id) {
+        Camion camion = getCamionOrThrow(id);
+
+        camionRepo.delete(camion);
+    }
+
+    private Camion getCamionOrThrow(Long id) {
+        return camionRepo.findById(id)
+            .orElseThrow(() ->
+                new ResourceNotFoundException("No se encontró camion con id " + id));
+    }
+}

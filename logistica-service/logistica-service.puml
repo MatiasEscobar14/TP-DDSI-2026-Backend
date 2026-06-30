@@ -1,3 +1,161 @@
 @startuml
-BG
+class Camion{
+    - idCamion : Long
+    - patente : String
+    - capacidadVolumen : Integer
+    - altura : Integer
+    - capacidadCarga : Integer
+    - estaEnDeposito : Boolean
+}
+
+class Ruta{
+    - idRuta : Long
+    - camionAsignado : Camion
+    - entregas : List<Entrega>
+    - fechaPlanificacion : LocalDateTime
+    - enCurso : Boolean
+    + inicarRuta(String usuarioResponsable)
+
+}
+class Entrega{
+    -idEntrega: Long
+    -donacion: Donacion
+    -estado: EstadoEntrega
+    -fotos: List<Foto>
+    -camionResponsable: Camion
+    -fechaInicioTraslado: LocalDateTime
+    -fechaEntrega: LocalDateTime
+    -historialEstados: List<HistorialEstadoEntrega>
+
+    + iniciarTraslado(camion, usuarioResponsable)
+    + confirmarRecepcion(fotos, usuarioResponsable)
+    + marcarNoRecibida(observacion, usuarioResponsable)
+    + volverAPendiente(observacion, usuarioResponsable)
+    - registrarCambioEstado()
+    - validarCambioEstado(EstadoEntrega nuevoEstado)
+    - validarFotos(List<Foto> fotos)
+}
+
+class HistorialEstadoEntrega{
+    - estadoAnterior: EstadoEntrega
+    - estadoNuevo: EstadoEntrega
+    - fechaCambio: LocalDateTime
+    - observacion: String
+    - usuarioResponsable: String
+    - camionResponsable: Camion
+}
+
+enum EstadoEntrega{
+    EN_TRASLADO,
+    ENTREGADA,
+    NO_RECIBIDA,
+    PENDIENTE
+}
+
+enum EstadoDonacion {
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+}
+class Foto{
+     - path : String
+     - descripcion : String
+     - tamanio : String
+     - extension : String
+     - fechaDeCarga : LocalDateTime
+}
+class Bien{
+    - descripcion : String
+    - cantidad : Integer
+    - unidad : Unidad
+}
+
+enum Unidad {
+    KILOGRAMO
+    GRAMO
+    UNIDAD
+}
+
+class EntidadBeneficiaria{
+    - razonSocial: String
+    - ubicacion : Ubicacion
+    - contacto : List<Contacto>
+}
+class Ubicacion{
+    - direccion : String
+    - latitud : String
+    - longitud : String
+}
+class Donante{
+    - idDonante : Long
+    - nombre : String
+    - contacto : List<Contacto>
+}
+class Donacion{
+    - idDonacion : Long
+    - bienes : List <Bien>
+    - entidadDestino : EntidadBeneficiaria
+    - estado : EstadoDonacion
+    - donante : Donante
+
+}
+class Contacto {
+    - tipoContacto : TipoContacto
+    - detalle : String
+    - predeterminado : Boolean
+}
+
+enum TipoContacto {
+    CORREO
+    SMS
+    WHATSAPP
+}
+interface IGeneradorRutas{
+    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
+}
+class AdapterGeneradorRutas{
+    - adaptadoGenerador : AdaptadoGenerador
+    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
+}
+class AdaptadoGenerador{
+    - apiExterna :String
+    + generarRuta()
+}
+
+Ruta "1" --> "1..*" Entrega
+Ruta --> Camion
+
+Entrega --> EstadoEntrega
+Entrega *-- "1..*" HistorialEstadoEntrega
+Entrega "1" *-- "0..*" Foto
+Entrega --> Donacion
+Entrega --> Camion
+
+HistorialEstadoEntrega --> "1" Camion
+
+Bien --> Unidad
+
+EntidadBeneficiaria --> Ubicacion
+EntidadBeneficiaria *-- Contacto
+
+Donante *-- Contacto
+
+Donacion --> Donante
+Donacion --> EntidadBeneficiaria
+Donacion --> EstadoDonacion
+Donacion *-- "1..*" Bien
+
+Contacto --> TipoContacto
+
+IGeneradorRutas ..> Ruta : <<use>>
+IGeneradorRutas <|.. AdapterGeneradorRutas
+
+AdapterGeneradorRutas --> AdaptadoGenerador
+AdapterGeneradorRutas ..> Donacion
+
+
 @enduml
