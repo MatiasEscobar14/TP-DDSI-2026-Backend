@@ -12,7 +12,7 @@ class Ruta{
     - idRuta : Long
     - camionAsignado : Camion
     - entregas : List<Entrega>
-    - fecha: LocalDateTime
+    - fechaPlanificacion : LocalDateTime
     - enCurso : Boolean
     + inicarRuta(String usuarioResponsable)
 
@@ -27,11 +27,13 @@ class Entrega{
     -fechaEntrega: LocalDateTime
     -historialEstados: List<HistorialEstadoEntrega>
 
-    + iniciarTraslado()
-    + confirmarRecepcion()
-    + marcarNoRecibida()
-    + volverAPendiente()
-    + registrarCambioEstado()
+    + iniciarTraslado(camion, usuarioResponsable)
+    + confirmarRecepcion(fotos, usuarioResponsable)
+    + marcarNoRecibida(observacion, usuarioResponsable)
+    + volverAPendiente(observacion, usuarioResponsable)
+    - registrarCambioEstado()
+    - validarCambioEstado(EstadoEntrega nuevoEstado)
+    - validarFotos(List<Foto> fotos)
 }
 
 class HistorialEstadoEntrega{
@@ -60,7 +62,7 @@ enum EstadoDonacion {
     VENCIDA
 }
 class Foto{
-     - link : String
+     - path : String
      - descripcion : String
      - tamanio : String
      - extension : String
@@ -94,7 +96,7 @@ class Donante{
     - contacto : List<Contacto>
 }
 class Donacion{
-    - id : Long
+    - idDonacion : Long
     - bienes : List <Bien>
     - entidadDestino : EntidadBeneficiaria
     - estado : EstadoDonacion
@@ -124,29 +126,30 @@ class AdaptadoGenerador{
     + generarRuta()
 }
 
-Ruta --> Entrega
+Ruta "1" --> "1..*" Entrega
 Ruta --> Camion
 
 Entrega --> EstadoEntrega
-Entrega *-- HistorialEstadoEntrega
-Entrega *-- Foto
+Entrega *-- "1..*" HistorialEstadoEntrega
+Entrega "1" *-- "0..*" Foto
 Entrega --> Donacion
 Entrega --> Camion
 
+HistorialEstadoEntrega --> "1" Camion
+
 Bien --> Unidad
 
-
 EntidadBeneficiaria --> Ubicacion
-EntidadBeneficiaria --> Contacto
+EntidadBeneficiaria *-- Contacto
 
-Donante --> Contacto
+Donante *-- Contacto
 
 Donacion --> Donante
 Donacion --> EntidadBeneficiaria
 Donacion --> EstadoDonacion
-Donacion --> Bien
+Donacion *-- "1..*" Bien
 
-Contacto <-- TipoContacto
+Contacto --> TipoContacto
 
 IGeneradorRutas ..> Ruta : <<use>>
 IGeneradorRutas <|.. AdapterGeneradorRutas

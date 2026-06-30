@@ -10,7 +10,7 @@ public class Ruta {
     private Long idRuta;
     private Camion camionAsignado;
     private List<Entrega> entregas;
-    private LocalDateTime fechaDePlanificacion;
+    private LocalDateTime fechaPlanificacion;
     private Boolean enCurso;
 
     public void inicarRuta(String usuarioResponsable) {
