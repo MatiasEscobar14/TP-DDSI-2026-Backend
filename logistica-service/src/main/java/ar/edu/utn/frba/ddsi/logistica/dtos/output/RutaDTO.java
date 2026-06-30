@@ -6,5 +6,5 @@ public record RutaDTO(
         Long id,
         String camionPatente,
         List<EntregaDTO> entregas,
-        Boolean enCurso) {
-}
+        Boolean enCurso
+){}

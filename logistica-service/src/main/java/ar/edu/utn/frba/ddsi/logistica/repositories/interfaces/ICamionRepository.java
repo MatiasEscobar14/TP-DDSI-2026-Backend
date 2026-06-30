@@ -9,6 +9,6 @@ public interface ICamionRepository {
     Camion save(Camion camion);
     Optional<Camion> findById(Long id);
     List<Camion> findAll();
-    void deleteById(Long id);
+    void delete(Camion camion);
     boolean existsById(Long id);
 }

@@ -14,15 +14,35 @@ class Ruta{
     - entregas : List<Entrega>
     - fecha: LocalDateTime
     - enCurso : Boolean
-    + inicarRuta()
+    + inicarRuta(String usuarioResponsable)
 
 }
 class Entrega{
-    - idEntrega : Long
-    - donacion : Donacion
-    - estado : EstadoEntrega
-    - fotos : List<Foto>
+    -idEntrega: Long
+    -donacion: Donacion
+    -estado: EstadoEntrega
+    -fotos: List<Foto>
+    -camionResponsable: Camion
+    -fechaInicioTraslado: LocalDateTime
+    -fechaEntrega: LocalDateTime
+    -historialEstados: List<HistorialEstadoEntrega>
+
+    + iniciarTraslado()
+    + confirmarRecepcion()
+    + marcarNoRecibida()
+    + volverAPendiente()
+    + registrarCambioEstado()
 }
+
+class HistorialEstadoEntrega{
+    - estadoAnterior: EstadoEntrega
+    - estadoNuevo: EstadoEntrega
+    - fechaCambio: LocalDateTime
+    - observacion: String
+    - usuarioResponsable: String
+    - camionResponsable: Camion
+}
+
 enum EstadoEntrega{
     EN_TRASLADO,
     ENTREGADA,
@@ -108,8 +128,10 @@ Ruta --> Entrega
 Ruta --> Camion
 
 Entrega --> EstadoEntrega
-Entrega --> Foto
+Entrega *-- HistorialEstadoEntrega
+Entrega *-- Foto
 Entrega --> Donacion
+Entrega --> Camion
 
 Bien --> Unidad
 

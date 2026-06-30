@@ -14,7 +14,9 @@ public class Ruta {
     private LocalDateTime fechaDePlanificacion;
     private Boolean enCurso;
 
-    public void inicarRuta(){
+    public void inicarRuta(String usuarioResponsable) {
         this.enCurso = true;
+
+        entregas.forEach(entrega ->entrega.iniciarTraslado(camionAsignado, usuarioResponsable));
     }
 }

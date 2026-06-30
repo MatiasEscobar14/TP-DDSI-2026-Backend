@@ -5,7 +5,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 @Data
 public class Foto {
-    private String link;
+    private String path;
     private String descripcion;
     private String tamanio;
     private String extension;
