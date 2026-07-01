@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entites.adapters;
 
-import ar.edu.utn.frba.ddsi.logistica.dtos.RutaExternaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaExternaDTO;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
