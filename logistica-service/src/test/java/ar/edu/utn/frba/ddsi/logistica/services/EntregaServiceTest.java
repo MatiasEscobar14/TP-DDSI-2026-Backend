@@ -14,6 +14,8 @@ import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IEntregaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donante;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Foto;
@@ -27,6 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Optional;
@@ -43,6 +46,9 @@ public class EntregaServiceTest {
   @Mock
   private IFileStorageService fileStorageService;
 
+  @Mock
+  private ApplicationEventPublisher eventPublisher;
+
   @InjectMocks
   private EntregaService service;
 
@@ -52,11 +58,24 @@ public class EntregaServiceTest {
     Donacion donacion = new Donacion();
     donacion.setEstado(EstadoDonacion.EN_TRASLADO);
 
+    Donante donante = new Donante();
+    donante.setIdDonante(1L);
+    donante.setNombre("Juan Perez");
+
+    donacion.setDonante(donante);
+
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+    entidad.setRazonSocial("Entidad Test");
+
+    donacion.setEntidadDestino(entidad);
+
     Camion camion = new Camion();
     camion.setIdCamion(1L);
 
     Entrega entrega = new Entrega();
+
     entrega.iniciarTraslado(camion,"Chofer");
+
     entrega.setDonacion(donacion);
 
     return entrega;

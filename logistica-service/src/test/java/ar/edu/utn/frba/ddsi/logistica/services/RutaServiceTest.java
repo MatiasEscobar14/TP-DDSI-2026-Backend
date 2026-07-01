@@ -15,6 +15,9 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.input.IniciarRutaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IRutaMapper;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donante;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
@@ -28,6 +31,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,6 +47,9 @@ public class RutaServiceTest {
   @Mock
   private IRutaMapper mapper;
 
+  @Mock
+  private ApplicationEventPublisher eventPublisher;
+
   @InjectMocks
   private RutaService service;
 
@@ -54,13 +61,28 @@ public class RutaServiceTest {
     Camion camion = new Camion();
     camion.setPatente("ABC123");
 
+    Donacion donacion = new Donacion();
+
+    Donante donante = new Donante();
+    donante.setNombre("Juan Perez");
+
+    donacion.setDonante(donante);
+
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+    entidad.setRazonSocial("Entidad Test");
+
+    donacion.setEntidadDestino(entidad);
+
     Entrega entrega = new Entrega();
+    entrega.setDonacion(donacion);
 
     ruta = new Ruta();
+
     ruta.setIdRuta(1L);
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega));
     ruta.setEnCurso(false);
+
   }
 
   @Test
