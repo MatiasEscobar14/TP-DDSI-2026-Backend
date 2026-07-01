@@ -40,7 +40,7 @@ public class RutaService implements IRutaService {
       throw new BusinessException("La ruta ya fue iniciada");
     }
 
-    ruta.inicarRuta(dto.usuarioResponsable());
+    ruta.iniciarRuta(dto.usuarioResponsable());
 
     rutaRepository.save(ruta);
 

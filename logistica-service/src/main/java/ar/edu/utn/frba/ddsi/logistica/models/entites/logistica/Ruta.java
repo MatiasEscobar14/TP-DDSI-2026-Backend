@@ -13,7 +13,7 @@ public class Ruta {
     private LocalDateTime fechaPlanificacion;
     private Boolean enCurso;
 
-    public void inicarRuta(String usuarioResponsable) {
+    public void iniciarRuta(String usuarioResponsable) {
         validarInicioRuta();
 
         this.enCurso = true;

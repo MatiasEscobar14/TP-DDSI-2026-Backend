@@ -3,13 +3,10 @@ package ar.edu.utn.frba.ddsi.logistica.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import ar.edu.utn.frba.ddsi.logistica.dtos.input.ConfirmarRecepcionDTO;
-import ar.edu.utn.frba.ddsi.logistica.dtos.input.FotoCreateDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.NoRecibidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.VolverPendienteDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
@@ -24,11 +21,13 @@ import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.impl.EntregaService;
+import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IFileStorageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +39,9 @@ public class EntregaServiceTest {
 
   @Mock
   private IEntregaMapper mapper;
+
+  @Mock
+  private IFileStorageService fileStorageService;
 
   @InjectMocks
   private EntregaService service;
@@ -88,32 +90,24 @@ public class EntregaServiceTest {
 
     Entrega entrega = crearEntregaEnTraslado();
 
-    ConfirmarRecepcionDTO dto =
-        new ConfirmarRecepcionDTO(
-            List.of(
-                new FotoCreateDTO(
-                    "/foto.jpg",
-                    "Entrega",
-                    "1MB",
-                    "jpg"
-                )
-            ),
-            "Entidad"
-        );
+    MultipartFile archivo = mock(MultipartFile.class);
 
     Foto foto = new Foto();
 
     when(repository.findById(1L)).thenReturn(Optional.of(entrega));
 
-    when(mapper.toFoto(any())).thenReturn(foto);
+    when(fileStorageService.guardarFotos(List.of(archivo)))
+        .thenReturn(List.of(foto));
 
     when(mapper.toDTO(entrega)).thenReturn(mock(EntregaDTO.class));
 
-    service.confirmarRecepcion(1L,dto);
+    service.confirmarRecepcion(1L, List.of(archivo), "Entidad");
 
     assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
 
     assertEquals(EstadoDonacion.ENTREGADA, entrega.getDonacion().getEstado());
+
+    verify(fileStorageService).guardarFotos(List.of(archivo));
 
     verify(repository).save(entrega);
   }
@@ -171,18 +165,10 @@ public class EntregaServiceTest {
 
     Entrega entrega = new Entrega();
 
+    MultipartFile archivo = mock(MultipartFile.class);
+
     when(repository.findById(1L)).thenReturn(Optional.of(entrega));
 
-    ConfirmarRecepcionDTO dto = new ConfirmarRecepcionDTO(
-            List.of(
-                new FotoCreateDTO(
-                "/foto.jpg",
-                "",
-                "",
-                "")
-            ),
-            "Entidad");
-
-    assertThrows(BusinessException.class, () -> service.confirmarRecepcion(1L,dto));
+    assertThrows(BusinessException.class, () -> service.confirmarRecepcion(1L, List.of(archivo),"Entidad"));
   }
 }
