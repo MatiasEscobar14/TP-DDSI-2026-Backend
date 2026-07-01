@@ -40,11 +40,13 @@ public class IncentivosController implements IIncentivosController {
         return this.incentivosService.obtenerInsignias(id);
     }
 
+    /* Integrado con el Servicio de Donaciones por Broker
+
     @Override
     @PostMapping("/donaciones")
     public void registrarDonacion(@RequestBody DonacionRequest donacionRequest) {
         this.incentivosService.registrarDonacion(donacionRequest);
-    }
+    }*/
 
     @Override
     @GetMapping("/donante/{id}")

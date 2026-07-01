@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDT
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
@@ -34,6 +35,7 @@ public class DonacionService implements IDonacionService {
   private final IPersonaHumanaRepository humanaRepository;
   private final IPersonaJuridicaRepository juridicaRepository;
   private final ISubCategoriaRepository subCategoriaRepository;
+  private final DonacionesEventPublisher donacionesEventPublisher;
 
   @Override
   public List<DonacionDTO> obtenerTodas() {
@@ -95,6 +97,8 @@ public class DonacionService implements IDonacionService {
 
     //PERSISTO
     repository.save(donacion);
+
+    donacionesEventPublisher.publicarDonacionCreada(donacion);
 
     return mapper.toDTO(donacion);
   }

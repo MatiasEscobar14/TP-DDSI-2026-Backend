@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.ddsi.logistica.config;
 
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
@@ -14,6 +17,20 @@ public class RabbitMQConfig {
     @Bean
     public DirectExchange eventosExchange(@Value("${logistica.exchange.eventos}") String name) {
         return new DirectExchange(name, true, false);
+    }
+
+    @Bean
+    public Queue donacionRegistradaQueue(@Value("${logistica.queues.donacion-registrada}") String name) {
+        return new Queue(name, true);
+    }
+
+    @Bean
+    public Binding donacionRegistradaBinding(Queue donacionRegistradaQueue, DirectExchange eventosExchange,
+                                             @Value("${logistica.routing-keys.donacion-registrada}") String routingKey) {
+        return BindingBuilder
+                .bind(donacionRegistradaQueue)
+                .to(eventosExchange)
+                .with(routingKey);
     }
 
     @Bean
