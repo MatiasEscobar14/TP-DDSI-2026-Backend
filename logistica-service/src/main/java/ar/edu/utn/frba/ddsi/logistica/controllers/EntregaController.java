@@ -1,0 +1,51 @@
+package ar.edu.utn.frba.ddsi.logistica.controllers;
+
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.ConfirmarRecepcionDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.NoRecibidaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.VolverPendienteDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IEntregaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
+
+@RestController
+@RequestMapping("/logistica-service/entregas")
+@RequiredArgsConstructor
+public class EntregaController {
+
+  private final IEntregaService service;
+
+  @GetMapping
+  public List<EntregaDTO> obtenerTodas() {
+    return service.obtenerTodas();
+  }
+
+  @GetMapping("/{id}")
+  EntregaDTO obtenerPorId(@PathVariable Long id) {
+    return service.obtenerPorId(id);
+  }
+
+  @PutMapping("/{id}/confirmar-recepcion")
+  public EntregaDTO confirmarRecepcion(@PathVariable Long id,@Valid @RequestBody ConfirmarRecepcionDTO dto) {
+    return service.confirmarRecepcion(id, dto);
+  }
+
+
+  @PutMapping("/{id}/no-recibida")
+  EntregaDTO marcarNoRecibida(@PathVariable Long id, @Valid @RequestBody NoRecibidaDTO dto) {
+    return service.marcarNoRecibida(id, dto);
+  }
+
+  @PutMapping("/{id}/volver-pendiente")
+  EntregaDTO volverAPendiente(@PathVariable Long id, @Valid @RequestBody VolverPendienteDTO dto) {
+    return service.volverAPendiente(id, dto);
+  }
+
+}

@@ -3,10 +3,9 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Unidad;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.Getter;
+
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+
 
 import java.time.LocalDate;
 
