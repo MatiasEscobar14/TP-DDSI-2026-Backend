@@ -78,8 +78,29 @@ services:
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-tpa-meta-verify-token}
     ports:
       - "8082:8082"
+    networks:
+      - tpa-network
+
+  logistica-service:
+    build:
+      context: .
+      dockerfile: logistica-service/Dockerfile
+      args:
+        SERVICE_NAME: logistica-service
+    container_name: tpa-logistica-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+    ports:
+      - "8083:8083"
     networks:
       - tpa-network
 

@@ -16,7 +16,7 @@ public interface IRutaMapper {
   @Mapping(target = "idRuta", ignore = true)
   @Mapping(target = "camionAsignado", ignore = true)
   @Mapping(target = "entregas", ignore = true)
-  @Mapping(target = "fechaDePlanificacion", ignore = true)
+  @Mapping(target = "fechaPlanificacion", ignore = true)
   @Mapping(target = "enCurso", constant = "false")
   Ruta toRuta(RutaCreateDTO dto);
 }

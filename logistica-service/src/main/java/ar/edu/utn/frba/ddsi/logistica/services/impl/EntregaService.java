@@ -4,11 +4,21 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.input.ConfirmarRecepcionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.NoRecibidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.VolverPendienteDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.CamionDTO;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.ComprobanteEntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.ContactoDTO;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.DonanteEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntidadEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaExitosaEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaFallidaEvent;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IEntregaMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donante;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.HistorialEstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Foto;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
@@ -16,6 +26,7 @@ import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IEntregaService;
 import ar.edu.utn.frba.ddsi.logistica.validators.EstadoEntregaValidator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -25,6 +36,7 @@ public class EntregaService implements IEntregaService {
 
   private final IEntregaRepository repository;
   private final IEntregaMapper mapper;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   public List<EntregaDTO> obtenerTodas() {
@@ -56,7 +68,37 @@ public class EntregaService implements IEntregaService {
 
     repository.save(entrega);
 
+    this.eventPublisher.publishEvent(toEntregaExitosaEvent(entrega));
+
     return mapper.toDTO(entrega);
+  }
+
+  private EntregaExitosaEvent toEntregaExitosaEvent(Entrega entrega) {
+    Donante d = entrega.getDonacion().getDonante();
+    DonanteEvent donanteEvent = new DonanteEvent(
+        d.getNombre(),
+        d.getContactos() == null ? List.of() : d.getContactos().stream()
+            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+            .toList()
+    );
+
+    EntidadBeneficiaria e = entrega.getDonacion().getEntidadDestino();
+    EntidadEvent entidadEvent = new EntidadEvent(
+        e.getRazonSocial(),
+        e.getContacto() == null ? List.of() : e.getContacto().stream()
+            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+            .toList()
+    );
+
+    ComprobanteEntregaDTO comprobante = new ComprobanteEntregaDTO(
+        entrega.getFechaEntrega(),
+        entrega.getCamionResponsable() == null ? null : new CamionDTO(
+            entrega.getCamionResponsable().getIdCamion(),
+            entrega.getCamionResponsable().getPatente()
+        )
+    );
+
+    return new EntregaExitosaEvent(donanteEvent, entidadEvent, comprobante);
   }
 
   @Override
@@ -71,7 +113,35 @@ public class EntregaService implements IEntregaService {
 
     repository.save(entrega);
 
+    this.eventPublisher.publishEvent(toEntregaFallidaEvent(entrega));
+
     return mapper.toDTO(entrega);
+  }
+
+  private EntregaFallidaEvent toEntregaFallidaEvent(Entrega entrega) {
+    Donante d = entrega.getDonacion().getDonante();
+    DonanteEvent donanteEvent = new DonanteEvent(
+        d.getNombre(),
+        d.getContactos() == null ? List.of() : d.getContactos().stream()
+            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+            .toList()
+    );
+
+    EntidadBeneficiaria e = entrega.getDonacion().getEntidadDestino();
+    EntidadEvent entidadEvent = new EntidadEvent(
+        e.getRazonSocial(),
+        e.getContacto() == null ? List.of() : e.getContacto().stream()
+            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+            .toList()
+    );
+
+    String motivo = entrega.getHistorialEstados().stream()
+        .filter(h -> h.getEstadoNuevo() == EstadoEntrega.NO_RECIBIDA)
+        .map(HistorialEstadoEntrega::getObservacion)
+        .reduce((first, second) -> second)
+        .orElse(null);
+
+    return new EntregaFallidaEvent(donanteEvent, entidadEvent, motivo);
   }
 
   @Override

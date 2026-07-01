@@ -23,7 +23,7 @@ public class IncentivosSeeder implements CommandLineRunner {
     public void run(String... args) {
         Donante donante1 = new Donante(1L, new Colaborador());
         donante1.setNombre("Juan Perez");
-        donante1.setContactos(List.of(new Contacto("juan.perez@example.com", TipoContacto.CORREO, true)));
+        donante1.setContactos(List.of(new Contacto("nagarcia@frba.utn.edu.ar", TipoContacto.CORREO, true)));
 
         Donante donante2 = new Donante(2L, new Colaborador());
         donante2.setNombre("Maria Garcia");
