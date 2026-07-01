@@ -1,20 +1,27 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.UbicacionInputDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.UbicacionCamionDTO;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.UbicacionCamion;
+import ar.edu.utn.frba.ddsi.logistica.repositories.impl.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.ILogisticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDateTime;
+
 @Service
-public class LogisticaService {
+public class LogisticaService implements ILogisticaService {
     private final CamionRepository camionRepo;
-    private final ICamionMapper mapper; // Inyectamos el Mapper
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Autowired
-    public LogisticaService(CamionRepository camionRepo, ICamionMapper mapper) {
+    public LogisticaService(CamionRepository camionRepo,
+                            SimpMessagingTemplate messagingTemplate) {
         this.camionRepo = camionRepo;
-        this.mapper = mapper;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @Override
