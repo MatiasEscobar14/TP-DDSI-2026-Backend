@@ -17,5 +17,6 @@ public class Camion {
     private Integer altura;
     private Integer capacidadCarga;
     private Boolean estaEnDeposito;
+    private UbicacionCamion ubicacionActual;
 
 }
