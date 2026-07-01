@@ -41,7 +41,7 @@ public class RutaTest {
     ruta.setEntregas(List.of(entrega));
     ruta.setEnCurso(false);
 
-    ruta.inicarRuta("Chofer");
+    ruta.iniciarRuta("Chofer");
 
     assertTrue(ruta.getEnCurso());
   }
@@ -53,7 +53,7 @@ public class RutaTest {
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega1,entrega2));
 
-    ruta.inicarRuta("Chofer");
+    ruta.iniciarRuta("Chofer");
 
     assertEquals(EstadoEntrega.EN_TRASLADO,entrega1.getEstado());
     assertEquals(EstadoEntrega.EN_TRASLADO,entrega2.getEstado());
@@ -67,7 +67,7 @@ public class RutaTest {
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega1,entrega2));
 
-    ruta.inicarRuta("Chofer");
+    ruta.iniciarRuta("Chofer");
 
     assertEquals(camion,entrega1.getCamionResponsable());
     assertEquals(camion,entrega2.getCamionResponsable());
@@ -80,7 +80,7 @@ public class RutaTest {
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega1, entrega2));
 
-    ruta.inicarRuta("Chofer");
+    ruta.iniciarRuta("Chofer");
 
     assertEquals(1, entrega1.getHistorialEstados().size());
     assertEquals(1, entrega2.getHistorialEstados().size());

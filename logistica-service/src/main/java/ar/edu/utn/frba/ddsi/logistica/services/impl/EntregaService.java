@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
-import ar.edu.utn.frba.ddsi.logistica.dtos.input.ConfirmarRecepcionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.NoRecibidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.VolverPendienteDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
@@ -14,9 +13,11 @@ import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IEntregaService;
+import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IFileStorageService;
 import ar.edu.utn.frba.ddsi.logistica.validators.EstadoEntregaValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @Service
@@ -25,6 +26,7 @@ public class EntregaService implements IEntregaService {
 
   private final IEntregaRepository repository;
   private final IEntregaMapper mapper;
+  private final IFileStorageService fileStorageService;
 
   @Override
   public List<EntregaDTO> obtenerTodas() {
@@ -40,17 +42,15 @@ public class EntregaService implements IEntregaService {
   }
 
   @Override
-  public EntregaDTO confirmarRecepcion(Long id, ConfirmarRecepcionDTO dto) {
+  public EntregaDTO confirmarRecepcion(Long id, List<MultipartFile> fotos, String usuarioResponsable) {
+
     Entrega entrega = getEntregaOrThrow(id);
 
     validarTransicion(entrega, EstadoEntrega.ENTREGADA);
 
-    List<Foto> fotos = dto.fotos()
-        .stream()
-        .map(mapper::toFoto)
-        .toList();
+    List<Foto> fotosGuardadas = fileStorageService.guardarFotos(fotos);
 
-    entrega.confirmarRecepcion(fotos, dto.usuarioResponsable());
+    entrega.confirmarRecepcion(fotosGuardadas, usuarioResponsable);
 
     sincronizarEstadoDonacion(entrega);
 

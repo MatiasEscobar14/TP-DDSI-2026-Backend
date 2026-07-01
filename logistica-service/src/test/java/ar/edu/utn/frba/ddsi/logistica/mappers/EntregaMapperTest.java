@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.logistica.mappers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import ar.edu.utn.frba.ddsi.logistica.dtos.input.FotoCreateDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.FotoDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
@@ -49,27 +48,6 @@ public class EntregaMapperTest {
     assertEquals(5L, dto.idCamion());
     assertEquals(EstadoEntrega.EN_TRASLADO, dto.estado());
     assertEquals(1, dto.fotos().size());
-  }
-
-  @Test
-  @DisplayName("Maper FotoCreateDTO a Foto")
-  void dtoToFoto() {
-
-    FotoCreateDTO dto = new FotoCreateDTO(
-        "/uploads/foto.jpg",
-        "Entrega",
-        "150KB",
-        "jpg"
-    );
-
-    Foto foto = mapper.toFoto(dto);
-
-    assertEquals("/uploads/foto.jpg", foto.getPath());
-    assertEquals("Entrega", foto.getDescripcion());
-    assertEquals("150KB", foto.getTamanio());
-    assertEquals("jpg", foto.getExtension());
-
-    assertNotNull(foto.getFechaDeCarga());
   }
 
   @Test
