@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.events.dto;
 
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.CategoriaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.BienDTO;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -10,6 +10,8 @@ public record DonacionRegistradaDTO(
         Long donanteId,
         LocalDate fechaDeDonacion,
         Integer cantidadDeBienes,
-        List<CategoriaDTO> categorias,
-        Boolean entregadaExitosamente
-) {}
+        Long categoriaId,
+        List<BienDTO> bienes,
+        Long entidadAsignadaId,
+        String estado
+        ) {}
