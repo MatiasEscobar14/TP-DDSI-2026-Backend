@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDT
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
@@ -48,6 +49,9 @@ public class DonacionServiceTest {
 
   @Mock
   private ISubCategoriaRepository subCategoriaRepository;
+
+  @Mock
+  private DonacionesEventPublisher donacionesEventPublisher;
 
   @InjectMocks
   private DonacionService service;
