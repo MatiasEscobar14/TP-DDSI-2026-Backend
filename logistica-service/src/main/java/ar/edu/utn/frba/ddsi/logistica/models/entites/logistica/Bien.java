@@ -5,8 +5,8 @@ import lombok.Data;
 
 @Data
 public class Bien {
-
     private String descripcion;
-    private Integer cantidad;
-    private Unidad unidad;
+    private Integer cantidad; // es un numero
+    private Unidad unidad; // Kg, gramos, unidades
+
 }

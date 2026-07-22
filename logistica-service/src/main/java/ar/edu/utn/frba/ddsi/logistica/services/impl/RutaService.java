@@ -1,16 +1,34 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
-import ar.edu.utn.frba.ddsi.logistica.dtos.input.IniciarRutaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.input.*;
+
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.DestinoDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaExternaDTO;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IRutaMapper;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IRutaService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 @Service
@@ -19,7 +37,12 @@ public class RutaService implements IRutaService {
 
   private final IRutaRepository rutaRepository;
   private final IEntregaRepository entregaRepository;
+  private final ICamionRepository camionRepository;
   private final IRutaMapper mapper;
+  private final ObjectMapper objectMapper;
+
+  @Value("${app.webhook.client-secret}")
+  private String secret;
 
   @Override
   public RutaDTO iniciarRuta(Long id, IniciarRutaDTO dto) {
@@ -48,9 +71,9 @@ public class RutaService implements IRutaService {
   @Override
   public List<RutaDTO> obtenerTodas() {
     return rutaRepository.findAll()
-        .stream()
-        .map(mapper::toDTO)
-        .toList();
+            .stream()
+            .map(mapper::toDTO)
+            .toList();
   }
 
   private Ruta getRutaOrThrow(Long id) {
@@ -63,4 +86,62 @@ public class RutaService implements IRutaService {
     }
   }
 
+  @Async
+  public void procesarEventoAsincrono(String rawBody) {
+    try {
+      // Deserializamos el payload recibido
+      RespuestaRutaDTO evento = objectMapper.readValue(rawBody, RespuestaRutaDTO.class);
+
+      if ("routing.completed".equals(evento.event_type())) {
+        guardarRutas(evento.data());
+      }
+    } catch (Exception e) {
+
+    }
+  }
+
+  public boolean esFirmaValida(String rawBody, String headerSignature) {
+
+    try {
+      String algorithm = "HmacSHA256";
+      SecretKeySpec secretKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), algorithm);
+      Mac sha256_HMAC = Mac.getInstance(algorithm);
+      sha256_HMAC.init(secretKey);
+
+      byte[] hash = sha256_HMAC.doFinal(rawBody.trim().getBytes(StandardCharsets.UTF_8));
+      String expectedSignature = "sha256=" + HexFormat.of().formatHex(hash);
+
+      // Prevención de Timing Attacks usando comparación en tiempo constante
+      return MessageDigest.isEqual(expectedSignature.getBytes(StandardCharsets.UTF_8),
+              headerSignature.getBytes(StandardCharsets.UTF_8));
+    } catch (Exception e) {
+      return false;
+    }
+  }
+
+  public void guardarRutas(PlanningResultDto data) {
+    System.out.println("Entrando a guardarRutas. Rutas recibidas: " + (data.routes() != null ? data.routes().size() : "null"));
+
+    if (data.routes() == null || data.routes().isEmpty()) {
+      System.out.println("No hay rutas para procesar.");
+      return;
+    }
+
+    for (RouteResultDto rutaDTO : data.routes()) {
+      System.out.println("Procesando camión: " + rutaDTO.truckId());
+
+      try {
+        Camion camion = camionRepository.findByCodigo(rutaDTO.truckId())
+                .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + rutaDTO.truckId()));
+
+        Ruta ruta = new Ruta(camion);
+        rutaRepository.save(ruta);
+
+        System.out.println("Ruta guardada exitosamente para camión: " + camion.getPatente());
+      } catch (Exception e) {
+        System.err.println("ERROR al guardar ruta: " + e.getMessage());
+        e.printStackTrace(); // Esto es vital para ver qué está pasando
+      }
+    }
+  }
 }

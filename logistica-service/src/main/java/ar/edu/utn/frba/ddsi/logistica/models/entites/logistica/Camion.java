@@ -12,10 +12,11 @@ import lombok.NoArgsConstructor;
 public class Camion {
 
     private Long idCamion;
+    private String codigo;
     private String patente;
-    private Integer capacidadVolumen;
-    private Integer altura;
-    private Integer capacidadCarga;
+    private Integer capacidadVolumen; // m^3
+    private Integer altura; // m
+    private Integer capacidadCarga; //Kg
     private Boolean estaEnDeposito;
 
 }

@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.IniciarRutaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IRutaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import java.util.List;
 public class RutaController {
 
   private final IRutaService service;
+  private final IRutaRepository rutaRepository;
 
   @GetMapping
   public List<RutaDTO> obtenerTodas() {
@@ -34,5 +37,8 @@ public class RutaController {
   public RutaDTO iniciarRuta(@PathVariable Long id,@RequestBody @Valid IniciarRutaDTO dto) {
     return service.iniciarRuta(id, dto);
   }
-
+  @GetMapping("/api/logistica/rutas")
+  public List<Ruta> obtenerRutas() {
+    return rutaRepository.findAll();
+  }
 }

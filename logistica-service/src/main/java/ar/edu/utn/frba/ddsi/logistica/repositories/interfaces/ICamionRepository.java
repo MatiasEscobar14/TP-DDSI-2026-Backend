@@ -7,8 +7,10 @@ import java.util.Optional;
 
 public interface ICamionRepository {
     Camion save(Camion camion);
-    Optional<Camion> findById(Long id);
+   Optional<Camion> findById(Long id);
     List<Camion> findAll();
     void delete(Camion camion);
     boolean existsById(Long id);
+    Optional<Camion> findByCodigo(String codigo);
+
 }

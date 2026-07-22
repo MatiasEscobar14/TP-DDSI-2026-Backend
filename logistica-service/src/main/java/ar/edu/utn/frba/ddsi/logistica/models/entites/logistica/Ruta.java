@@ -13,6 +13,13 @@ public class Ruta {
     private LocalDateTime fechaPlanificacion;
     private Boolean enCurso;
 
+
+    public Ruta(Camion camionAsignado) {
+        this.camionAsignado = camionAsignado;
+        this.fechaPlanificacion = LocalDateTime.now();
+        this.enCurso = false;
+    }
+
     public void inicarRuta(String usuarioResponsable) {
         validarInicioRuta();
 

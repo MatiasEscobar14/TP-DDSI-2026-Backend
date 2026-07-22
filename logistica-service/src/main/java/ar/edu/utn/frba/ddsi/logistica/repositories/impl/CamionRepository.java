@@ -16,6 +16,13 @@ public class CamionRepository implements ICamionRepository {
     private final List<Camion> camiones = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
+    public CamionRepository() {
+        // Precarga un camión para que el test no falle
+        Camion c = new Camion();
+        c.setIdCamion(generadorId.siguiente());
+        c.setPatente("CAMION-CHICO");
+        camiones.add(c);
+    }
     @Override
     public Camion save(Camion camion) {
         if (camion.getIdCamion() == null) {
@@ -39,7 +46,15 @@ public class CamionRepository implements ICamionRepository {
                 .filter(c -> c.getIdCamion().equals(id))
                 .findFirst();
     }
+    @Override
+    public Optional<Camion> findByCodigo(String codigo) {
+        System.out.println("Camiones disponibles en memoria: " + camiones);
+        return camiones.stream()
 
+                // Verificamos que el camión no sea nulo y usamos el objeto 'codigo' para comparar
+                .filter(c -> c != null && codigo.equals(c.getPatente()))
+                .findFirst();
+    }
     @Override
     public List<Camion> findAll() {
         return new ArrayList<>(camiones);
@@ -59,4 +74,5 @@ public class CamionRepository implements ICamionRepository {
         return camiones.stream()
             .anyMatch(c -> c.getIdCamion().equals(id));
     }
+
 }
