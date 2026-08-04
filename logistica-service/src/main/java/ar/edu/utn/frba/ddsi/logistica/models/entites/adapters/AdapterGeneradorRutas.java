@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entites.adapters;
 
-import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaExternaDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 
@@ -22,20 +21,7 @@ public class AdapterGeneradorRutas implements IGeneradorRutas {
 
     @Override
     public List<Ruta> planificar(List<Donacion> donaciones, List<Camion> camiones) {
-        // 1. Mapear donaciones a IDs
-        List<Long> idsDonaciones = donaciones.stream()
-                .map(Donacion::getIdDonacion) // Asegúrate de tener este getter
-                .toList();
-
-        // 2. Mapear camiones a IDs
-        List<Long> idsCamiones = camiones.stream()
-                .map(Camion::getIdCamion)   // Asegúrate de tener este getter
-                .toList();
-
-        // 3. Llamar al adaptado con los IDs
-        List<RutaExternaDTO> resultados = adaptadoGenerador.generarRuta(idsDonaciones, idsCamiones);
-
-        // 4. Aquí convertirías el DTO de vuelta a tus objetos 'Ruta'
+        adaptadoGenerador.generarRuta(camiones, donaciones);
         return new ArrayList<>();
     }
 }

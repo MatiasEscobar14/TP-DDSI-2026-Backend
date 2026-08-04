@@ -10,4 +10,5 @@ public interface IEntregaRepository {
   List<Entrega> findAll();
   void delete(Entrega entrega);
   boolean existsById(Long id);
+  List<Entrega> saveAll(List<Entrega> entregas);
 }

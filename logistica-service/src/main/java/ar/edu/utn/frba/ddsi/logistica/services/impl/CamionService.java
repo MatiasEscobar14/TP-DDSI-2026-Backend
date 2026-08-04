@@ -35,9 +35,19 @@ public class CamionService implements ICamionService {
 
     @Override
     public CamionDTO crear(CamionCreateDTO input) {
-        Camion camion = mapper.toEntityFromCreate(input);
+        Camion camion = new Camion();
+
+        // Mapeo manual para asegurar que los datos viajen
+        camion.setCodigo(input.codigo());
+        camion.setPatente(input.patente());
+        camion.setCapacidadVolumen(input.capacidadVolumen());
+        camion.setAltura(input.altura());
+        camion.setCapacidadCarga(input.capacidadCarga());
+
         camion.setEstaEnDeposito(true);
+
         Camion camionGuardado = camionRepo.save(camion);
+        System.out.println("DEBUG: Entidad guardada - Patente: " + camionGuardado.getPatente());
         return mapper.toDTO(camionGuardado);
     }
 

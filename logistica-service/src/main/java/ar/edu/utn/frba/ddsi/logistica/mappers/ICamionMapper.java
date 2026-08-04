@@ -4,12 +4,13 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.input.CamionCreateDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface ICamionMapper {
 
-    // Este es el que usa tu Service para el registro
+    @Mapping(target = "idCamion", ignore = true)
     Camion toEntityFromCreate(CamionCreateDTO dto);
 
     // Este es para cuando quieras convertir un DTO completo (ej: actualización)

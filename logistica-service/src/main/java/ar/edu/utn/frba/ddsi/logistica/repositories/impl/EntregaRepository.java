@@ -63,4 +63,11 @@ public class EntregaRepository implements IEntregaRepository {
     return entregas.stream()
         .anyMatch(e -> e.getIdEntrega().equals(id));
   }
+
+  @Override
+  public List<Entrega> saveAll(List<Entrega> entregas) {
+    return entregas.stream()
+            .map(this::save)
+            .toList();
+  }
 }

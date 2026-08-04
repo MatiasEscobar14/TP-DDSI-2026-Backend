@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface IGeneradorRutas {
 
-    public List<Ruta> planificar(List<Donacion> donaciones, List<Camion> camiones);
+    List<Ruta> planificar(List<Donacion> donaciones, List<Camion> camiones);
 }

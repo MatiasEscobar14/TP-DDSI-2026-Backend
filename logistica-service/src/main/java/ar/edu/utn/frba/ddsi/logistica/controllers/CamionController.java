@@ -28,12 +28,12 @@ public class CamionController {
     }
 
     @PostMapping
-    public CamionDTO crear(CamionCreateDTO input) {
+    public CamionDTO crear(@RequestBody CamionCreateDTO input) {
         return camionService.crear(input);
     }
 
     @DeleteMapping("/{id}")
-    public void eliminar(Long id) {
+    public void eliminar(@PathVariable Long id) {
         camionService.eliminar(id);
     }
 }
