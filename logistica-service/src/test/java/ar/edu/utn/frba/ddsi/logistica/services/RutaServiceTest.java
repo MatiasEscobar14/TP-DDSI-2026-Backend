@@ -76,7 +76,7 @@ public class RutaServiceTest {
     Entrega entrega = new Entrega();
     entrega.setDonacion(donacion);
 
-    ruta = new Ruta();
+    ruta = new Ruta(camion);
 
     ruta.setIdRuta(1L);
     ruta.setCamionAsignado(camion);

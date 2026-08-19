@@ -38,9 +38,10 @@ public class CamionServiceTest {
   void crear() {
 
     CamionCreateDTO dto = new CamionCreateDTO(
+            "CAM-01",
         "AA111AA",
         20,
-        20,
+        3,
         5000
     );
 
