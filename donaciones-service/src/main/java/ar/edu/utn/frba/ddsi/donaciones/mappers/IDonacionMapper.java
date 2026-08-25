@@ -5,10 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.BienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -23,6 +21,8 @@ public interface IDonacionMapper {
 
   @Mapping(target = "nombreDonante", expression = "java(mapNombreDonante(donacion))")
   DonacionDTO toDTO(Donacion donacion);
+
+  RegistroDonacionDTO toDTO(RegistroDonacion registroDonacion);
 
   //BIEN
   Bien toBien(BienCreateDTO dto);

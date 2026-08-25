@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDT
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +32,7 @@ public class DonacionesController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public DonacionDTO crear(@Valid @RequestBody DonacionCreateDTO dto) {
+    public RegistroDonacionDTO crear(@Valid @RequestBody DonacionCreateDTO dto) {
         return service.crear(dto);
     }
 

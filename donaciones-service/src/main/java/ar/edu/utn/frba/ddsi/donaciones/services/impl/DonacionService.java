@@ -4,15 +4,12 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDT
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.HistorialEstadoDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
@@ -36,6 +33,7 @@ public class DonacionService implements IDonacionService {
   private final IPersonaJuridicaRepository juridicaRepository;
   private final ISubCategoriaRepository subCategoriaRepository;
   private final DonacionesEventPublisher donacionesEventPublisher;
+  private final SeparadorDonacion separadorDonacion;
 
   @Override
   public List<DonacionDTO> obtenerTodas() {
@@ -51,19 +49,41 @@ public class DonacionService implements IDonacionService {
   }
 
   @Override
-  public DonacionDTO crear(DonacionCreateDTO dto) {
+  public RegistroDonacionDTO crear(DonacionCreateDTO dto) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
 
+    // VALIDACIONES
     validateCreate(dto);
 
     PersonaHumana humano = validateDonanteHumano(dto.donanteHumanoId());
     PersonaJuridica juridico = validateDonanteJuridico(dto.donanteJuridicoId());
 
-    //MAPEO DONACION BASE (SIN BIENES)
-    Donacion donacion = mapper.toDonacion(dto);
+    // ENTIDAD QUE CONTIENE EL REGISTRO TOTAL DE LA DONACION
+    RegistroDonacion registroDonacion = new RegistroDonacion(dto.descripcion());
+    registroDonacion.setDonanteHumano(humano);
+    registroDonacion.setDonanteJuridico(juridico);
+    registroDonacion.setFechaCreacion(fechaOperacion);
+    registroDonacion.setFechaUltimaModificacion(fechaOperacion);
 
-    donacion.setDonanteHumano(humano);
-    donacion.setDonanteJuridico(juridico);
+    //ARMO BIENES CON SUBCATEGORIA
+    List<Bien> bienes = dto.bienes()
+            .stream()
+            .map(b -> {
+
+              Bien bien = mapper.toBien(b);
+
+              var subCategoria = subCategoriaRepository.findById(b.subCategoriaId())
+                      .orElseThrow(() -> new ResourceNotFoundException("Subcategoría no encontrada: " + b.subCategoriaId()));
+
+              bien.setSubCategoria(subCategoria);
+
+              return bien;
+            })
+            .toList();
+
+    registroDonacion.setBienes(bienes);
+
+    List<Donacion> donaciones = separadorDonacion.separar(registroDonacion);
 
     // ACTUALIZAR INTERACCION
     if (humano != null) {
@@ -72,35 +92,25 @@ public class DonacionService implements IDonacionService {
       juridico.setFechaUltimaInteraccion(fechaOperacion);
     }
 
-    donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
-    registrarHistorialEstado(donacion, null, EstadoDonacion.EN_DEPOSITO, null, "Administrador", fechaOperacion);
-    donacion.setFechaCreacion(fechaOperacion);
-    donacion.setFechaUltimaModificacion(fechaOperacion);
+    for (Donacion donacion : donaciones) {
 
-    //ARMO BIENES CON SUBCATEGORIA
-    List<Bien> bienes = dto.bienes()
-        .stream()
-        .map(b -> {
+      donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
 
-          Bien bien = mapper.toBien(b);
+      registrarHistorialEstado(
+              donacion,
+              null,
+              EstadoDonacion.EN_DEPOSITO,
+              null,
+              "Administrador",
+              fechaOperacion
+      );
 
-          var subCategoria = subCategoriaRepository.findById(b.subCategoriaId())
-              .orElseThrow(() -> new ResourceNotFoundException("Subcategoría no encontrada: " + b.subCategoriaId()));
+      repository.save(donacion);
 
-          bien.setSubCategoria(subCategoria);
+      donacionesEventPublisher.publicarDonacionCreada(donacion);
+    }
 
-          return bien;
-        })
-        .toList();
-
-    donacion.setBienes(bienes);
-
-    //PERSISTO
-    repository.save(donacion);
-
-    donacionesEventPublisher.publicarDonacionCreada(donacion);
-
-    return mapper.toDTO(donacion);
+    return mapper.toDTO(registroDonacion);
   }
 
   @Override
