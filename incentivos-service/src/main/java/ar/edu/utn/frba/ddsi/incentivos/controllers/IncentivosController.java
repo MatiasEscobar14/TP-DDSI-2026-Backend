@@ -15,26 +15,24 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/incentivos")
-public class IncentivosController implements IIncentivosController {
+public class IncentivosController{
     private IIncentivosService incentivosService;
 
     public IncentivosController(IIncentivosService incentivosService) {
         this.incentivosService = incentivosService;
     }
 
-    @Override //Endpoint para metricas
+    //Endpoint para metricas
     @GetMapping("/donante/{id}/metricas")
     public MetricasResponse obtenerMetricas(@PathVariable long id) {
         return this.incentivosService.obtenerMetricas(id);
     }
 
-    @Override
     @GetMapping("/donante/{id}/misiones")
     public List<MisionesResponse> obtenerMisiones(@PathVariable long id) {
         return this.incentivosService.obtenerMisiones(id);
     }
 
-    @Override
     @GetMapping("/donante/{id}/insignias")
     public List<InsigniasResponse> obtenerInsignias(@PathVariable long id) {
         return this.incentivosService.obtenerInsignias(id);
@@ -42,13 +40,11 @@ public class IncentivosController implements IIncentivosController {
 
     /* Integrado con el Servicio de Donaciones por Broker
 
-    @Override
     @PostMapping("/donaciones")
     public void registrarDonacion(@RequestBody DonacionRequest donacionRequest) {
         this.incentivosService.registrarDonacion(donacionRequest);
     }*/
 
-    @Override
     @GetMapping("/donante/{id}")
     public DonanteResponse obtenerDonantePorId(@PathVariable long id) {
         return this.incentivosService.obtenerDonantePorId(id);
