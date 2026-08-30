@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.events;
 
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEventoPublicadoRepository;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -8,16 +9,18 @@ import org.springframework.retry.annotation.Recover;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Component
 public class EventPublisher {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(EventPublisher.class);
     private final RabbitTemplate rabbitTemplate;
-    //TODO: Crear el repositorio de EventoPublicado
+    private final IEventoPublicadoRepository eventoPublicadoRepository;
 
-    public EventPublisher(RabbitTemplate rabbitTemplate) {
+    public EventPublisher(RabbitTemplate rabbitTemplate, IEventoPublicadoRepository eventoPublicadoRepository) {
         this.rabbitTemplate = rabbitTemplate;
+        this.eventoPublicadoRepository = eventoPublicadoRepository;
     }
 
     @Retryable(
@@ -37,13 +40,13 @@ public class EventPublisher {
         );
 
         //TODO: Crear y persistir EventoPublicado
-        /*eventoPublicado.save(
+        eventoPublicadoRepository.save(
                 new EventoPublicado(
-                        event.eventId(),
+                        eventId,
                         TipoEventoPublicado.REGISTRO_DONACION_CREADA,
                         LocalDateTime.now()
                 )
-        );*/
+        );
 
         log.info(
                 "Evento publicado correctamente: type={}, eventId={}",

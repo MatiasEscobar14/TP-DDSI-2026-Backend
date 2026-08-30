@@ -4,5 +4,5 @@ import java.util.UUID;
 
 public record RegistroDonacionCreadoEvent(
         UUID eventId,
-        Long registroDonacionId
+        long registroDonacionId
         ) {}

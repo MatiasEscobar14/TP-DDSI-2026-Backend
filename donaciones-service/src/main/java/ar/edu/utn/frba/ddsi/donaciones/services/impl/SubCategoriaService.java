@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.ISubCategoriaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Categoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.impl.SubCategoriaRepositoryInMemory;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ICategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ISubCategoriaService;
@@ -19,7 +20,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubCategoriaService implements ISubCategoriaService {
 
-  private final ISubCategoriaRepository repository;
+  private final SubCategoriaRepositoryInMemory repository;
+  private final ISubCategoriaRepository subCategoriaRepository;
   private final ICategoriaRepository categoriaRepository;
   private final ISubCategoriaMapper mapper;
 
@@ -47,7 +49,7 @@ public class SubCategoriaService implements ISubCategoriaService {
 
     subCategoria.setCategoria(categoria);
 
-    repository.save(subCategoria);
+    subCategoriaRepository.save(subCategoria);
 
     return mapper.toDTO(subCategoria);
   }

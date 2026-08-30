@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.impl.DonacionRepositoryInMemory;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.validators.EstadoDonacionValidator;
@@ -27,7 +28,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DonacionService implements IDonacionService {
 
-  private final IDonacionRepository repository;
+  private final DonacionRepositoryInMemory repository;
+  private final IDonacionRepository donacionRepository;
   private final IDonacionMapper mapper;
   private final IPersonaHumanaRepository humanaRepository;
   private final IPersonaJuridicaRepository juridicaRepository;
@@ -50,7 +52,6 @@ public class DonacionService implements IDonacionService {
   }
 
   @Override
-  @Transactional
   public RegistroDonacionDTO crear(DonacionCreateDTO dto) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
 
@@ -107,8 +108,7 @@ public class DonacionService implements IDonacionService {
               fechaOperacion
       );
 
-      repository.save(donacion);
-
+      donacionRepository.save(donacion);
 
     }
     registroDonacionRepository.save(registroDonacion);

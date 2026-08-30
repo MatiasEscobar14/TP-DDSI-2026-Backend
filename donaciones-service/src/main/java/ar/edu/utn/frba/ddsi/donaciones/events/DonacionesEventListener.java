@@ -28,7 +28,7 @@ public class DonacionesEventListener {
         this.eventPublisher.publicarDonacionAsignada(event.getDonacion(), event.getEntidadAsignada());
     }
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @EventListener
     public void handleRegistroDonacionCreada(RegistroDonacionCreadoEvent event) {
         this.eventPublisher.publicarDonacionCreada(event);
     }

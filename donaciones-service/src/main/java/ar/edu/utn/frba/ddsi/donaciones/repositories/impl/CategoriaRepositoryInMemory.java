@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class CategoriaRepository implements ICategoriaRepository {
+public class CategoriaRepositoryInMemory{
 
   private final List<Categoria> categorias = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
-  @Override
+  //@Override
   public Categoria save(Categoria categoria) {
     if (categoria.getId() == null) {
       categoria.setId(generadorId.siguiente());
@@ -33,19 +33,19 @@ public class CategoriaRepository implements ICategoriaRepository {
 
   }
 
-  @Override
+  //@Override
   public Optional<Categoria> findById(Long id) {
     return categorias.stream()
         .filter(d -> d.getId().equals(id))
         .findFirst();
   }
 
-  @Override
+  //@Override
   public List<Categoria> findAll() {
     return new ArrayList<>(categorias);
   }
 
-  @Override
+  //@Override
   public void delete(Categoria categoria) {
     if (!existsById(categoria.getId())) {
       throw new ResourceNotFoundException("Categoría no encontrada");
@@ -54,13 +54,13 @@ public class CategoriaRepository implements ICategoriaRepository {
     categorias.removeIf(d -> d.getId().equals(categoria.getId()));
   }
 
-  @Override
+  //@Override
   public boolean existsById(Long id) {
     return categorias.stream()
         .anyMatch(d -> d.getId().equals(id));
   }
 
-  @Override
+  //@Override
   public boolean existsByNombre(String nombre) {
     return categorias.stream()
         .anyMatch(d -> d.getNombre().equals(nombre));
