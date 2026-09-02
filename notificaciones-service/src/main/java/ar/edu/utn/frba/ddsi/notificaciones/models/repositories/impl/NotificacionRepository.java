@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-@Repository
+/*
 public class NotificacionRepository implements INotificacionRepository {
 
     private final List<Notificacion> notificaciones = new CopyOnWriteArrayList<>();
@@ -46,3 +46,4 @@ public class NotificacionRepository implements INotificacionRepository {
         notificaciones.removeIf(n -> n.getId().equals(notificacion.getId()));
     }
 }
+*/

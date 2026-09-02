@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.destinatario.Destinatario;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -9,16 +12,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table(name = "notificacion")
 public class Notificacion {
-    @Setter
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Embedded
     private Destinatario destinatario;
+
+    @Column(name = "contacto_destino")
     private String contactoDestino;
+
+    @Column(name = "asunto")
     private String asunto;
+
+    @Column(name = "mensaje", columnDefinition = "TEXT")
     private String mensaje;
+
+    @Enumerated(value = EnumType.STRING)
+    @Column(name = "medio_notificacion")
     private MedioNotificacion medioNotificacion;
+
+    @ElementCollection
+    @CollectionTable(name = "notificacion_historial_estado", joinColumns = @JoinColumn(name = "notificacion_id"))
     private List<EstadoNotificacion> historialEstados;
+
     @Setter
+    @Column(name = "intentado_alternativo")
     private Boolean intentadoAlternativo;
 
     public Notificacion(Destinatario destinatario, String contactoDestino, String asunto, String mensaje, MedioNotificacion medioNotificacion) {
