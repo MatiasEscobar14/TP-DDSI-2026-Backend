@@ -1,15 +1,24 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
+import ar.edu.utn.frba.ddsi.common.Persona;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
 
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name="contacto")
 public class Contacto {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne
+    @JoinColumn(name = "persona_id", referencedColumnName = "id")
+    private Persona persona;
     private String detalle;
     private TipoContacto tipoContacto;
     private Boolean esPredeterminado;

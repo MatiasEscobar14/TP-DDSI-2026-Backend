@@ -8,18 +8,30 @@ import lombok.NoArgsConstructor;
 
 
 import java.time.LocalDate;
+import jakarta.persistence.*;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name = "bien")
 public class Bien {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "descripcion", nullable = false)
     private String descripcion;
+    @Column(name = "foto_id", nullable = true)
     private Foto foto;
+    @ManyToOne
+    @JoinColumn(name = "subcategorias", referencedColumnName = "id")
     private SubCategoria subCategoria;
+    @Column(name = "esta_usado", nullable = false)
     private Boolean estaUsado;
+    @Column(name = "fecha_vencimiento", nullable = false)
     private LocalDate fechaVencimiento;
+    @Enumerated(EnumType.STRING)
     private Unidad unidad;
+    @Column(name = "cantidad", nullable = false)
     private Integer cantidad;
 
     public Bien(String descripcion,
