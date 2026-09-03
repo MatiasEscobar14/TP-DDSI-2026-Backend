@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.incentivos.services;
+package ar.edu.utn.frba.ddsi.incentivos.services.n8n;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.NotificationInsigniaRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;

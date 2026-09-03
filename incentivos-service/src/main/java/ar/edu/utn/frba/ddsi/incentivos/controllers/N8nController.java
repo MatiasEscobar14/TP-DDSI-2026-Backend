@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.NotificationInsigniaRequest;
-import ar.edu.utn.frba.ddsi.incentivos.services.N8nService;
+import ar.edu.utn.frba.ddsi.incentivos.services.n8n.N8nService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

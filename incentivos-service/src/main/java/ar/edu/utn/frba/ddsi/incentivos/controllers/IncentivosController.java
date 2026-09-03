@@ -2,16 +2,13 @@ package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.DonanteResponse;
-import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionRequest;
 import ar.edu.utn.frba.ddsi.incentivos.dto.insignias.InsigniasResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.metricas.MetricasResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.misiones.MisionesResponse;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
-import ar.edu.utn.frba.ddsi.incentivos.services.IIncentivosService;
+import ar.edu.utn.frba.ddsi.incentivos.services.incentivos.IIncentivosService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/incentivos")

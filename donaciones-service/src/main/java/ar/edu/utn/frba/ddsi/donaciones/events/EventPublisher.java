@@ -39,7 +39,6 @@ public class EventPublisher {
                 event
         );
 
-        //TODO: Crear y persistir EventoPublicado
         eventoPublicadoRepository.save(
                 new EventoPublicado(
                         eventId,

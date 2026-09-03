@@ -1,4 +1,8 @@
 services:
+
+  # ==========================
+  # RabbitMQ
+  # ==========================
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: tpa-rabbitmq
@@ -17,6 +21,34 @@ services:
     networks:
       - tpa-network
 
+
+  # ==========================
+  # MySQL
+  # ==========================
+  mysql:
+    image: mysql:8.4
+    container_name: tpa-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: donaciones
+    ports:
+      - "8084:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - tpa-network
+
+
+  # ==========================
+  # Donaciones
+  # ==========================
   donaciones-service:
     build:
       context: .
@@ -27,16 +59,24 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mysql:
+        condition: service_healthy
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
     ports:
       - "8080:8080"
     networks:
       - tpa-network
 
+
+  # ==========================
+  # Notificaciones
+  # ==========================
   notificaciones-service:
     build:
       context: .
@@ -63,6 +103,10 @@ services:
     networks:
       - tpa-network
 
+
+  # ==========================
+  # Incentivos
+  # ==========================
   incentivos-service:
     build:
       context: .
@@ -73,17 +117,25 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mysql:
+        condition: service_healthy
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-tpa-meta-verify-token}
     ports:
       - "8082:8082"
     networks:
       - tpa-network
 
+
+  # ==========================
+  # Logística
+  # ==========================
   logistica-service:
     build:
       context: .
@@ -104,6 +156,17 @@ services:
     networks:
       - tpa-network
 
+
+# ==========================
+# Volúmenes
+# ==========================
+volumes:
+  mysql-data:
+
+
+# ==========================
+# Red
+# ==========================
 networks:
   tpa-network:
     driver: bridge
