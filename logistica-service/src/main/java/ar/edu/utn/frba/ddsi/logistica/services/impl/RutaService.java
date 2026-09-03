@@ -40,7 +40,6 @@ import java.util.List;
 public class RutaService implements IRutaService {
 
   private final IRutaRepository rutaRepository;
-  private final IEntregaRepository entregaRepository;
   private final ICamionRepository camionRepository;
   private final IRutaMapper mapper;
   private final ObjectMapper objectMapper;
@@ -62,8 +61,6 @@ public class RutaService implements IRutaService {
     ruta.iniciarRuta(dto.usuarioResponsable());
 
     rutaRepository.save(ruta);
-
-    ruta.getEntregas().forEach(entregaRepository::save);
 
     this.eventPublisher.publishEvent(toInicioRutaEvent(ruta));
 

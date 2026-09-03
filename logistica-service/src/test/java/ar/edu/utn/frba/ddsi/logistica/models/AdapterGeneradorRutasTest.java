@@ -34,9 +34,6 @@ class AdapterGeneradorRutasTest {
         List<Donacion> donaciones = Collections.singletonList(donacion);
         List<Camion> camiones = Collections.singletonList(camion);
 
-        when(adaptadoGeneradorMock.generarRuta(anyList(), anyList()))
-                .thenReturn(Collections.singletonList(new RutaExternaDTO(1L, Collections.emptyList())));
-
         adapter.planificar(donaciones, camiones);
 
         verify(adaptadoGeneradorMock, times(1)).generarRuta(anyList(), anyList());

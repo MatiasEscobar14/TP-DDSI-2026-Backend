@@ -25,7 +25,7 @@ public class RutaMapperTest {
     camion.setIdCamion(1L);
     camion.setPatente("ABC123");
 
-    Ruta ruta = new Ruta();
+    Ruta ruta = new Ruta(camion);
     ruta.setIdRuta(10L);
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of());

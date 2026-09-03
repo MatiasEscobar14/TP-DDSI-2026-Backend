@@ -90,7 +90,7 @@ public class DataSeeder implements CommandLineRunner {
 
     // RUTA
 
-    Ruta ruta = new Ruta();
+    Ruta ruta = new Ruta(camion);
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega));
     ruta.setFechaPlanificacion(LocalDateTime.now());
