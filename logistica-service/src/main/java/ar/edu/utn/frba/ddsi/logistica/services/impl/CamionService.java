@@ -5,10 +5,11 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ICamionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
+import ar.edu.utn.frba.ddsi.logistica.repositories.impl.CamionRepository;
 
-import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.ICamionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,7 +18,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class CamionService implements ICamionService {
-    private final ICamionRepository camionRepo;
+    private final CamionRepository camionRepo;
     private final ICamionMapper mapper;
 
     @Override
@@ -60,7 +61,7 @@ public class CamionService implements ICamionService {
 
     private Camion getCamionOrThrow(Long id) {
         return camionRepo.findById(id)
-            .orElseThrow(() ->
-                new ResourceNotFoundException("No se encontró camion con id " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("No se encontró camion con id " + id));
     }
 }

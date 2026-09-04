@@ -40,6 +40,7 @@ import java.util.List;
 public class RutaService implements IRutaService {
 
   private final IRutaRepository rutaRepository;
+  private final IEntregaRepository entregaRepository;
   private final ICamionRepository camionRepository;
   private final IRutaMapper mapper;
   private final ObjectMapper objectMapper;
@@ -62,6 +63,8 @@ public class RutaService implements IRutaService {
 
     rutaRepository.save(ruta);
 
+    ruta.getEntregas().forEach(entregaRepository::save);
+
     this.eventPublisher.publishEvent(toInicioRutaEvent(ruta));
 
     return mapper.toDTO(ruta);
@@ -69,28 +72,28 @@ public class RutaService implements IRutaService {
 
   private InicioRutaEvent toInicioRutaEvent(Ruta ruta) {
     List<DonanteEvent> donantes = ruta.getEntregas().stream()
-        .map(Entrega::getDonacion)
-        .map(Donacion::getDonante)
-        .distinct()
-        .map(d -> new DonanteEvent(
-            d.getNombre(),
-            d.getContactos() == null ? List.of() : d.getContactos().stream()
-                .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-                .toList()
-        ))
-        .toList();
+            .map(Entrega::getDonacion)
+            .map(Donacion::getDonante)
+            .distinct()
+            .map(d -> new DonanteEvent(
+                    d.getNombre(),
+                    d.getContactos() == null ? List.of() : d.getContactos().stream()
+                                                           .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                           .toList()
+            ))
+            .toList();
 
     List<EntidadEvent> entidades = ruta.getEntregas().stream()
-        .map(Entrega::getDonacion)
-        .map(Donacion::getEntidadDestino)
-        .distinct()
-        .map(e -> new EntidadEvent(
-            e.getRazonSocial(),
-            e.getContacto() == null ? List.of() : e.getContacto().stream()
-                .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-                .toList()
-        ))
-        .toList();
+            .map(Entrega::getDonacion)
+            .map(Donacion::getEntidadDestino)
+            .distinct()
+            .map(e -> new EntidadEvent(
+                    e.getRazonSocial(),
+                    e.getContacto() == null ? List.of() : e.getContacto().stream()
+                                                          .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                          .toList()
+            ))
+            .toList();
 
     // TODO
     String linkMapa = "";

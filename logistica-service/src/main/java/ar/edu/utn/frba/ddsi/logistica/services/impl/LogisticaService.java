@@ -4,7 +4,7 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.input.UbicacionInputDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.UbicacionCamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.UbicacionCamion;
-import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
+import ar.edu.utn.frba.ddsi.logistica.repositories.impl.CamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.ILogisticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -14,11 +14,11 @@ import java.time.LocalDateTime;
 
 @Service
 public class LogisticaService implements ILogisticaService {
-    private final ICamionRepository camionRepo;
+    private final CamionRepository camionRepo;
     private final SimpMessagingTemplate messagingTemplate;
 
     @Autowired
-    public LogisticaService(ICamionRepository camionRepo,
+    public LogisticaService(CamionRepository camionRepo,
                             SimpMessagingTemplate messagingTemplate) {
         this.camionRepo = camionRepo;
         this.messagingTemplate = messagingTemplate;
