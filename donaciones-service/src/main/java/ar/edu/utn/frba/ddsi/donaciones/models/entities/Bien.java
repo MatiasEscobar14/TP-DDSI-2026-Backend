@@ -13,6 +13,7 @@ import jakarta.persistence.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
 @Table(name = "bien")
 public class Bien {
     @Id

@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
+@MappedSuperclass
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity

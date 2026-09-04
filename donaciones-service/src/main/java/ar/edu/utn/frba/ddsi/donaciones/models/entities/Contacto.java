@@ -11,6 +11,7 @@ import jakarta.persistence.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
 @Table(name="contacto")
 public class Contacto {
     @Id
@@ -19,8 +20,11 @@ public class Contacto {
     @ManyToOne
     @JoinColumn(name = "persona_id", referencedColumnName = "id")
     private Persona persona;
+    @Column(name = "detalle", nullable = false)
     private String detalle;
+    @Enumerated(EnumType.STRING)
     private TipoContacto tipoContacto;
+    @Column(name = "es_predeterminado", nullable = false)
     private Boolean esPredeterminado;
 
     public Contacto(String detalle, TipoContacto tipoContacto){
