@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDateTime;
 import java.util.List;
 @Data
-@Document(collation = "ruta_entrega")
+@Document(collection = "ruta_entrega")
 public class Ruta {
     @Id
     private Long idRuta;

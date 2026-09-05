@@ -1,16 +1,13 @@
 package ar.edu.utn.frba.ddsi.logistica.repositories.interfaces;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface ICamionRepository {
-    Camion save(Camion camion);
-    Optional<Camion> findById(Long id);
-    List<Camion> findAll();
-    void delete(Camion camion);
-    boolean existsById(Long id);
+@Repository
+public interface ICamionRepository extends MongoRepository<Camion, Long> {
+    Optional<Camion> findByPatente(String patente);
     Optional<Camion> findByCodigo(String codigo);
-
 }
