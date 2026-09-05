@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
 import java.time.LocalDateTime;
 
+
 public class Foto {
     private String link;
     private String descripcion;

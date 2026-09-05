@@ -26,11 +26,12 @@ public class Donacion {
     private SubCategoria subCategoria;
     @Column(name = "descripcion", nullable = false)
     private String descripcion;
-    @Transient
+    @ManyToMany
     private PersonaHumana donanteHumano;
-    @Transient
+    @ManyToMany
     private PersonaJuridica donanteJuridico;
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "entidad_beneficiaria_id", referencedColumnName = "id", nullable = false)
     private EntidadBeneficiaria entidadAsignada;
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;

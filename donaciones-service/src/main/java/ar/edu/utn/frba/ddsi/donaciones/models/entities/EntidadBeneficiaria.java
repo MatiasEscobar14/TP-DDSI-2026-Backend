@@ -28,10 +28,11 @@ public class EntidadBeneficiaria {
     private Ubicacion ubicacion;
     @Column(name = "contactos_representantes", nullable = false)
     private List<Contacto> contactosRepresentantes = new ArrayList<>();
-    @OneToMany(mappedBy = "entidadBeneficiaria", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "entidadBeneficiaria")
     @JoinColumn(name = "necesidades")
     private List<Necesidad> necesidades = new ArrayList<>();
-    @Transient
+    @OneToMany(mappedBy = "entidadBeneficiaria")
+    @JoinColumn(name = "donaciones_Recibidas")
     private List<Donacion> donacionesRecibidas = new ArrayList<>();
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;

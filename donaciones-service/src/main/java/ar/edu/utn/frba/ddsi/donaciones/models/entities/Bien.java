@@ -24,7 +24,7 @@ public class Bien {
     @Column(name = "foto_id", nullable = true)
     private Foto foto;
     @ManyToOne
-    @JoinColumn(name = "subcategorias", referencedColumnName = "id")
+    @JoinColumn(name = "subcategorias_id", referencedColumnName = "id")
     private SubCategoria subCategoria;
     @Column(name = "esta_usado", nullable = false)
     private Boolean estaUsado;
