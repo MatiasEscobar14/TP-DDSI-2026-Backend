@@ -2,34 +2,32 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.mision;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Getter
-public class Racha implements Mision {
-    private final String nombre = "Racha";
-    private Boolean completada;
-    private LocalDateTime fechaDeCompletada;
-    private int cantidadNecesaria;
-    private int ultimoAnio;
-    private int ultimoMes;
-    private int rachaActual;
+@Getter @Setter
+@Entity
+@DiscriminatorValue("racha")
+public class Racha extends Mision {
+    private int ultimoAnio = 0;
+    private int ultimoMes = 0;
+    private int rachaActual = 0;
 
-    public Racha(Integer cantidadNecesaria){
-        this.completada = false;
-        this.cantidadNecesaria = cantidadNecesaria;
-        this.ultimoAnio = 0;
-        this.ultimoMes = 0;
-        this.rachaActual = 0;
+    public Racha(){
+        setNombre("Racha");
+        setCantidadNecesaria(3);
     }
 
     @Override
     public void procesarDonacion(Donacion donacion) {
 
-        int mesDonacion = donacion.getFechaDeDonacion().getMonthValue();
-        int anioDonacion = donacion.getFechaDeDonacion().getYear();
+        int mesDonacion = donacion.getFechaCreacion().getMonthValue();
+        int anioDonacion = donacion.getFechaCreacion().getYear();
 
         boolean esMesConsecutivo = mesDonacion == ultimoMes + 1;
         boolean esCambioDeAnio = ultimoMes == 12
@@ -45,19 +43,19 @@ public class Racha implements Mision {
         ultimoMes = mesDonacion;
         ultimoAnio = anioDonacion;
 
-        if(completada = misionCompletada()){
-            this.fechaDeCompletada = LocalDateTime.now();
+        if(getCompletada() == misionCompletada()){
+            setFechaDeCompletada(LocalDateTime.now());
         }
     }
 
     @Override
     public Boolean misionCompletada() {
-        return rachaActual >= cantidadNecesaria;
+        return rachaActual >= getCantidadNecesaria();
     }
 
     @Override
     public int distanciaAlObjetivo() {
-        return cantidadNecesaria - rachaActual;
+        return getCantidadNecesaria() - rachaActual;
     }
 
     @Override

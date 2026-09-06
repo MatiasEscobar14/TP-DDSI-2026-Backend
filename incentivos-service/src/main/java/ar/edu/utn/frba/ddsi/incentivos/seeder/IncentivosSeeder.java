@@ -21,7 +21,7 @@ public class IncentivosSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        Donante donante1 = new Donante(1L, new Colaborador());
+        /*Donante donante1 = new Donante(1L, new Colaborador());
         donante1.setNombre("Juan Perez");
         donante1.setContactos(List.of(new Contacto("nagarcia@frba.utn.edu.ar", TipoContacto.CORREO, true)));
 
@@ -30,6 +30,6 @@ public class IncentivosSeeder implements CommandLineRunner {
         donante2.setContactos(List.of(new Contacto("541198765432", TipoContacto.WHATSAPP, true)));
 
         donanteRepository.guardarDonante(donante1);
-        donanteRepository.guardarDonante(donante2);
+        donanteRepository.guardarDonante(donante2);*/
     }
 }

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoContacto;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -8,9 +9,17 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity @Table(name = "contactos")
 public class Contacto {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(name = "detalle",  nullable = false)
     private String detalle;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_contacto", nullable = false)
     private TipoContacto tipoContacto;
+    @Column(name = "es_predeterminado")
     private Boolean esPredeterminado;
 
     public Contacto(String detalle, TipoContacto tipoContacto){

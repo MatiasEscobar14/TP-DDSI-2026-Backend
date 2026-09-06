@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donante;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,12 +12,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
+@Entity
+@Table(name = "estados_categoria")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo")
 public abstract class EstadoCategoria {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(name = "nombre",  nullable = false)
     private String nombre;
+    @OneToMany
+    @JoinColumn(name = "estado_categoria_id", nullable = false)
     private List<Mision> misionesNecesarias = new ArrayList<>();
-    @Setter
+    @Transient
     private Mision misionActual;
     @Setter
+    @Column(name = "fecha_nivel_maximo")
     private LocalDateTime fechaDeNivelMaximo;
 
     public EstadoCategoria(String nombre) {

@@ -2,23 +2,23 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.mision;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Getter
-public class DonacionesExitosas implements Mision {
-    private final String nombre = "Donaciones Exitosas";
-    private Boolean completada;
-    private LocalDateTime fechaDeCompletada;
-    private int cantidadNecesaria;
+@Entity
+@DiscriminatorValue("donaciones_exitosas")
+public class DonacionesExitosas extends Mision {
+    @Getter @Setter
     private int rachaActual;
 
-    public DonacionesExitosas(Integer cantidadNecesaria) {
-        this.completada = false;
-        this.cantidadNecesaria = cantidadNecesaria;
-        this.rachaActual = 0;
+    public DonacionesExitosas() {
+        setNombre("Donaciones Exitosas");
+        setCantidadNecesaria(5);
     }
 
     @Override
@@ -28,19 +28,19 @@ public class DonacionesExitosas implements Mision {
         }
         this.rachaActual ++;
 
-        if(completada = misionCompletada()){
-            this.fechaDeCompletada = LocalDateTime.now();
+        if(getCompletada() == misionCompletada()){
+            setFechaDeCompletada(LocalDateTime.now());
         }
     }
 
     @Override
     public Boolean misionCompletada() {
-        return rachaActual >= cantidadNecesaria;
+        return rachaActual >= getCantidadNecesaria();
     }
 
     @Override
     public int distanciaAlObjetivo() {
-        return cantidadNecesaria - rachaActual;
+        return getCantidadNecesaria() - rachaActual;
     }
 
     @Override

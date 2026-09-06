@@ -6,8 +6,7 @@ import java.util.List;
 public record DonacionInputDTO(
         Long id,
         List<BienInputDTO> bienes,
-        String estado,
-        LocalDateTime fechaCreacion,
-        LocalDateTime fechaUltimaModificacion
+        Long subcategoriaId,
+        LocalDateTime fechaCreacion
 ){
 }

@@ -2,41 +2,41 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities.mision;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Getter
-public class HabilDonador implements Mision {
-    private final String nombre = "Habil Donador";
-    private Boolean completada;
-    private LocalDateTime fechaDeCompletada;
-    private int cantidadNecesaria;
+@Entity
+@DiscriminatorValue("habil_donador")
+public class HabilDonador extends Mision {
+    @Getter @Setter
     private int cantidadDeBienesUltimaDonacion;
 
-    public HabilDonador(Integer cantidadNecesaria) {
-        this.cantidadNecesaria = cantidadNecesaria;
-        this.completada = false;
-        this.cantidadDeBienesUltimaDonacion = 0;
+    public HabilDonador() {
+        setNombre("Habil Donador");
+        setCantidadNecesaria(5);
     }
 
     @Override
     public void procesarDonacion(Donacion donacion) {
-        this.cantidadDeBienesUltimaDonacion = donacion.getCantidadDeBienes();
-        if(completada = misionCompletada()){
-            this.fechaDeCompletada = LocalDateTime.now();
+        this.cantidadDeBienesUltimaDonacion = donacion.getBienes().size();
+        if(getCompletada() == misionCompletada()){
+            setFechaDeCompletada(LocalDateTime.now());
         }
     }
 
     @Override
     public Boolean misionCompletada() {
-        return cantidadDeBienesUltimaDonacion >= cantidadNecesaria;
+        return cantidadDeBienesUltimaDonacion >= getCantidadNecesaria();
     }
 
     @Override
     public int distanciaAlObjetivo() {
-        return cantidadNecesaria;
+        return getCantidadNecesaria();
     }
 
     @Override
