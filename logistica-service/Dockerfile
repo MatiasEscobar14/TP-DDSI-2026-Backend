@@ -11,7 +11,7 @@ ARG SERVICE_NAME=logistica-service
 COPY . .
 
 # Compilar el proyecto (sin tests)
-RUN mvn clean package -pl ${SERVICE_NAME} -am -DskipTests
+RUN mvn clean package -pl ${SERVICE_NAME} -am -Dmaven.test.skip=true
 
 
 # ==========================
