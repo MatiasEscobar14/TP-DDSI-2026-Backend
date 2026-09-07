@@ -36,6 +36,7 @@ public class DataSeeder implements CommandLineRunner {
     // CAMIÓN
 
     Camion camion = new Camion();
+    camion.setIdCamion(1L);
     camion.setPatente("AA123BB");
     camion.setCapacidadCarga(5000);
     camion.setCapacidadVolumen(25);
@@ -91,6 +92,7 @@ public class DataSeeder implements CommandLineRunner {
     // RUTA
 
     Ruta ruta = new Ruta(camion);
+    ruta.setIdRuta(1L);
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega));
     ruta.setFechaPlanificacion(LocalDateTime.now());

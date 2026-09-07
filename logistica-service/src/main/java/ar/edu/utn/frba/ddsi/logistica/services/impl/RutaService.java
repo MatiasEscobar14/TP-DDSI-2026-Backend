@@ -73,28 +73,28 @@ public class RutaService implements IRutaService {
 
   private InicioRutaEvent toInicioRutaEvent(Ruta ruta) {
     List<DonanteEvent> donantes = ruta.getEntregas().stream()
-        .map(Entrega::getDonacion)
-        .map(Donacion::getDonante)
-        .distinct()
-        .map(d -> new DonanteEvent(
-            d.getNombre(),
-            d.getContactos() == null ? List.of() : d.getContactos().stream()
-                .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-                .toList()
-        ))
-        .toList();
+            .map(Entrega::getDonacion)
+            .map(Donacion::getDonante)
+            .distinct()
+            .map(d -> new DonanteEvent(
+                    d.getNombre(),
+                    d.getContactos() == null ? List.of() : d.getContactos().stream()
+                                                           .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                           .toList()
+            ))
+            .toList();
 
     List<EntidadEvent> entidades = ruta.getEntregas().stream()
-        .map(Entrega::getDonacion)
-        .map(Donacion::getEntidadDestino)
-        .distinct()
-        .map(e -> new EntidadEvent(
-            e.getRazonSocial(),
-            e.getContacto() == null ? List.of() : e.getContacto().stream()
-                .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-                .toList()
-        ))
-        .toList();
+            .map(Entrega::getDonacion)
+            .map(Donacion::getEntidadDestino)
+            .distinct()
+            .map(e -> new EntidadEvent(
+                    e.getRazonSocial(),
+                    e.getContacto() == null ? List.of() : e.getContacto().stream()
+                                                          .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                          .toList()
+            ))
+            .toList();
 
     // TODO
     String linkMapa = "";

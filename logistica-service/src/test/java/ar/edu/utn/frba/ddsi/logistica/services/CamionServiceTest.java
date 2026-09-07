@@ -12,7 +12,7 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ICamionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
-import ar.edu.utn.frba.ddsi.logistica.repositories.impl.CamionRepository;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.impl.CamionService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,7 +26,7 @@ import java.util.Optional;
 public class CamionServiceTest {
 
   @Mock
-  private CamionRepository repository;
+  private ICamionRepository repository;
 
   @Mock
   private ICamionMapper mapper;
@@ -39,7 +39,7 @@ public class CamionServiceTest {
 
     CamionCreateDTO dto = new CamionCreateDTO(
         "CAM-01",
-        "AA111AA",
+        "AA111VV",
         20,
         20,
         5000

@@ -1,17 +1,15 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entites.logistica;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Document(collection = "ruta_entrega")
 public class Ruta {
-
+    @Id
     private Long idRuta;
     private Camion camionAsignado;
     private List<Entrega> entregas;

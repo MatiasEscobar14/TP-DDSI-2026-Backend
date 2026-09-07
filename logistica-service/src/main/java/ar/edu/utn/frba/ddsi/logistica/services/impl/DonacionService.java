@@ -12,23 +12,27 @@ import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IDonacionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-@Service @Slf4j
+@Service
+@Slf4j
 public class DonacionService implements IDonacionService {
+
     private final IDonacionRepository donacionRepository;
     private final IEntidadesBeneficiariasRepository entidadesBeneficiariasRepository;
     private final IDonanteRepository donanteRepository;
 
-    public DonacionService(IDonacionRepository donacionRepository, IEntidadesBeneficiariasRepository entidadesBeneficiariasRepository, IDonanteRepository donanteRepository) {
+    public DonacionService(IDonacionRepository donacionRepository,
+                           IEntidadesBeneficiariasRepository entidadesBeneficiariasRepository,
+                           IDonanteRepository donanteRepository) {
         this.donacionRepository = donacionRepository;
         this.entidadesBeneficiariasRepository = entidadesBeneficiariasRepository;
         this.donanteRepository = donanteRepository;
     }
 
     public void registrarDonacion(DonacionRegistradaEvent donacionRegistradaEvent){
-        Donante donante = donanteRepository.getDonanteById(donacionRegistradaEvent.donanteId())
+        Donante donante = donanteRepository.findById(donacionRegistradaEvent.donanteId())
                 .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
 
-        EntidadBeneficiaria entidadBeneficiaria = entidadesBeneficiariasRepository.getEntidadById(donacionRegistradaEvent.entidadAsignadaId())
+        EntidadBeneficiaria entidadBeneficiaria = entidadesBeneficiariasRepository.findById(donacionRegistradaEvent.entidadAsignadaId())
                 .orElseThrow(() -> new RuntimeException("Entidad no encontrada"));
 
         EstadoDonacion estado;
@@ -39,7 +43,7 @@ public class DonacionService implements IDonacionService {
             throw ex;
         }
 
-        Donacion donacion = new  Donacion(
+        Donacion donacion = new Donacion(
                 donacionRegistradaEvent.donacionId(),
                 donacionRegistradaEvent.bienes(),
                 entidadBeneficiaria,
@@ -47,7 +51,6 @@ public class DonacionService implements IDonacionService {
                 donante
         );
 
-        donacionRepository.guardarDonacion(donacion);
-
+        donacionRepository.save(donacion);
     }
 }

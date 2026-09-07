@@ -1,14 +1,10 @@
 package ar.edu.utn.frba.ddsi.logistica.repositories.interfaces;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
-import java.util.List;
-import java.util.Optional;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
 
-public interface IEntregaRepository {
-  Entrega save(Entrega entrega);
-  Optional<Entrega> findById(Long id);
-  List<Entrega> findAll();
-  void delete(Entrega entrega);
-  boolean existsById(Long id);
-  List<Entrega> saveAll(List<Entrega> entregas);
+@Repository
+public interface IEntregaRepository extends MongoRepository<Entrega, Long> {
+
 }

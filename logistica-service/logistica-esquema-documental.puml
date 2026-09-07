@@ -1,0 +1,54 @@
+@startjson
+{
+  "COLECCION_camiones": {
+    "_id": "ObjectId (PK)",
+    "patente": "String (Unique)",
+    "capacidadVolumen": "Integer",
+    "altura": "Integer",
+    "capacidadCarga": "Integer",
+    "estaEnDeposito": "Boolean"
+  },
+  "COLECCION_rutas_entrega": {
+    "_id": "ObjectId (PK)",
+    "idRuta": "Long",
+    "fechaPlanificacion": "ISODate",
+    "enCurso": "Boolean",
+    "camionAsignado": {
+      "patente": "String",
+      "capacidadCarga": "Integer"
+    },
+    "entregas": [
+      {
+        "idDonacion": "Long (Ref -> Servicio Donaciones)",
+        "estado": "String (EN_TRASLADO | ENTREGADA | NO_RECIBIDA | PENDIENTE)",
+        "fechaInicioTraslado": "ISODate",
+        "fechaEntrega": "ISODate",
+        "ubicacionDestino": {
+          "razonSocial": "String",
+          "direccion": "String",
+          "latitud": "String",
+          "longitud": "String"
+        },
+        "fotos": [
+          {
+            "path": "String",
+            "descripcion": "String",
+            "tamanio": "String",
+            "extension": "String",
+            "fechaDeCarga": "ISODate"
+          }
+        ],
+        "historialEstados": [
+          {
+            "estadoAnterior": "String",
+            "estadoNuevo": "String",
+            "fechaCambio": "ISODate",
+            "observacion": "String",
+            "usuarioResponsable": "String"
+          }
+        ]
+      }
+    ]
+  }
+}
+@endjson
