@@ -24,11 +24,8 @@ public class RegistroDonacion {
     @JoinColumn(name = "registro_donacion_id")
     private List<Donacion> donaciones = new ArrayList<>();
     @ManyToOne
-    @JoinColumn(name = "donante_humano", referencedColumnName = "id")
-    private PersonaHumana donanteHumano;
-    @ManyToOne
-    @JoinColumn(name = "donante_juridico", referencedColumnName = "id")
-    private PersonaJuridica donanteJuridico;
+    @JoinColumn(name = "donante", referencedColumnName = "id")
+    private Persona donante;
     @Transient
     private List<Bien> bienes = new ArrayList<>();
     @ManyToOne

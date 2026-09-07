@@ -79,15 +79,8 @@ public class DonacionesEventPublisher {
             log.error("Error publicando AsignacionEntidad: {}", ex.getMessage(), ex);
         }
 
-        String nombreDonante;
-        List<Contacto> contactosDonante;
-        if (donacion.getDonanteHumano() != null) {
-            nombreDonante = donacion.getDonanteHumano().getNombre() + " " + donacion.getDonanteHumano().getApellido();
-            contactosDonante = donacion.getDonanteHumano().getContactos();
-        } else {
-            nombreDonante = donacion.getDonanteJuridico().getRazonSocial();
-            contactosDonante = donacion.getDonanteJuridico().getContactos();
-        }
+        String nombreDonante = donacion.getDonante().nombreCompleto();
+        List<Contacto> contactosDonante = donacion.getDonante().getContactos();
 
         DonanteEvent donanteEvent = new DonanteEvent(nombreDonante, mapearAContactoEvents(contactosDonante));
         AsignacionDonanteEvent asignacionDonanteEvent = new AsignacionDonanteEvent(donanteEvent, donacionEvent);
@@ -109,13 +102,10 @@ public class DonacionesEventPublisher {
     }
 
     private Long obtenerDonanteId(Donacion donacion) {
-        if (donacion.getDonanteJuridico() != null) {
-            return donacion.getDonanteJuridico().getId();
+        if (donacion.getDonante() == null) {
+            throw new IllegalStateException("La donación no tiene un donante asociado");
         }
-        if (donacion.getDonanteHumano() != null) {
-            return donacion.getDonanteHumano().getId();
-        }
-        throw new IllegalStateException("La donación no tiene un donante asociado");
+        return donacion.getDonante().getId();
     }
 
     private List<ContactoEvent> mapearAContactoEvents(List<Contacto> contactos) {

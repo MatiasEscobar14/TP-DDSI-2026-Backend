@@ -24,12 +24,12 @@ public class DonacionMapperTest {
     humana.setApellido("Perez");
 
     Donacion donacion = new Donacion();
-    donacion.setDonanteHumano(humana);
+    donacion.setDonante(humana);
     donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
 
     DonacionDTO dto = mapper.toDTO(donacion);
 
-    assertEquals("JuanPerez", dto.nombreDonante());
+    assertEquals("Juan Perez", dto.nombreDonante());
   }
 
   @Test
@@ -40,7 +40,7 @@ public class DonacionMapperTest {
     juridica.setRazonSocial("Empresa SRL");
 
     Donacion donacion = new Donacion();
-    donacion.setDonanteJuridico(juridica);
+    donacion.setDonante(juridica);
 
     DonacionDTO dto = mapper.toDTO(donacion);
 

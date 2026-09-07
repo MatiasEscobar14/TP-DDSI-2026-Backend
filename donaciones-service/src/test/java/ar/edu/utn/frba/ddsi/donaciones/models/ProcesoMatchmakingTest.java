@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest // 🟢 Spring levanta el contexto y lee el application.properties real
+@ActiveProfiles("test")
 public class ProcesoMatchmakingTest {
 
     @Autowired // 🟢 Spring inyecta el proceso con todos sus algoritmos ya configurados desde el .properties

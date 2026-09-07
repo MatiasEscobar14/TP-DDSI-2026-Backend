@@ -1,21 +1,19 @@
 @startuml
 
-Humana --> TipoDoc
+Persona --> TipoDoc
+Persona --> "1..*" Contacto
+
 Humana --> Genero
-Humana --> "1..*" Contacto
 Humana --> Ubicacion
 
 Juridica --> TipoOrganizacion
-Juridica --> "1..*" Contacto
 Juridica --> "1" Rubro
-Juridica --> TipoDoc
 Juridica --> "1..*" Representante
 
 Contacto --> TipoContacto
 
 Donacion --> "1..*" Bien
-Donacion --> Humana
-Donacion --> Juridica
+Donacion --> "1" Persona
 Donacion --> SubCategoria
 Donacion --> "0..1" EntidadBeneficiaria
 Donacion --> EstadoDonacion
@@ -23,7 +21,13 @@ Donacion --> "1..*" HistorialEstadoDonacion
 
 HistorialEstadoDonacion --> "2" EstadoDonacion
 
-SeparadorDonacion --> Donacion
+RegistroDonacion --> "1..*" Donacion
+RegistroDonacion --> "1" Persona
+RegistroDonacion --> "1..*" Bien
+RegistroDonacion --> "0..1" EntidadBeneficiaria
+
+SeparadorDonacion ..> RegistroDonacion
+SeparadorDonacion ..> Donacion
 
 Bien --> SubCategoria
 Bien --> Unidad
@@ -53,27 +57,31 @@ class Representante {
     - telefono: String
 }
 
-class Humana {
+abstract class Persona {
     - id: Long
+    - tipoDocumento : TipoDoc
+    - nroDocumento : String
+    - contactos : List<Contacto>
+    - fechaUltimaInteraccion : LocalDateTime
+    + {abstract} nombreCompleto() : String
+    + addContact(contacto : Contacto)
+}
+
+class Humana extends Persona {
     - nombre : String
     - apellido : String
     - fechaDeNacimiento : LocalDate
-    - tipoDocumento : TipoDoc
-    - nroDocumento : Integer
     - genero : Genero
     - ubicacion : Ubicacion
-    - contactos : List<Contacto>
+    + nombreCompleto() : String
 }
 
-class Juridica {
-   - id: Long
+class Juridica extends Persona {
    - razonSocial : String
    - tipoOrganizacion : TipoOrganizacion
-   - tipoDocumento : TipoDoc
-   - nroDocumento : Integer
    - rubro : Rubro
-   - contactos : List<Contacto>
    - representantes : List<Representante>
+   + nombreCompleto() : String
 }
 
 class Ubicacion{
@@ -124,7 +132,18 @@ enum TipoOrganizacion {
     INSTITUCION
 }
 class SeparadorDonacion{
-    separarDonacion(donacionDto): List<Donacion>
+    + separar(registroDonacion : RegistroDonacion): List<Donacion>
+}
+
+class RegistroDonacion {
+    - id: Long
+    - descripcion : String
+    - donaciones : List<Donacion>
+    - donante : Persona
+    - bienes : List<Bien>
+    - entidadBeneficiaria : EntidadBeneficiaria
+    - fechaCreacion: LocalDateTime
+    - fechaUltimaModificacion: LocalDateTime
 }
 
 class Donacion {
@@ -132,8 +151,7 @@ class Donacion {
     - bienes : List<Bien>
     - subCategoria : SubCategoria
     - descripcion : String
-    - donanteHumano : Humana
-    - donanteJuridico : Juridica
+    - donante : Persona
     - entidadAsignada : EntidadBeneficiaria
     - fechaCreacion: LocalDateTime
     - fechaUltimaModificacion: LocalDateTime
@@ -172,7 +190,7 @@ class Bien {
 
 class Foto{
     - link : String
-    - descripcion : String
+    - detalle : String
     - tamanio : String
     - extension : String
     - fechaDeCarga : LocalDateTime
@@ -217,7 +235,7 @@ interface IAlgoritmo{
 class AlgoritmoHelper {
     + obtenerNecesidadesCandidatas(donacion: Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
 }
-class CompatibilidadSemantica extends IAlgoritmo{
+class CompatibilidadSemantica implements IAlgoritmo{
      - a1 : double
      - a2 : double
      - a3 : double
@@ -227,7 +245,7 @@ class CompatibilidadSemantica extends IAlgoritmo{
      + calcularVariableCoberturaVolumen(donacion: Donacion, Necesidad : necesidad): double
      + calcularVariableTipoNecesidad(necesidad: Necesidad): double
 }
-class PrioridadSubAtendidos extends IAlgoritmo{
+class PrioridadSubAtendidos implements IAlgoritmo{
      - alpha : double
      + rankear(donacion Donacion, entidades: List<EntidadBeneficiaria>): List<Necesidad>
      + calcularScoreSubAtendidos(entidad : EntidadBeneficiaria)

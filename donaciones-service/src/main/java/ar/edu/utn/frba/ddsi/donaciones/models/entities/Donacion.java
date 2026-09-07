@@ -29,9 +29,7 @@ public class Donacion {
     @Column(name = "descripcion", nullable = false)
     private String descripcion;
     @ManyToOne
-    private PersonaHumana donanteHumano;
-    @ManyToOne
-    private PersonaJuridica donanteJuridico;
+    private Persona donante;
     @ManyToOne
     @JoinColumn(name = "entidad_beneficiaria_id", referencedColumnName = "id")
     @ToString.Exclude
