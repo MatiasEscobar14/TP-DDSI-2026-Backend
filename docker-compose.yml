@@ -73,10 +73,10 @@ services:
     networks:
       - tpa-network
 
+
   # ==========================
   # Notificaciones
   # ==========================
-
   notificaciones-service:
     build:
       context: .
@@ -111,7 +111,6 @@ services:
   # ==========================
   # Incentivos
   # ==========================
-
   incentivos-service:
     build:
       context: .
@@ -139,6 +138,26 @@ services:
 
 
   # ==========================
+  # MongoDB (Para Logística)
+  # ==========================
+  mongo:
+    image: mongo:latest
+    container_name: tpa-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - tpa-network
+
+
+  # ==========================
   # Logística
   # ==========================
   logistica-service:
@@ -151,11 +170,14 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mongo:
+        condition: service_healthy
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/logistica_db
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
     ports:
@@ -169,6 +191,7 @@ services:
 # ==========================
 volumes:
   mysql-data:
+  mongo-data:
 
 
 # ==========================
