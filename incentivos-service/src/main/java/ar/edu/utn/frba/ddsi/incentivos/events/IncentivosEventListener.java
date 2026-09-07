@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.ddsi.incentivos.events;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.DonacionRequest;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.CumplimientoMisionDomainEvent;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.CambioCategoriaDomainEvent;
-import ar.edu.utn.frba.ddsi.incentivos.services.IIncentivosService;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
+import ar.edu.utn.frba.ddsi.incentivos.events.dto.RegistroDonacionEvent;
+import ar.edu.utn.frba.ddsi.incentivos.services.incentivos.IIncentivosService;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -31,7 +30,8 @@ public class IncentivosEventListener {
     }
 
     @RabbitListener(queues = "${incentivos.queues.donacion-registrada}")
-    public void handleDonacionRegistrada(DonacionRequest donacionRequest) {
-        this.incentivosService.registrarDonacion(donacionRequest);
+    public void handleDonacionRegistrada(RegistroDonacionEvent event) {
+        System.out.println("Evento recibido: REGISTRO_DONACION_CREADA");
+        this.incentivosService.registrarDonacion(event);
     }
 }

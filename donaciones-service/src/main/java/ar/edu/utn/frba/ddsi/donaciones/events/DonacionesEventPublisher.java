@@ -1,20 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.events;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.BienDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.output.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.*;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Contacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.retry.annotation.Recover;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.annotation.Backoff;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,6 +28,8 @@ public class DonacionesEventPublisher {
     private final String routingKeyAsignacionEntidad;
     private final String routingKeyAsignacionDonante;
     private final String routingKeyDonacionRegistrada;
+    private final EventPublisher eventsPublisher
+            ;
 
     public DonacionesEventPublisher(
             RabbitTemplate rabbitTemplate,
@@ -36,7 +37,8 @@ public class DonacionesEventPublisher {
             @Value("${donaciones.routing-keys.inactividad-donante}") String routingKeyInactividadDonante,
             @Value("${donaciones.routing-keys.asignacion-entidad}") String routingKeyAsignacionEntidad,
             @Value("${donaciones.routing-keys.asignacion-donante}") String routingKeyAsignacionDonante,
-            @Value("${donaciones.routing-keys.donacion-registrada}") String routingKeyDonacionRegistrada
+            @Value("${donaciones.routing-keys.donacion-registrada}") String routingKeyDonacionRegistrada, EventPublisher eventsPublisher
+
     ) {
         this.rabbitTemplate = rabbitTemplate;
         this.exchange = exchange;
@@ -44,6 +46,9 @@ public class DonacionesEventPublisher {
         this.routingKeyAsignacionEntidad = routingKeyAsignacionEntidad;
         this.routingKeyAsignacionDonante = routingKeyAsignacionDonante;
         this.routingKeyDonacionRegistrada = routingKeyDonacionRegistrada;
+        this.eventsPublisher
+                = eventsPublisher
+        ;
     }
 
     public void publicarInactividadDonante(String nombre, List<Contacto> contactos) {
@@ -94,27 +99,13 @@ public class DonacionesEventPublisher {
         }
     }
 
-    public void publicarDonacionCreada(Donacion donacion) {
-        Long donanteId = obtenerDonanteId(donacion);
-        List<BienDTO> bienes = mapearBienes(donacion.getBienes());
-
-        DonacionRegistradaDTO dto = new DonacionRegistradaDTO(
-                donacion.getId(),
-                donanteId,
-                donacion.getFechaCreacion().toLocalDate(),
-                donacion.getBienes().size(),
-                donacion.getSubCategoria().getCategoria().getId(),
-                bienes,
-                donacion.getEntidadAsignada().getId(),
-                donacion.getEstado().name()
-                );
-
-        try {
-            rabbitTemplate.convertAndSend(exchange, routingKeyDonacionRegistrada, dto);
-            log.info("Evento Donacion Registrada publicado: donacion={}", dto.donacionId());
-        } catch (AmqpException ex) {
-            log.error("Error publicando Donacion Registrada para donacion={}: {}", dto.donacionId(), ex.getMessage(), ex);
-        }
+    public void publicarDonacionCreada(RegistroDonacionCreadoEvent event) {
+        eventsPublisher.publicar(
+                event,
+                exchange,
+                routingKeyDonacionRegistrada,
+                event.eventId(),
+                TipoEventoPublicado.REGISTRO_DONACION_CREADA);
     }
 
     private Long obtenerDonanteId(Donacion donacion) {
@@ -150,5 +141,19 @@ public class DonacionesEventPublisher {
         return bienes.stream()
                 .map(this::mapearBien)
                 .toList();
+    }
+
+    @Recover
+    public void recuperarPublicacion(
+            AmqpException ex,
+            RegistroDonacionCreadoEvent event) {
+
+        log.error(
+                "No se pudo publicar el evento RegistroDonacionCreado " +
+                        "después de agotar los reintentos. eventId={}, registroDonacionId={}",
+                event.eventId(),
+                event.registroDonacionId(),
+                ex
+        );
     }
 }

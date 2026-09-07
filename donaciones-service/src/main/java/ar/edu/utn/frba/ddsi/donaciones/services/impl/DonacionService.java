@@ -5,35 +5,38 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.RegistroDonacionCreadoEvent;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.impl.DonacionRepositoryInMemory;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.validators.EstadoDonacionValidator;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class DonacionService implements IDonacionService {
 
-  private final IDonacionRepository repository;
+  private final DonacionRepositoryInMemory repository;
+  private final IDonacionRepository donacionRepository;
   private final IDonacionMapper mapper;
   private final IPersonaHumanaRepository humanaRepository;
   private final IPersonaJuridicaRepository juridicaRepository;
+  private final IRegistroDonacionRepository registroDonacionRepository;
   private final ISubCategoriaRepository subCategoriaRepository;
-  private final DonacionesEventPublisher donacionesEventPublisher;
   private final SeparadorDonacion separadorDonacion;
+  private final ApplicationEventPublisher applicationEventPublisher;
 
   @Override
   public List<DonacionDTO> obtenerTodas() {
@@ -105,10 +108,12 @@ public class DonacionService implements IDonacionService {
               fechaOperacion
       );
 
-      repository.save(donacion);
+      donacionRepository.save(donacion);
 
-      donacionesEventPublisher.publicarDonacionCreada(donacion);
     }
+    registroDonacionRepository.save(registroDonacion);
+
+    registrarDonacionCreada(registroDonacion);
 
     return mapper.toDTO(registroDonacion);
   }
@@ -255,6 +260,16 @@ public class DonacionService implements IDonacionService {
         throw new BusinessException("Debe indicar una observación para entrega fallida");
       }
     }
+  }
+
+  private void registrarDonacionCreada(RegistroDonacion registroDonacion) {
+    RegistroDonacionCreadoEvent event =
+            new RegistroDonacionCreadoEvent(
+                    UUID.randomUUID(),
+                    registroDonacion.getId()
+            );
+
+    applicationEventPublisher.publishEvent(event);
   }
 
 }

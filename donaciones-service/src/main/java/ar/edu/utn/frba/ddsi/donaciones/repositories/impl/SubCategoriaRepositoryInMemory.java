@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class SubCategoriaRepository implements ISubCategoriaRepository {
+public class SubCategoriaRepositoryInMemory {
 
   private final List<SubCategoria> subCategorias = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
-  @Override
+  //@Override
   public SubCategoria save(SubCategoria subCategoria) {
     if (subCategoria.getId() == null) {
       subCategoria.setId(generadorId.siguiente());
@@ -32,19 +32,19 @@ public class SubCategoriaRepository implements ISubCategoriaRepository {
     return subCategoria;
   }
 
-  @Override
+  //@Override
   public Optional<SubCategoria> findById(Long id) {
     return subCategorias.stream()
         .filter(d -> d.getId().equals(id))
         .findFirst();
   }
 
-  @Override
+  //@Override
   public List<SubCategoria> findAll() {
     return new ArrayList<>(subCategorias);
   }
 
-  @Override
+  //@Override
   public void delete(SubCategoria subCategoria) {
     if (!existsById(subCategoria.getId())) {
       throw new ResourceNotFoundException("SubCategoría no encontrada");
@@ -53,13 +53,13 @@ public class SubCategoriaRepository implements ISubCategoriaRepository {
     subCategorias.removeIf(d -> d.getId().equals(subCategoria.getId()));
   }
 
-  @Override
+  //@Override
   public boolean existsById(Long id) {
     return subCategorias.stream()
         .anyMatch(d -> d.getId().equals(id));
   }
 
-  @Override
+  //@Override
   public boolean existsByNombre(String nombre) {
     return subCategorias.stream()
         .anyMatch(d -> d.getNombre().equals(nombre));

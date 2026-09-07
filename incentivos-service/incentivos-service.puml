@@ -1,40 +1,70 @@
 @startuml
+class Bien{
+    - id : Long
+    - descripcion : String
+}
+
+class Contacto{
+    - id : Long
+    - detalle : String
+    - tipoContacto : TipoContacto
+    - esPredeterminado : Boolean
+}
+
+enum TipoContacto{
+
+}
 
 class Insigna{
-    - id : long
+    - id : Long
     - nombre : String
+    - fechaOtorgamiento : LocalDate
     - descripcion : String
-    - fechaDeOtorgamiento : LocalDate
     - visible : Boolean
 }
 
-class Donacion{
-    - id : long
+class RegistroDonacion{
+    - id : Long
     - donante : Donante
-    - fechaDeDonacion : LocalDate
-    - cantidadDeBienes : Integer
-    - categorias : List<Categoria>
+    - donaciones : List<Donacion>
+}
+
+class Donacion{
+    - id : Long
+    - donante : Donante
+    - subcategoria : Subcategoria
+    - fechaCreacion : LocalDateTime
+    - bienes : List<Bien>
     - entregadaExitosamente : Boolean
 }
 
 class Donante{
     - id : Long
+    - nombre : String
+    - estadoCategoria : EstadoCategoria
     - insignias : List<Insigna>
     - donaciones : List<Donacion>
     - misionesCompletadas : List<Mision>
-    - estado : EstadoCategoria
+    - contactos : List<Contacto>
+}
+
+class Subcategoria{
+    - id : Long
+    - nombre : String
+    - categoria : Categoria
 }
 
 class Categoria{
-    - id : long
+    - id : Long
     - nombre : String
 }
 
 abstract class EstadoCategoria{
+    - id : Long
     - nombre : String
     - misionesNecesarias : List<Mision>
     - misionActual : Mision
-    - fechaDeNivelMaximo() : LocalDateTime
+    - fechaDeNivelMaximo : LocalDateTime
     procesarDonacion(Donante donante, Donacion donacion) : void
     todasLasMisionesCompletadas() : Boolean
     siguienteMision() : Mision
@@ -53,7 +83,12 @@ class Transformador extends EstadoCategoria{
     actualizarEstado(Donante donante) : void
 }
 
-interface Mision{
+abstract class Mision{
+    - id : Long
+    - nombre : String
+    - fechaDeCompletada : LocalDateTime
+    - completada : Boolean
+    - cantidadNecesaria : int
     procesarDonacion(Donacion donacion) : void
     misionCompletada() : Boolean
     distanciaAlObjetivo : Integer
@@ -61,45 +96,33 @@ interface Mision{
 }
 
 class Racha implements Mision{
-    - nombre : String
-    - fechaDeCompletada : LocalDateTime
-    - completada : Boolean
-    - cantidadNecesaria : int
     - ultimoMes : int
     - ultimoAnio : int
     - rachaActual : int
 }
 
 class Completitud implements Mision{
-    - nombre : String
-    - fechaDeCompletada : LocalDateTime
-    - completada : Boolean
-    - cantidadNecesaria : int
     - categoriasDonadas : List<Categoria>
 }
 
 class HabilDonador implements Mision{
-    - nombre : String
-    - fechaDeCompletada : LocalDateTime
-    - completada : Boolean
-    - cantidadNecesaria : Int
     - cantidadDeBienesUltimaDonacion : int
 }
 
 class DonacionesExitosas implements Mision{
-    - nombre : String
-    - fechaDeCompletada : LocalDateTime
-    - completada : Boolean
-    - cantidadNecesaria : Int
     - rachaActual : int
 }
 
 Donante -left- Insigna
 Donante -right- EstadoCategoria
 Donante -- Donacion
+Donante -- Contacto
 Colaborador -- Mision
 Sostenedor -- Mision
 Transformador -- Mision
-Donacion-left-Categoria
+Donacion-left-Subcategoria
+Donacion--Bien
+Subcategoria--Categoria
+Contacto -- TipoContacto
 
 @enduml

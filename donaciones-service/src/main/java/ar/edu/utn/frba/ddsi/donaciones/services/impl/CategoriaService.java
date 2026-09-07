@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.ICategoriaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Categoria;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.impl.CategoriaRepositoryInMemory;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ICategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ICategoriaService;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CategoriaService implements ICategoriaService {
 
-  private final ICategoriaRepository repository;
+  private final CategoriaRepositoryInMemory repository;
+  private final ICategoriaRepository categoriaRepository;
   private final ICategoriaMapper mapper;
 
   @Override
@@ -40,7 +42,7 @@ public class CategoriaService implements ICategoriaService {
 
     Categoria categoria = mapper.toCategoria(dto);
 
-    repository.save(categoria);
+    categoriaRepository.save(categoria);
 
     return mapper.toDTO(categoria);
   }

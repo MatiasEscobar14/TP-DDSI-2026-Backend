@@ -22,6 +22,7 @@ public interface IDonacionMapper {
   @Mapping(target = "nombreDonante", expression = "java(mapNombreDonante(donacion))")
   DonacionDTO toDTO(Donacion donacion);
 
+  @Mapping(target = "donanteId", expression = "java(mapDonanteId(registroDonacion))")
   RegistroDonacionDTO toDTO(RegistroDonacion registroDonacion);
 
   //BIEN
@@ -43,6 +44,19 @@ public interface IDonacionMapper {
 
     if (donacion.getDonanteJuridico() != null) {
       return donacion.getDonanteJuridico().getRazonSocial();
+    }
+
+    return null;
+  }
+
+  default Long mapDonanteId(RegistroDonacion registroDonacion) {
+
+    if (registroDonacion.getDonanteHumano() != null) {
+      return registroDonacion.getDonanteHumano().getId();
+    }
+
+    if (registroDonacion.getDonanteJuridico() != null) {
+      return registroDonacion.getDonanteJuridico().getId();
     }
 
     return null;
