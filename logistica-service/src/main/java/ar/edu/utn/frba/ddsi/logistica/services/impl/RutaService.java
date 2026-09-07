@@ -20,6 +20,7 @@ import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IRutaService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.context.ApplicationEventPublisher;
@@ -34,7 +35,7 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
 
-
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RutaService implements IRutaService {
@@ -134,7 +135,7 @@ public class RutaService implements IRutaService {
         guardarRutas(evento.data());
       }
     } catch (Exception e) {
-
+      log.error("Error al procesar el evento asíncrono de rutas: {}", e.getMessage(), e);
     }
   }
 
@@ -177,8 +178,7 @@ public class RutaService implements IRutaService {
 
         System.out.println("Ruta guardada exitosamente para camión: " + camion.getPatente());
       } catch (Exception e) {
-        System.err.println("ERROR al guardar ruta: " + e.getMessage());
-        e.printStackTrace(); // Esto es vital para ver qué está pasando
+        log.error("Error al guardar la ruta: {}", e.getMessage(), e);
       }
     }
   }

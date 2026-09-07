@@ -24,7 +24,7 @@ public class RutaTest {
     entrega1 = new Entrega();
     entrega2 = new Entrega();
     camion = new Camion();
-    ruta = new Ruta();
+    ruta = new Ruta(camion);
     camion.setIdCamion(1L);
     camion.setPatente("ABC123");
   }
