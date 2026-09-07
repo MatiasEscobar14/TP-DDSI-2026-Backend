@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDT
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -19,6 +20,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IRegistroDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.impl.DonacionService;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +29,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,6 +57,17 @@ public class DonacionServiceTest {
   @Mock
   private DonacionesEventPublisher donacionesEventPublisher;
 
+  @Mock
+  private IRegistroDonacionRepository registroDonacionRepository;
+
+  @Mock
+  private ApplicationEventPublisher applicationEventPublisher;
+
+  // Instancia real: no tiene dependencias y su lógica de separación es la que
+  // queremos ejercitar, no simular.
+  @Spy
+  private SeparadorDonacion separadorDonacion = new SeparadorDonacion();
+
   @InjectMocks
   private DonacionService service;
 
@@ -67,16 +82,13 @@ public class DonacionServiceTest {
 
     SubCategoria subCategoria = subCategoria();
 
-    Donacion donacion = new Donacion();
-    donacion.setHistorialEstados(new java.util.ArrayList<>());
-
     when(humanaRepository.findById(1L)).thenReturn(Optional.of(humana));
     when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
 
-    when(mapper.toDonacion(dto)).thenReturn(donacion);
     when(mapper.toBien(any())).thenReturn(new Bien());
 
-    when(mapper.toDTO(any(Donacion.class))).thenReturn(mock(DonacionDTO.class));
+    when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
+    simularPersistenciaDelRegistro();
 
     service.crear(dto);
 
@@ -94,6 +106,34 @@ public class DonacionServiceTest {
   }
 
   @Test
+  @DisplayName("Cada bien queda apuntando a su donación (dueño de la FK)")
+  void bienesQuedanConLaReferenciaALaDonacion() {
+
+    DonacionCreateDTO dto = createDTOHumano();
+
+    PersonaHumana humana = new PersonaHumana();
+    humana.setId(1L);
+
+    when(humanaRepository.findById(1L)).thenReturn(Optional.of(humana));
+    when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria()));
+    when(mapper.toBien(any())).thenReturn(new Bien());
+    when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
+    simularPersistenciaDelRegistro();
+
+    service.crear(dto);
+
+    ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
+    verify(repository).save(captor.capture());
+
+    Donacion guardada = captor.getValue();
+
+    assertFalse(guardada.getBienes().isEmpty());
+    guardada.getBienes().forEach(bien ->
+        assertSame(guardada, bien.getDonacion(),
+            "El bien debe referenciar su donación; si no, la FK se persiste en NULL"));
+  }
+
+  @Test
   @DisplayName("Crear donación correctamente con donante jurídico")
   void crearDonacionJuridicoCorrectamente() {
 
@@ -104,16 +144,13 @@ public class DonacionServiceTest {
 
     SubCategoria subCategoria = subCategoria();
 
-    Donacion donacion = new Donacion();
-    donacion.setHistorialEstados(new java.util.ArrayList<>());
-
     when(juridicaRepository.findById(1L)).thenReturn(Optional.of(juridica));
     when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
 
-    when(mapper.toDonacion(dto)).thenReturn(donacion);
     when(mapper.toBien(any())).thenReturn(new Bien());
 
-    when(mapper.toDTO(any(Donacion.class))).thenReturn(mock(DonacionDTO.class));
+    when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
+    simularPersistenciaDelRegistro();
 
     service.crear(dto);
 
@@ -171,12 +208,8 @@ public class DonacionServiceTest {
 
     PersonaHumana humana = new PersonaHumana();
 
-    Donacion donacion = new Donacion();
-    donacion.setHistorialEstados(new java.util.ArrayList<>());
-
     when(humanaRepository.findById(1L)).thenReturn(Optional.of(humana));
 
-    when(mapper.toDonacion(dto)).thenReturn(donacion);
     when(mapper.toBien(any())).thenReturn(new Bien());
 
     when(subCategoriaRepository.findById(1L)).thenReturn(Optional.empty());
@@ -298,6 +331,19 @@ public class DonacionServiceTest {
   }
 
   // HELPERS
+
+  /**
+   * En producción es JPA quien asigna el id al hacer save(). Con el repositorio
+   * mockeado hay que simularlo, o el evento de creación falla al desempaquetar
+   * un Long nulo en el long primitivo de RegistroDonacionCreadoEvent.
+   */
+  private void simularPersistenciaDelRegistro() {
+    when(registroDonacionRepository.save(any(RegistroDonacion.class))).thenAnswer(invocacion -> {
+      RegistroDonacion registro = invocacion.getArgument(0);
+      registro.setId(99L);
+      return registro;
+    });
+  }
 
   private DonacionCreateDTO createDTOHumano() {
     return new DonacionCreateDTO(
