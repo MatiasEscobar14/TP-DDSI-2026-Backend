@@ -13,9 +13,11 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficia
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IEntidadBeneficiariaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {

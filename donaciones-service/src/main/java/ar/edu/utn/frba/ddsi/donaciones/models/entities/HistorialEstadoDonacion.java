@@ -10,12 +10,8 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity
-@Table(name = "historial_estado_donacion")
+@Embeddable
 public class HistorialEstadoDonacion {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
   @Enumerated(EnumType.STRING)
   private EstadoDonacion estadoAnterior;
   @Enumerated(EnumType.STRING)
@@ -27,4 +23,5 @@ public class HistorialEstadoDonacion {
   //TODO: ESTO SE DEBE REFACTORIZAR PARA QUE SEA EL USERID/USERNAME
   @Column(name = "usuario_responsable", nullable = true)
   private String usuarioResponsable;
+
 }

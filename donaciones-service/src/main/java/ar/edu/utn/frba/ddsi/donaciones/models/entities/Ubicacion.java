@@ -16,16 +16,16 @@ public class Ubicacion {
     private Long id;
     @Column(name = "pais", nullable = false)
     private String pais;
-    @Transient
+    @Column(name = "provincia", nullable = false)
     private String provincia;
-    @Transient
+    @Column
     private String ciudad;
-    @Column(name = "codigo_postal", nullable = false)
+    @Column(name = "codigo_postal")
     private String codigoPostal;
-    @Column(name = "direccion", nullable = false)
+    @Column(name = "direccion")
     private String direccion;
-    @Transient
+    @Column(name = "latitud")
     private String latitud;
-    @Transient
+    @Column(name = "longitud")
     private String longitud;
 }

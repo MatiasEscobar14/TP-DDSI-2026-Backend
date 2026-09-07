@@ -26,13 +26,12 @@ public class EntidadBeneficiaria {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "ubicacion_id", referencedColumnName = "id")
     private Ubicacion ubicacion;
-    @Column(name = "contactos_representantes", nullable = false)
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "entidad_contactos", joinColumns = @JoinColumn(name = "entidad_beneficiaria_id"))
     private List<Contacto> contactosRepresentantes = new ArrayList<>();
     @OneToMany(mappedBy = "entidadBeneficiaria")
-    @JoinColumn(name = "necesidades")
     private List<Necesidad> necesidades = new ArrayList<>();
-    @OneToMany(mappedBy = "entidadBeneficiaria")
-    @JoinColumn(name = "donaciones_Recibidas")
+    @OneToMany(mappedBy = "entidadAsignada")
     private List<Donacion> donacionesRecibidas = new ArrayList<>();
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;

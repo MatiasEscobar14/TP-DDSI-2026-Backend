@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ISubCategoriaRepository extends JpaRepository<SubCategoria,Long> {
-  /*SubCategoria save(SubCategoria subCategoria);
-  Optional<SubCategoria> findById(Long id);
-  List<SubCategoria> findAll();
-  void delete(SubCategoria subCategoria);
-  boolean existsById(Long id);
-  boolean existsByNombre(String nombre);*/
+
+  boolean existsByNombre(String nombre);
 }

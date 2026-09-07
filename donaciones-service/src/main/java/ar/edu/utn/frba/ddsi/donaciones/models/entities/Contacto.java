@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
-import ar.edu.utn.frba.ddsi.common.Persona;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,15 +10,8 @@ import jakarta.persistence.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity
-@Table(name="contacto")
+@Embeddable
 public class Contacto {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne
-    @JoinColumn(name = "persona_id", referencedColumnName = "id")
-    private Persona persona;
     @Column(name = "detalle", nullable = false)
     private String detalle;
     @Enumerated(EnumType.STRING)

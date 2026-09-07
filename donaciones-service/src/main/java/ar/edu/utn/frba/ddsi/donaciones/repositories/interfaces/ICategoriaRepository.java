@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ICategoriaRepository extends JpaRepository<Categoria,Long> {
-  /*Categoria save(Categoria categoria);
-  Optional<Categoria> findById(Long id);
-  List<Categoria> findAll();
-  void delete(Categoria categoria);
   boolean existsById(Long id);
-  boolean existsByNombre(String nombre);*/
+  boolean existsByNombre(String nombre);
 }

@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import lombok.NoArgsConstructor;
 import jakarta.persistence.*;
 @Data
@@ -20,11 +22,13 @@ public class Necesidad {
     private String descripcion;
     @Enumerated(EnumType.STRING)
     private TipoNecesidad tipoNecesidad;
-    @Transient
-    private Boolean completada;
+    @Column(name = "completada", nullable = false)
+    private Boolean completada = false;
     @Column(name = "cantidad_requerida", nullable = false)
     private Integer cantidadRequerida;
     @ManyToOne
     @JoinColumn(name = "entidad_beneficiaria_id", referencedColumnName = "id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private EntidadBeneficiaria entidadBeneficiaria;
 }
