@@ -241,14 +241,14 @@ public class EventoService implements IEventoService {
                 .collect(Collectors.toList());
 
         Contacto contactoPredeterminado = contactos.stream()
-                .filter(Contacto::predeterminado)
+                .filter(Contacto::getPredeterminado)
                 .findFirst()
                 .orElse(contactos.getFirst());
 
         Destinatario destinatario = new Destinatario(nombre, contactos);
-        MedioNotificacion medio = mapearMedio(contactoPredeterminado.medio());
+        MedioNotificacion medio = mapearMedio(contactoPredeterminado.getMedio());
 
-        Notificacion notificacion = new Notificacion(destinatario, contactoPredeterminado.contacto(), asunto, mensaje, medio);
+        Notificacion notificacion = new Notificacion(destinatario, contactoPredeterminado.getContacto(), asunto, mensaje, medio);
         notificacion = this.notificacionRepository.save(notificacion);
 
         this.procesarEnvio(notificacion);
@@ -301,21 +301,21 @@ public class EventoService implements IEventoService {
         notificacion.setIntentadoAlternativo(true);
         this.notificacionRepository.save(notificacion);
 
-        Optional<Contacto> contactoAlternativo = notificacion.getDestinatario().contactos().stream()
-                .filter(c -> !c.contacto().equals(notificacion.getContactoDestino()))
+        Optional<Contacto> contactoAlternativo = notificacion.getDestinatario().getContactos().stream()
+                .filter(c -> !c.getContacto().equals(notificacion.getContactoDestino()))
                 .findFirst();
 
         if (contactoAlternativo.isPresent()) {
             Contacto alt = contactoAlternativo.get();
             Notificacion nuevaNotificacion = new Notificacion(
                     notificacion.getDestinatario(),
-                    alt.contacto(),
+                    alt.getContacto(),
                     notificacion.getAsunto(),
                     notificacion.getMensaje(),
-                    mapearMedio(alt.medio())
+                    mapearMedio(alt.getMedio())
             );
             
-            notificacion.cambiarEstado(TipoEstadoNotificacion.FALLIDA, "Reintento por medio alternativo iniciado: " + alt.medio());
+            notificacion.cambiarEstado(TipoEstadoNotificacion.FALLIDA, "Reintento por medio alternativo iniciado: " + alt.getMedio());
             this.notificacionRepository.save(notificacion);
             
             this.notificacionRepository.save(nuevaNotificacion);
