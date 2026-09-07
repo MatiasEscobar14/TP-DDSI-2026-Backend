@@ -11,24 +11,23 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.impl.DonacionRepositoryInMemory;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.validators.EstadoDonacionValidator;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class DonacionService implements IDonacionService {
 
-  private final DonacionRepositoryInMemory repository;
   private final IDonacionRepository donacionRepository;
   private final IDonacionMapper mapper;
   private final IPersonaHumanaRepository humanaRepository;
@@ -40,7 +39,7 @@ public class DonacionService implements IDonacionService {
 
   @Override
   public List<DonacionDTO> obtenerTodas() {
-    return repository.findAll()
+    return donacionRepository.findAll()
         .stream()
         .map(mapper::toDTO)
         .toList();
@@ -130,7 +129,7 @@ public class DonacionService implements IDonacionService {
 
     donacion.setFechaUltimaModificacion(fechaOperacion);
 
-    repository.save(donacion);
+    donacionRepository.save(donacion);
     return mapper.toDTO(donacion);
   }
 
@@ -142,7 +141,7 @@ public class DonacionService implements IDonacionService {
       throw new BusinessException("Solo pueden eliminarse donaciones en depósito");
     }
 
-    repository.delete(donacion);
+    donacionRepository.delete(donacion);
   }
 
   @Override
@@ -169,13 +168,13 @@ public class DonacionService implements IDonacionService {
     donacion.setEstado(nuevoEstado);
     donacion.setFechaUltimaModificacion(fechaOperacion);
 
-    repository.save(donacion);
+    donacionRepository.save(donacion);
 
     return mapper.toDTO(donacion);
   }
 
   private Donacion getDonacionOrThrow(Long id) {
-    return repository.findById(id)
+    return donacionRepository.findById(id)
         .orElseThrow(() ->
             new ResourceNotFoundException("No se encontró donación con id " + id));
   }

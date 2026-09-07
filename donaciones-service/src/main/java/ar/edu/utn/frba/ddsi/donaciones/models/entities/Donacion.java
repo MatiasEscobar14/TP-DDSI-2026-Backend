@@ -4,6 +4,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -19,26 +21,31 @@ public class Donacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Transient
+    @OneToMany(mappedBy = "donacion", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Bien> bienes;
     @ManyToOne
     @JoinColumn(name = "subcategoria_id", referencedColumnName = "id", nullable = false)
     private SubCategoria subCategoria;
     @Column(name = "descripcion", nullable = false)
     private String descripcion;
-    @Transient
+    @ManyToOne
     private PersonaHumana donanteHumano;
-    @Transient
+    @ManyToOne
     private PersonaJuridica donanteJuridico;
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "entidad_beneficiaria_id", referencedColumnName = "id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private EntidadBeneficiaria entidadAsignada;
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
     @Column(name = "ultima_fecha_modificacion", nullable = false)
     private LocalDateTime fechaUltimaModificacion;
-    @Transient
+    @Enumerated(EnumType.STRING)
     private EstadoDonacion estado;
-    @Transient
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "historial_estados_donacion", joinColumns = @JoinColumn(name = "donacion_id"))
+    @OrderColumn
     private List<HistorialEstadoDonacion> historialEstados = new ArrayList<>();
 
     public void asignar(EntidadBeneficiaria entidadAsignada) {

@@ -10,18 +10,32 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.*;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
+@Table(name = "entidad_beneficiaria")
 public class EntidadBeneficiaria {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "nombre", nullable = false)
     private String razonSocial;
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "ubicacion_id", referencedColumnName = "id")
     private Ubicacion ubicacion;
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "entidad_contactos", joinColumns = @JoinColumn(name = "entidad_beneficiaria_id"))
     private List<Contacto> contactosRepresentantes = new ArrayList<>();
+    @OneToMany(mappedBy = "entidadBeneficiaria")
     private List<Necesidad> necesidades = new ArrayList<>();
+    @OneToMany(mappedBy = "entidadAsignada")
     private List<Donacion> donacionesRecibidas = new ArrayList<>();
+    @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
+    @Column(name = "ultima_fecha_modificacion", nullable = false)
     private LocalDateTime fechaUltimaModificacion;
 
     public List<Necesidad> getNecesidadesCompletadas(){

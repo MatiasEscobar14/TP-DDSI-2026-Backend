@@ -6,14 +6,20 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import jakarta.persistence.*;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Embeddable
 public class Representante {
+    @Column(name = "nombre", nullable = false)
     private String nombre;
+    @Column(name = "apellido", nullable = false)
     private String apellido;
+    @Column(name = "cargo", nullable = false)
     private String cargo;
+    @Column(name = "telefono", nullable = false)
     private String telefono;
     //TODO: DEFINIR SI UN REPRESENTANTE PUEDE ESTAR EN MAS DE UNA ENTIDAD
     //private List<PersonaJuridica> personaJuridicas;

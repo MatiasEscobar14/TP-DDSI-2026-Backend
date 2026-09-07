@@ -1,15 +1,12 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 import java.util.Optional;
 
-public interface IPersonaHumanaRepository {
+public interface IPersonaHumanaRepository extends JpaRepository<PersonaHumana,Long> {
 
-  PersonaHumana save(PersonaHumana humana);
-  Optional<PersonaHumana> findById(Long id);
-  List<PersonaHumana> findAll();
-  void delete(PersonaHumana persona);
-  boolean existsById(Long id);
   Optional<PersonaHumana> findByNroDocumento(String nroDocumento);
 }

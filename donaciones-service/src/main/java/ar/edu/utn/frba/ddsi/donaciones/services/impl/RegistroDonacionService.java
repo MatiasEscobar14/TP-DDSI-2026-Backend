@@ -8,9 +8,11 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IRegistroDonacion
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IRegistroDonacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class RegistroDonacionService implements IRegistroDonacionService {

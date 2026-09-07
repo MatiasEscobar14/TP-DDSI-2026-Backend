@@ -4,14 +4,19 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
 
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Embeddable
 public class Contacto {
+    @Column(name = "detalle", nullable = false)
     private String detalle;
+    @Enumerated(EnumType.STRING)
     private TipoContacto tipoContacto;
+    @Column(name = "es_predeterminado", nullable = false)
     private Boolean esPredeterminado;
 
     public Contacto(String detalle, TipoContacto tipoContacto){

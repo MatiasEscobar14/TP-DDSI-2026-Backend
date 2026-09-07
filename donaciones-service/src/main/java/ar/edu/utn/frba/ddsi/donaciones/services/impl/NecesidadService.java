@@ -16,9 +16,11 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepo
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.INecesidadService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class NecesidadService implements INecesidadService {

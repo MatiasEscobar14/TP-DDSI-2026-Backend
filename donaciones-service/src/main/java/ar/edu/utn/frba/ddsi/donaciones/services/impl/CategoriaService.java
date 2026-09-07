@@ -7,24 +7,24 @@ import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.ICategoriaMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Categoria;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.impl.CategoriaRepositoryInMemory;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ICategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ICategoriaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class CategoriaService implements ICategoriaService {
 
-  private final CategoriaRepositoryInMemory repository;
   private final ICategoriaRepository categoriaRepository;
   private final ICategoriaMapper mapper;
 
   @Override
   public List<CategoriaDTO> obtenerTodas() {
-    return repository.findAll()
+    return categoriaRepository.findAll()
         .stream()
         .map(mapper::toDTO)
         .toList();
@@ -56,7 +56,7 @@ public class CategoriaService implements ICategoriaService {
 
     mapper.updateCategoria(dto, categoria);
 
-    repository.save(categoria);
+    categoriaRepository.save(categoria);
 
     return mapper.toDTO(categoria);
   }
@@ -66,24 +66,24 @@ public class CategoriaService implements ICategoriaService {
 
     Categoria categoria = getCategoriaOrThrow(id);
 
-    repository.delete(categoria);
+    categoriaRepository.delete(categoria);
   }
 
   private Categoria getCategoriaOrThrow(Long id) {
 
-    return repository.findById(id)
+    return categoriaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró categoría con id " + id));
   }
 
   private void validateNombreUnico(String nombre) {
 
-    if (repository.existsByNombre(nombre)) {
+    if (categoriaRepository.existsByNombre(nombre)) {
       throw new BusinessException("Ya existe una categoría con ese nombre");
     }
   }
 
   private void validateNombreUnicoUpdate(String nombre, Long categoriaId) {
-    repository.findAll()
+    categoriaRepository.findAll()
         .stream()
         .filter(c -> c.getNombre().equalsIgnoreCase(nombre))
         .filter(c -> !c.getId().equals(categoriaId))

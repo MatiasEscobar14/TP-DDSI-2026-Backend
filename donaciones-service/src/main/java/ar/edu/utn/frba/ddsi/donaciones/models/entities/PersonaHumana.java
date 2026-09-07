@@ -10,20 +10,37 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.*;
+
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Entity
+@Table(name = "persona_humana")
 public class PersonaHumana {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "nombre", nullable = false)
     private String nombre;
+    @Column(name = "apellido", nullable = false)
     private String apellido;
+    @Column(name = "fecha_de_nacimiento", nullable = false)
     private LocalDate fechaDeNacimiento;
+    @Enumerated(EnumType.STRING)
     private TipoDoc tipoDocumento;
+    @Column(name = "nro_documento", nullable = false)
     private String nroDocumento;
+    @Enumerated(EnumType.STRING)
     private Genero genero;
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "ubicacion_id", referencedColumnName = "id")
     private Ubicacion ubicacion;
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "persona_humana_contactos", joinColumns = @JoinColumn(name = "persona_humana_id"))
     private List<Contacto> contactos = new ArrayList<>();
+    @Column(name = "fecha_Ult_Interaccion")
     private LocalDateTime fechaUltimaInteraccion;
 
     public PersonaHumana(String nombre,
