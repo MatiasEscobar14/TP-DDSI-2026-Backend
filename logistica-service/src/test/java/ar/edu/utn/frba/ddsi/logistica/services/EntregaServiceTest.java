@@ -33,7 +33,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Optional;
-
 @ExtendWith(MockitoExtension.class)
 public class EntregaServiceTest {
 
@@ -52,7 +51,7 @@ public class EntregaServiceTest {
   @InjectMocks
   private EntregaService service;
 
-  //METODO PARA PODER TESTEAR LAS ENTREGAS YA QUE NO ESTA IMPLEMENTADA LA CREACION DE ENTREGAS (PENDIENTE COMPONENTE EXTERNO)
+  // MÉTODO PARA PODER TESTEAR LAS ENTREGAS
   private Entrega crearEntregaEnTraslado() {
 
     Donacion donacion = new Donacion();
@@ -70,11 +69,12 @@ public class EntregaServiceTest {
     donacion.setEntidadDestino(entidad);
 
     Camion camion = new Camion();
-    camion.setIdCamion(1L);
+    camion.setId("1"); // Actualizado a String acorde a Camion
 
     Entrega entrega = new Entrega();
+    entrega.setId("1");
 
-    entrega.iniciarTraslado(camion,"Chofer");
+    entrega.iniciarTraslado(camion, "Chofer");
 
     entrega.setDonacion(donacion);
 
@@ -96,12 +96,13 @@ public class EntregaServiceTest {
   void obtenerPorId() {
 
     Entrega entrega = new Entrega();
+    entrega.setId("1");
 
-    when(repository.findById(1L)).thenReturn(Optional.of(entrega));
+    when(repository.findById("1")).thenReturn(Optional.of(entrega)); // Cambiado a String
 
     when(mapper.toDTO(entrega)).thenReturn(mock(EntregaDTO.class));
 
-    assertNotNull(service.obtenerPorId(1L));
+    assertNotNull(service.obtenerPorId("1")); // Cambiado a String
   }
 
   @Test
@@ -113,14 +114,14 @@ public class EntregaServiceTest {
 
     Foto foto = new Foto();
 
-    when(repository.findById(1L)).thenReturn(Optional.of(entrega));
+    when(repository.findById("1")).thenReturn(Optional.of(entrega)); // Cambiado a String
 
     when(fileStorageService.guardarFotos(List.of(archivo)))
-        .thenReturn(List.of(foto));
+            .thenReturn(List.of(foto));
 
     when(mapper.toDTO(entrega)).thenReturn(mock(EntregaDTO.class));
 
-    service.confirmarRecepcion(1L, List.of(archivo), "Entidad");
+    service.confirmarRecepcion("1", List.of(archivo), "Entidad"); // Cambiado a String
 
     assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
 
@@ -138,11 +139,11 @@ public class EntregaServiceTest {
 
     NoRecibidaDTO dto = new NoRecibidaDTO("No estaba abierta", "Entidad");
 
-    when(repository.findById(1L)).thenReturn(Optional.of(entrega));
+    when(repository.findById("1")).thenReturn(Optional.of(entrega)); // Cambiado a String
 
     when(mapper.toDTO(entrega)).thenReturn(mock(EntregaDTO.class));
 
-    service.marcarNoRecibida(1L,dto);
+    service.marcarNoRecibida("1", dto); // Cambiado a String
 
     assertEquals(EstadoEntrega.NO_RECIBIDA, entrega.getEstado());
 
@@ -158,13 +159,13 @@ public class EntregaServiceTest {
 
     VolverPendienteDTO dtoVolverPendiente = new VolverPendienteDTO("Volvió", "Admin");
 
-    when(repository.findById(1L)).thenReturn(Optional.of(entrega));
+    when(repository.findById("1")).thenReturn(Optional.of(entrega)); // Cambiado a String
 
     when(mapper.toDTO(entrega)).thenReturn(mock(EntregaDTO.class));
 
-    service.marcarNoRecibida(1L,dtoNoRecibida);
+    service.marcarNoRecibida("1", dtoNoRecibida); // Cambiado a String
 
-    service.volverAPendiente(1L,dtoVolverPendiente);
+    service.volverAPendiente("1", dtoVolverPendiente); // Cambiado a String
 
     assertEquals(EstadoEntrega.PENDIENTE, entrega.getEstado());
 
@@ -174,20 +175,21 @@ public class EntregaServiceTest {
   @Test
   void entregaInexistente() {
 
-    when(repository.findById(99L)).thenReturn(Optional.empty());
+    when(repository.findById("99")).thenReturn(Optional.empty()); // Cambiado a String
 
-    assertThrows(ResourceNotFoundException.class, () -> service.obtenerPorId(99L));
+    assertThrows(ResourceNotFoundException.class, () -> service.obtenerPorId("99")); // Cambiado a String
   }
 
   @Test
   void confirmarRecepcionConEstadoInvalido() {
 
     Entrega entrega = new Entrega();
+    entrega.setId("1");
 
     MultipartFile archivo = mock(MultipartFile.class);
 
-    when(repository.findById(1L)).thenReturn(Optional.of(entrega));
+    when(repository.findById("1")).thenReturn(Optional.of(entrega)); // Cambiado a String
 
-    assertThrows(BusinessException.class, () -> service.confirmarRecepcion(1L, List.of(archivo),"Entidad"));
+    assertThrows(BusinessException.class, () -> service.confirmarRecepcion("1", List.of(archivo), "Entidad")); // Cambiado a String
   }
 }

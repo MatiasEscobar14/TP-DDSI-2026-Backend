@@ -5,6 +5,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface IEntregaRepository extends MongoRepository<Entrega, Long> {
+public interface IEntregaRepository extends MongoRepository<Entrega, String> {
 
 }

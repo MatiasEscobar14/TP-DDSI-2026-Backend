@@ -18,7 +18,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.List;
-
 @Component
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
@@ -82,18 +81,16 @@ public class DataSeeder implements CommandLineRunner {
     donacion.setDonante(donante);
     donacion.setEntidadDestino(entidad);
 
-    // ENTREGA
 
     Entrega entrega = new Entrega();
     entrega.setDonacion(donacion);
 
     entregaRepository.save(entrega);
 
-    // RUTA
 
     Ruta ruta = new Ruta(camion);
     ruta.setCamionAsignado(camion);
-    ruta.setEntregas(List.of(entrega));
+    ruta.setEntregaIds(List.of(entrega.getId()));
     ruta.setFechaPlanificacion(LocalDateTime.now());
     ruta.setEnCurso(false);
 

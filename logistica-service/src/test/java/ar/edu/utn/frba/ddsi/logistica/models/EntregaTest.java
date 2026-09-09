@@ -23,7 +23,6 @@ public class EntregaTest {
   void setUp() {
     entrega = new Entrega();
     camion = new Camion();
-    camion.setIdCamion(1L);
     camion.setPatente("ABC123");
   }
 

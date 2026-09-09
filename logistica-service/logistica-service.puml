@@ -1,48 +1,51 @@
 @startuml
 class Camion <<Document>> {
-    - idCamion : Long
+    - id : String
+    - codigo : String
     - patente : String
     - capacidadVolumen : Integer
     - altura : Integer
     - capacidadCarga : Integer
     - estaEnDeposito : Boolean
+    - ubicacionActual : UbicacionCamion
 }
 
 class Ruta <<Document>>{
-    - idRuta : Long
+    - id : String
     - camionAsignado : Camion
     - entregas : List<Entrega>
     - fechaPlanificacion : LocalDateTime
     - enCurso : Boolean
     + inicarRuta(String usuarioResponsable)
-
 }
-class Entrega{
-    -idEntrega: Long
-    -donacion: Donacion
-    -estado: EstadoEntrega
-    -fotos: List<Foto>
-    -camionResponsable: Camion
-    -fechaInicioTraslado: LocalDateTime
-    -fechaEntrega: LocalDateTime
-    -historialEstados: List<HistorialEstadoEntrega>
 
-    + iniciarTraslado(camion, usuarioResponsable)
-    + confirmarRecepcion(fotos, usuarioResponsable)
-    + marcarNoRecibida(observacion, usuarioResponsable)
-    + volverAPendiente(observacion, usuarioResponsable)
+class Entrega <<Document>>{
+    - id : String
+    - idDonacion : Long
+    - donacion : Donacion
+    - estado : EstadoEntrega
+    - fotos : List<Foto>
+    - camionResponsable : Camion
+    - fechaInicioTraslado : LocalDateTime
+    - fechaEntrega : LocalDateTime
+    - historialEstados : List<HistorialEstadoEntrega>
+
+    + iniciarTraslado(Camion camion, String usuarioResponsable)
+    + confirmarRecepcion(List<Foto> fotos, String usuarioResponsable)
+    + marcarNoRecibida(String observacion, String usuarioResponsable)
+    + volverAPendiente(String observacion, String usuarioResponsable)
     - registrarCambioEstado()
     - validarCambioEstado(EstadoEntrega nuevoEstado)
     - validarFotos(List<Foto> fotos)
 }
 
 class HistorialEstadoEntrega{
-    - estadoAnterior: EstadoEntrega
-    - estadoNuevo: EstadoEntrega
-    - fechaCambio: LocalDateTime
-    - observacion: String
-    - usuarioResponsable: String
-    - camionResponsable: Camion
+    - estadoAnterior : EstadoEntrega
+    - estadoNuevo : EstadoEntrega
+    - fechaCambio : LocalDateTime
+    - observacion : String
+    - usuarioResponsable : String
+    - camionResponsable : Camion
 }
 
 enum EstadoEntrega{
@@ -61,6 +64,7 @@ enum EstadoDonacion {
     ENTREGA_FALLIDA
     VENCIDA
 }
+
 class Foto{
      - path : String
      - descripcion : String
@@ -68,6 +72,7 @@ class Foto{
      - extension : String
      - fechaDeCarga : LocalDateTime
 }
+
 class Bien{
     - descripcion : String
     - cantidad : Integer
@@ -81,28 +86,31 @@ enum Unidad {
 }
 
 class EntidadBeneficiaria{
-    - razonSocial: String
+    - razonSocial : String
     - ubicacion : Ubicacion
     - contacto : List<Contacto>
 }
+
 class Ubicacion{
     - direccion : String
     - latitud : String
     - longitud : String
 }
+
 class Donante{
     - idDonante : Long
     - nombre : String
     - contacto : List<Contacto>
 }
+
 class Donacion{
     - idDonacion : Long
-    - bienes : List <Bien>
+    - bienes : List<Bien>
     - entidadDestino : EntidadBeneficiaria
     - estado : EstadoDonacion
     - donante : Donante
-
 }
+
 class Contacto {
     - tipoContacto : TipoContacto
     - detalle : String
@@ -114,29 +122,30 @@ enum TipoContacto {
     SMS
     WHATSAPP
 }
+
 interface IGeneradorRutas{
-    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
+    + planificar(donaciones : List<Donacion>, camiones : List<Camion>) : List<Ruta>
 }
+
 class AdapterGeneradorRutas{
     - adaptadoGenerador : AdaptadoGenerador
-    + planificar(donaciones List<Donacion>, camiones List<Camion>) : List<Ruta>
+    + planificar(donaciones : List<Donacion>, camiones : List<Camion>) : List<Ruta>
 }
+
 class AdaptadoGenerador{
-    - apiExterna :String
+    - apiExterna : String
     + generarRuta()
 }
+
 ' --- RELACIONES ---
 
-' MongoDB: Embebidos (Composición)
-Ruta "1" *-- "1..*" Entrega : "embebido"
+Ruta *-- "0..*" Entrega : "embebido / rel"
 Entrega *-- "0..*" HistorialEstadoEntrega : "embebido"
 Entrega *-- "0..*" Foto : "embebido"
 
-' MongoDB: Referencias cruzadas / Subdocumentos
-Ruta --> Camion : "referencia / proyección"
+Ruta --> Camion : "referencia"
 Entrega --> Donacion : "referencia por idDonacion"
 
-' Relaciones internas de objetos
 Entrega --> EstadoEntrega
 Bien --> Unidad
 
@@ -152,7 +161,6 @@ Donacion *-- "1..*" Bien
 
 Contacto --> TipoContacto
 
-' Patrón Adapter
 IGeneradorRutas ..> Ruta : <<use>>
 IGeneradorRutas <|.. AdapterGeneradorRutas
 AdapterGeneradorRutas --> AdaptadoGenerador

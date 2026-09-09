@@ -24,8 +24,8 @@ public class LogisticaService implements ILogisticaService {
     }
 
     @Override
-    public void recibirUbicacion(String camionId, UbicacionInputDTO ubicacion) { // Cambiado a String
-        Camion camion = camionRepo.findById(camionId) // Ahora funciona perfecto con el findById de Mongo
+    public void recibirUbicacion(String camionId, UbicacionInputDTO ubicacion) {
+        Camion camion = camionRepo.findById(camionId)
                 .orElseThrow(() -> new RuntimeException("No se encontró el camión con ID: " + camionId));
 
         UbicacionCamion ubicacionActual = new UbicacionCamion(
@@ -37,7 +37,7 @@ public class LogisticaService implements ILogisticaService {
         camionRepo.save(camion);
 
         UbicacionCamionDTO mensaje = new UbicacionCamionDTO(
-                camionId, // Pasa el String del ID al DTO del mensaje
+                camionId,
                 ubicacionActual.getDireccion(),
                 ubicacionActual.getLatitud(),
                 ubicacionActual.getLongitud(),

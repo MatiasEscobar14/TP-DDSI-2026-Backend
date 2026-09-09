@@ -8,6 +8,37 @@
     "capacidadCarga": "Integer",
     "estaEnDeposito": "Boolean"
   },
+  "COLECCION_entregas": {
+    "_id": "ObjectId (PK)",
+    "idDonacion": "Long (Ref -> Servicio Donaciones)",
+    "estado": "String (EN_TRASLADO | ENTREGADA | NO_RECIBIDA | PENDIENTE)",
+    "fechaInicioTraslado": "ISODate",
+    "fechaEntrega": "ISODate",
+    "ubicacionDestino": {
+      "razonSocial": "String",
+      "direccion": "String",
+      "latitud": "String",
+      "longitud": "String"
+    },
+    "fotos": [
+      {
+        "path": "String",
+        "descripcion": "String",
+        "tamanio": "String",
+        "extension": "String",
+        "fechaDeCarga": "ISODate"
+      }
+    ],
+    "historialEstados": [
+      {
+        "estadoAnterior": "String",
+        "estadoNuevo": "String",
+        "fechaCambio": "ISODate",
+        "observacion": "String",
+        "usuarioResponsable": "String"
+      }
+    ]
+  },
   "COLECCION_rutas_entrega": {
     "_id": "ObjectId (PK)",
     "fechaPlanificacion": "ISODate",
@@ -16,37 +47,8 @@
       "patente": "String",
       "capacidadCarga": "Integer"
     },
-    "entregas": [
-      {
-        "idDonacion": "Long (Ref -> Servicio Donaciones)",
-        "estado": "String (EN_TRASLADO | ENTREGADA | NO_RECIBIDA | PENDIENTE)",
-        "fechaInicioTraslado": "ISODate",
-        "fechaEntrega": "ISODate",
-        "ubicacionDestino": {
-          "razonSocial": "String",
-          "direccion": "String",
-          "latitud": "String",
-          "longitud": "String"
-        },
-        "fotos": [
-          {
-            "path": "String",
-            "descripcion": "String",
-            "tamanio": "String",
-            "extension": "String",
-            "fechaDeCarga": "ISODate"
-          }
-        ],
-        "historialEstados": [
-          {
-            "estadoAnterior": "String",
-            "estadoNuevo": "String",
-            "fechaCambio": "ISODate",
-            "observacion": "String",
-            "usuarioResponsable": "String"
-          }
-        ]
-      }
+    "entregaIds": [
+      "ObjectId (Ref -> COLECCION_entregas)"
     ]
   }
 }

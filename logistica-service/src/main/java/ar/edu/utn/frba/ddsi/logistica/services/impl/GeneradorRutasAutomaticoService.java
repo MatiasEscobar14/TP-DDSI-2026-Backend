@@ -21,7 +21,6 @@ import org.springframework.web.client.RestTemplate;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
 @Service
 @RequiredArgsConstructor
 public class GeneradorRutasAutomaticoService implements IGeneradorRutasAutomaticoService {
@@ -70,7 +69,7 @@ public class GeneradorRutasAutomaticoService implements IGeneradorRutasAutomatic
 
         List<DeliveryDTO> deliveries = buscarEntregasPendientes()
                 .stream()
-                .filter(this::validarEntregaConCapacidadCamion) // <-- FILTRO DE CAPACIDAD DE CARGA
+                .filter(this::validarEntregaConCapacidadCamion)
                 .map(this::mapearADeliveryDTO)
                 .toList();
 
@@ -135,7 +134,7 @@ public class GeneradorRutasAutomaticoService implements IGeneradorRutasAutomatic
         }
 
         return new DeliveryDTO(
-                "DEL-" + e.getIdEntrega(),
+                "DEL-" + e.getId(),
                 lat,
                 lon,
                 direccion,

@@ -30,7 +30,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class EntregaService implements IEntregaService {
@@ -43,18 +42,18 @@ public class EntregaService implements IEntregaService {
   @Override
   public List<EntregaDTO> obtenerTodas() {
     return repository.findAll()
-        .stream()
-        .map(mapper::toDTO)
-        .toList();
+            .stream()
+            .map(mapper::toDTO)
+            .toList();
   }
 
   @Override
-  public EntregaDTO obtenerPorId(Long id) {
+  public EntregaDTO obtenerPorId(String id) {
     return mapper.toDTO(getEntregaOrThrow(id));
   }
 
   @Override
-  public EntregaDTO confirmarRecepcion(Long id, List<MultipartFile> fotos, String usuarioResponsable) {
+  public EntregaDTO confirmarRecepcion(String id, List<MultipartFile> fotos, String usuarioResponsable) {
 
     Entrega entrega = getEntregaOrThrow(id);
 
@@ -93,7 +92,7 @@ public class EntregaService implements IEntregaService {
     ComprobanteEntregaDTO comprobante = new ComprobanteEntregaDTO(
             entrega.getFechaEntrega(),
             entrega.getCamionResponsable() == null ? null : new CamionDTO(
-                    entrega.getCamionResponsable().getId(), // <-- Cambiado de getIdCamion() a getId()
+                    entrega.getCamionResponsable().getId(),
                     entrega.getCamionResponsable().getPatente()
             )
     );
@@ -102,7 +101,7 @@ public class EntregaService implements IEntregaService {
   }
 
   @Override
-  public EntregaDTO marcarNoRecibida(Long id, NoRecibidaDTO dto) {
+  public EntregaDTO marcarNoRecibida(String id, NoRecibidaDTO dto) {
     Entrega entrega = getEntregaOrThrow(id);
 
     validarTransicion(entrega, EstadoEntrega.NO_RECIBIDA);
@@ -121,31 +120,31 @@ public class EntregaService implements IEntregaService {
   private EntregaFallidaEvent toEntregaFallidaEvent(Entrega entrega) {
     Donante d = entrega.getDonacion().getDonante();
     DonanteEvent donanteEvent = new DonanteEvent(
-        d.getNombre(),
-        d.getContactos() == null ? List.of() : d.getContactos().stream()
-            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-            .toList()
+            d.getNombre(),
+            d.getContactos() == null ? List.of() : d.getContactos().stream()
+                                                   .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                   .toList()
     );
 
     EntidadBeneficiaria e = entrega.getDonacion().getEntidadDestino();
     EntidadEvent entidadEvent = new EntidadEvent(
-        e.getRazonSocial(),
-        e.getContacto() == null ? List.of() : e.getContacto().stream()
-            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-            .toList()
+            e.getRazonSocial(),
+            e.getContacto() == null ? List.of() : e.getContacto().stream()
+                                                  .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                  .toList()
     );
 
     String motivo = entrega.getHistorialEstados().stream()
-        .filter(h -> h.getEstadoNuevo() == EstadoEntrega.NO_RECIBIDA)
-        .map(HistorialEstadoEntrega::getObservacion)
-        .reduce((first, second) -> second)
-        .orElse(null);
+            .filter(h -> h.getEstadoNuevo() == EstadoEntrega.NO_RECIBIDA)
+            .map(HistorialEstadoEntrega::getObservacion)
+            .reduce((first, second) -> second)
+            .orElse(null);
 
     return new EntregaFallidaEvent(donanteEvent, entidadEvent, motivo);
   }
 
   @Override
-  public EntregaDTO volverAPendiente(Long id, VolverPendienteDTO dto) {
+  public EntregaDTO volverAPendiente(String id, VolverPendienteDTO dto) {
     Entrega entrega = getEntregaOrThrow(id);
 
     validarTransicion(entrega, EstadoEntrega.PENDIENTE);
@@ -159,15 +158,13 @@ public class EntregaService implements IEntregaService {
     return mapper.toDTO(entrega);
   }
 
-  private Entrega getEntregaOrThrow(Long id) {
-
+  private Entrega getEntregaOrThrow(String id) {
     return repository.findById(id)
-        .orElseThrow(() ->
-            new ResourceNotFoundException("No se encontró la entrega con id " + id));
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("No se encontró la entrega con id " + id));
   }
 
   private void validarTransicion(Entrega entrega, EstadoEntrega nuevo) {
-
     boolean valido = EstadoEntregaValidator.esTransicionValida(entrega.getEstado(), nuevo);
 
     if (!valido) {
@@ -175,26 +172,15 @@ public class EntregaService implements IEntregaService {
     }
   }
 
-  //SINCRONIZA EL ESTADO DE LA DONACION, LOCALMENTE A NIVEL SERVICIO
   private void sincronizarEstadoDonacion(Entrega entrega) {
-
     Donacion donacion = entrega.getDonacion();
+    if (donacion == null) return;
 
     switch (entrega.getEstado()) {
-
-      case EN_TRASLADO ->
-          donacion.setEstado(EstadoDonacion.EN_TRASLADO);
-
-      case ENTREGADA ->
-          donacion.setEstado(EstadoDonacion.ENTREGADA);
-
-      case NO_RECIBIDA ->
-          donacion.setEstado(EstadoDonacion.ENTREGA_FALLIDA);
-
-      case PENDIENTE ->
-          donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
+      case EN_TRASLADO -> donacion.setEstado(EstadoDonacion.EN_TRASLADO);
+      case ENTREGADA -> donacion.setEstado(EstadoDonacion.ENTREGADA);
+      case NO_RECIBIDA -> donacion.setEstado(EstadoDonacion.ENTREGA_FALLIDA);
+      case PENDIENTE -> donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
     }
   }
 }
-
-

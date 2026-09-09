@@ -12,7 +12,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import java.util.List;
-
 public class RutaMapperTest {
 
   private final IRutaMapper mapper = Mappers.getMapper(IRutaMapper.class);
@@ -22,11 +21,11 @@ public class RutaMapperTest {
   void rutaToDTO() {
 
     Camion camion = new Camion();
-    camion.setIdCamion(1L);
+    camion.setId("1");
     camion.setPatente("ABC123");
 
     Ruta ruta = new Ruta(camion);
-    ruta.setIdRuta(10L);
+    ruta.setId("10");
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of());
     ruta.setEnCurso(true);
@@ -34,7 +33,7 @@ public class RutaMapperTest {
     RutaDTO dto = mapper.toDTO(ruta);
 
     assertNotNull(dto);
-    assertEquals(10L, dto.id());
+    assertEquals("10", dto.id());
     assertEquals("ABC123", dto.camionPatente());
     assertTrue(dto.enCurso());
     assertTrue(dto.entregas().isEmpty());
@@ -44,8 +43,8 @@ public class RutaMapperTest {
   @DisplayName("Mapear RutaCreateDTO a Ruta")
   void toRuta() {
     RutaCreateDTO dto = new RutaCreateDTO(
-        1L,
-        List.of(2L,3L)
+            1L,
+            List.of(2L, 3L)
     );
 
     Ruta ruta = mapper.toRuta(dto);

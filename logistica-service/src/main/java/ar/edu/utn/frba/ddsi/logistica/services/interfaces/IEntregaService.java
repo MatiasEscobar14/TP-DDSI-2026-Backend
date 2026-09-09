@@ -8,8 +8,8 @@ import java.util.List;
 
 public interface IEntregaService {
   List<EntregaDTO> obtenerTodas();
-  EntregaDTO obtenerPorId(Long id);
-  public EntregaDTO confirmarRecepcion(Long id, List<MultipartFile> fotos, String usuarioResponsable);
-  EntregaDTO marcarNoRecibida(Long id, NoRecibidaDTO dto);
-  EntregaDTO volverAPendiente(Long id, VolverPendienteDTO dto);
+  EntregaDTO obtenerPorId(String id);
+  EntregaDTO confirmarRecepcion(String id, List<MultipartFile> fotos, String usuarioResponsable);
+  EntregaDTO marcarNoRecibida(String id, NoRecibidaDTO dto);
+  EntregaDTO volverAPendiente(String id, VolverPendienteDTO dto);
 }

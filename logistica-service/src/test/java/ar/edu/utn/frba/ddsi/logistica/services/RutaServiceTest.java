@@ -46,7 +46,7 @@ public class RutaServiceTest {
   private IEntregaRepository entregaRepository;
 
   @Mock
-  private ICamionRepository camionRepository; // Agregado por si lo usa el servicio
+  private ICamionRepository camionRepository;
 
   @Mock
   private IRutaMapper mapper;
@@ -79,7 +79,7 @@ public class RutaServiceTest {
 
     ruta = new Ruta(camion);
 
-    ruta.setId("1"); // Usamos el ID de tipo String de Mongo
+    ruta.setId("1"); // El ID de la entidad Ruta sigue siendo String (por MongoDB)
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega));
     ruta.setEnCurso(false);
@@ -90,16 +90,16 @@ public class RutaServiceTest {
     IniciarRutaDTO input = new IniciarRutaDTO("Chofer");
 
     RutaDTO output = new RutaDTO(
-            "1", // ID en String si tu DTO lo expone así, o ajustalo de acuerdo a tu DTO
+            1L, // <-- Ajustado a Long para coincidir con el constructor de RutaDTO
             "ABC123",
             List.of(),
             true
     );
 
-    when(repository.findById("1")).thenReturn(Optional.of(ruta)); // Pasamos String
+    when(repository.findById("1")).thenReturn(Optional.of(ruta));
     when(mapper.toDTO(ruta)).thenReturn(output);
 
-    RutaDTO resultado = service.iniciarRuta("1", input); // Pasamos String
+    RutaDTO resultado = service.iniciarRuta("1", input);
 
     assertNotNull(resultado);
     assertTrue(ruta.getEnCurso());
@@ -115,9 +115,9 @@ public class RutaServiceTest {
 
     IniciarRutaDTO input = new IniciarRutaDTO("Chofer");
 
-    when(repository.findById("1")).thenReturn(Optional.of(ruta)); // Pasamos String
+    when(repository.findById("1")).thenReturn(Optional.of(ruta));
 
-    assertThrows(BusinessException.class, () -> service.iniciarRuta("1", input)); // Pasamos String
+    assertThrows(BusinessException.class, () -> service.iniciarRuta("1", input));
 
     verify(repository, never()).save(any());
     verify(entregaRepository, never()).save(any());
@@ -128,10 +128,10 @@ public class RutaServiceTest {
   void iniciarRutaPoneEntregasEnTraslado() {
     IniciarRutaDTO input = new IniciarRutaDTO("Chofer");
 
-    when(repository.findById("1")).thenReturn(Optional.of(ruta)); // Pasamos String
+    when(repository.findById("1")).thenReturn(Optional.of(ruta));
     when(mapper.toDTO(any())).thenReturn(mock(RutaDTO.class));
 
-    service.iniciarRuta("1", input); // Pasamos String
+    service.iniciarRuta("1", input);
 
     assertEquals(EstadoEntrega.EN_TRASLADO, ruta.getEntregas().getFirst().getEstado());
 

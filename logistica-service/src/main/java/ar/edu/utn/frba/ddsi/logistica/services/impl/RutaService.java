@@ -50,7 +50,7 @@ public class RutaService implements IRutaService {
   private final ApplicationEventPublisher eventPublisher;
 
   @Override
-  public RutaDTO iniciarRuta(String id, IniciarRutaDTO dto) { // Cambiado a String
+  public RutaDTO iniciarRuta(String id, IniciarRutaDTO dto) {
     validateInicioRuta(dto);
 
     Ruta ruta = getRutaOrThrow(id);
@@ -102,7 +102,7 @@ public class RutaService implements IRutaService {
   }
 
   @Override
-  public RutaDTO obtenerPorId(String id) { // Cambiado a String
+  public RutaDTO obtenerPorId(String id) {
     return mapper.toDTO(getRutaOrThrow(id));
   }
 

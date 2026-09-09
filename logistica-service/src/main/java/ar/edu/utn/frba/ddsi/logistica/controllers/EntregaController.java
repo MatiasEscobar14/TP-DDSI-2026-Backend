@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
-
 @RestController
 @RequestMapping("/logistica-service/entregas")
 @RequiredArgsConstructor
@@ -30,27 +29,26 @@ public class EntregaController {
   }
 
   @GetMapping("/{id}")
-  EntregaDTO obtenerPorId(@PathVariable Long id) {
+  public EntregaDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
     return service.obtenerPorId(id);
   }
 
   @PutMapping(value = "/{id}/confirmar-recepcion", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public EntregaDTO confirmarRecepcion(
-      @PathVariable Long id,
-      @RequestParam("fotos") List<MultipartFile> fotos,
-      @RequestParam String usuarioResponsable
+          @PathVariable String id, // Cambiado a String
+          @RequestParam("fotos") List<MultipartFile> fotos,
+          @RequestParam String usuarioResponsable
   ) {
     return service.confirmarRecepcion(id, fotos, usuarioResponsable);
   }
 
-
   @PutMapping("/{id}/no-recibida")
-  EntregaDTO marcarNoRecibida(@PathVariable Long id, @Valid @RequestBody NoRecibidaDTO dto) {
+  public EntregaDTO marcarNoRecibida(@PathVariable String id, @Valid @RequestBody NoRecibidaDTO dto) { // Cambiado a String
     return service.marcarNoRecibida(id, dto);
   }
 
   @PutMapping("/{id}/volver-pendiente")
-  EntregaDTO volverAPendiente(@PathVariable Long id, @Valid @RequestBody VolverPendienteDTO dto) {
+  public EntregaDTO volverAPendiente(@PathVariable String id, @Valid @RequestBody VolverPendienteDTO dto) { // Cambiado a String
     return service.volverAPendiente(id, dto);
   }
 

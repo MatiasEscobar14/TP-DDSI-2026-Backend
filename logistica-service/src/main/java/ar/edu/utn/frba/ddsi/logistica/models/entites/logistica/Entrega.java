@@ -4,14 +4,18 @@ import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.validators.EstadoEntregaValidator;
 import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Data
+@Document(collection = "entregas")
 public class Entrega {
-    private Long idEntrega;
+    @Id
+    private String id;
     private Long idDonacion;
     private Donacion donacion;
     private EstadoEntrega estado = EstadoEntrega.PENDIENTE;

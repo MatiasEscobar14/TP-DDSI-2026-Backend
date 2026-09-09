@@ -5,24 +5,25 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 @Data
-@Document(collection = "rutas_entrega")
+@Document(collection = "rutas")
 public class Ruta {
     @Id
     private String id;
     private Camion camionAsignado;
-    private List<Entrega> entregas;
+    private List<Entrega> entregas = new ArrayList<>();
     private LocalDateTime fechaPlanificacion;
     private Boolean enCurso;
 
+    private List<String> entregaIds = new ArrayList<>();
 
     public Ruta(Camion camionAsignado) {
         this.camionAsignado = camionAsignado;
         this.fechaPlanificacion = LocalDateTime.now();
         this.enCurso = false;
     }
-
 
     public void iniciarRuta(String usuarioResponsable) {
         validarInicioRuta();
