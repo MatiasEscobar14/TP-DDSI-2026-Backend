@@ -10,14 +10,17 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface ICamionMapper {
 
-    @Mapping(target = "idCamion", ignore = true)
+    @Mapping(target = "id", ignore = true)
     Camion toEntityFromCreate(CamionCreateDTO dto);
 
-    // Este es para cuando quieras convertir un DTO completo (ej: actualización)
+
+    @Mapping(target = "id", source = "idCamion")
     Camion toEntity(CamionDTO dto);
 
-    // Convierte la Entidad al DTO para el frontend
+
+    @Mapping(target = "idCamion", source = "id")
     CamionDTO toDTO(Camion camion);
 
+    @Mapping(target = "id", ignore = true)
     void updateCamion(CamionDTO dto, @MappingTarget Camion camion);
 }

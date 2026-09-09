@@ -11,7 +11,7 @@ import org.mapstruct.Mapping;
 public interface IEntregaMapper {
 
   @Mapping(target = "idDonacion", source = "donacion.idDonacion")
-  @Mapping(target = "idCamion", source = "camionResponsable.idCamion")
+  @Mapping(target = "idCamion", source = "camionResponsable.id")
   EntregaDTO toDTO(Entrega entrega);
 
   FotoDTO toFotoDTO(Foto foto);
