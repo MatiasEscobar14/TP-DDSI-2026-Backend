@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
 @RestController
 @RequestMapping("/logistica-service/camiones")
 @RequiredArgsConstructor
@@ -23,7 +22,7 @@ public class CamionController {
     }
 
     @GetMapping("/{id}")
-    public CamionDTO obtenerPorId(@PathVariable Long id) {
+    public CamionDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
         return camionService.obtenerPorId(id);
     }
 
@@ -33,7 +32,7 @@ public class CamionController {
     }
 
     @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable Long id) {
+    public void eliminar(@PathVariable String id) { // Cambiado a String
         camionService.eliminar(id);
     }
 }

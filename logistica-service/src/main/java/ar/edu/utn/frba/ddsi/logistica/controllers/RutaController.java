@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
-
 @RestController
 @RequestMapping("/logistica-service/rutas")
 @RequiredArgsConstructor
@@ -29,14 +28,15 @@ public class RutaController {
   }
 
   @GetMapping("/{id}")
-  public RutaDTO obtenerPorId(@PathVariable Long id) {
+  public RutaDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
     return service.obtenerPorId(id);
   }
 
   @PostMapping("/{id}/iniciar")
-  public RutaDTO iniciarRuta(@PathVariable Long id,@RequestBody @Valid IniciarRutaDTO dto) {
+  public RutaDTO iniciarRuta(@PathVariable String id, @RequestBody @Valid IniciarRutaDTO dto) { // Cambiado a String
     return service.iniciarRuta(id, dto);
   }
+
   @GetMapping("/api/logistica/rutas")
   public List<Ruta> obtenerRutas() {
     return rutaRepository.findAll();

@@ -14,7 +14,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Camion {
 
     @Id
-    private Long idCamion;
+    private String id;
+
     private String codigo;
     private String patente;
     private Integer capacidadVolumen; // m^3

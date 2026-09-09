@@ -34,7 +34,6 @@ import java.security.MessageDigest;
 
 import java.util.HexFormat;
 import java.util.List;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -51,7 +50,7 @@ public class RutaService implements IRutaService {
   private final ApplicationEventPublisher eventPublisher;
 
   @Override
-  public RutaDTO iniciarRuta(Long id, IniciarRutaDTO dto) {
+  public RutaDTO iniciarRuta(String id, IniciarRutaDTO dto) { // Cambiado a String
     validateInicioRuta(dto);
 
     Ruta ruta = getRutaOrThrow(id);
@@ -103,7 +102,7 @@ public class RutaService implements IRutaService {
   }
 
   @Override
-  public RutaDTO obtenerPorId(Long id) {
+  public RutaDTO obtenerPorId(String id) { // Cambiado a String
     return mapper.toDTO(getRutaOrThrow(id));
   }
 
@@ -115,8 +114,9 @@ public class RutaService implements IRutaService {
             .toList();
   }
 
-  private Ruta getRutaOrThrow(Long id) {
-    return rutaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No existe la ruta " + id));
+  private Ruta getRutaOrThrow(String id) {
+    return rutaRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("No existe la ruta " + id));
   }
 
   private void validateInicioRuta(IniciarRutaDTO dto) {
@@ -128,7 +128,6 @@ public class RutaService implements IRutaService {
   @Async
   public void procesarEventoAsincrono(String rawBody) {
     try {
-      // Deserializamos el payload recibido
       RespuestaRutaDTO evento = objectMapper.readValue(rawBody, RespuestaRutaDTO.class);
 
       if ("routing.completed".equals(evento.event_type())) {
@@ -140,7 +139,6 @@ public class RutaService implements IRutaService {
   }
 
   public boolean esFirmaValida(String rawBody, String headerSignature) {
-
     try {
       String algorithm = "HmacSHA256";
       SecretKeySpec secretKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), algorithm);
@@ -150,7 +148,6 @@ public class RutaService implements IRutaService {
       byte[] hash = sha256_HMAC.doFinal(rawBody.trim().getBytes(StandardCharsets.UTF_8));
       String expectedSignature = "sha256=" + HexFormat.of().formatHex(hash);
 
-      // Prevención de Timing Attacks usando comparación en tiempo constante
       return MessageDigest.isEqual(expectedSignature.getBytes(StandardCharsets.UTF_8),
               headerSignature.getBytes(StandardCharsets.UTF_8));
     } catch (Exception e) {

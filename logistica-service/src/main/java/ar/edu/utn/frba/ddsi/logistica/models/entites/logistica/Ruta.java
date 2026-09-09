@@ -7,10 +7,10 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDateTime;
 import java.util.List;
 @Data
-@Document(collection = "ruta_entrega")
+@Document(collection = "rutas_entrega")
 public class Ruta {
     @Id
-    private Long idRuta;
+    private String id;
     private Camion camionAsignado;
     private List<Entrega> entregas;
     private LocalDateTime fechaPlanificacion;

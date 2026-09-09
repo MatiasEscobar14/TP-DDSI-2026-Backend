@@ -11,7 +11,6 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-
 @Service
 public class LogisticaService implements ILogisticaService {
     private final ICamionRepository camionRepo;
@@ -25,8 +24,8 @@ public class LogisticaService implements ILogisticaService {
     }
 
     @Override
-    public void recibirUbicacion(Long camionId, UbicacionInputDTO ubicacion) {
-        Camion camion = camionRepo.findById(camionId)
+    public void recibirUbicacion(String camionId, UbicacionInputDTO ubicacion) { // Cambiado a String
+        Camion camion = camionRepo.findById(camionId) // Ahora funciona perfecto con el findById de Mongo
                 .orElseThrow(() -> new RuntimeException("No se encontró el camión con ID: " + camionId));
 
         UbicacionCamion ubicacionActual = new UbicacionCamion(
@@ -38,7 +37,7 @@ public class LogisticaService implements ILogisticaService {
         camionRepo.save(camion);
 
         UbicacionCamionDTO mensaje = new UbicacionCamionDTO(
-                camionId,
+                camionId, // Pasa el String del ID al DTO del mensaje
                 ubicacionActual.getDireccion(),
                 ubicacionActual.getLatitud(),
                 ubicacionActual.getLongitud(),

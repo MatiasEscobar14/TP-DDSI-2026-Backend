@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-
 @Service
 @RequiredArgsConstructor
 public class CamionService implements ICamionService {
@@ -21,7 +20,7 @@ public class CamionService implements ICamionService {
     private final ICamionMapper mapper;
 
     @Override
-    public CamionDTO obtenerPorId(Long id) {
+    public CamionDTO obtenerPorId(String id) {
         return mapper.toDTO(getCamionOrThrow(id));
     }
 
@@ -35,16 +34,13 @@ public class CamionService implements ICamionService {
     @Override
     public CamionDTO crear(CamionCreateDTO input) {
         Camion camion = new Camion();
-        if (camion.getIdCamion() == null) {
-            camion.setIdCamion(System.currentTimeMillis());
-        }
-        // Mapeo manual para asegurar que los datos viajen
+
+        // Ya no seteamos ningún id manual, MongoDB genera el _id automáticamente al guardar
         camion.setCodigo(input.codigo());
         camion.setPatente(input.patente());
         camion.setCapacidadVolumen(input.capacidadVolumen());
         camion.setAltura(input.altura());
         camion.setCapacidadCarga(input.capacidadCarga());
-
         camion.setEstaEnDeposito(true);
 
         Camion camionGuardado = camionRepo.save(camion);
@@ -52,16 +48,14 @@ public class CamionService implements ICamionService {
         return mapper.toDTO(camionGuardado);
     }
 
-
     @Override
-    public void eliminar(Long id) {
+    public void eliminar(String id) { // Cambiado a String
         Camion camion = getCamionOrThrow(id);
-
         camionRepo.delete(camion);
     }
 
-    private Camion getCamionOrThrow(Long id) {
-        return camionRepo.findById(id)
+    private Camion getCamionOrThrow(String id) { // Cambiado a String
+        return camionRepo.findById(id) // Ahora funciona directo porque el repo usa String
                 .orElseThrow(() ->
                         new ResourceNotFoundException("No se encontró camion con id " + id));
     }

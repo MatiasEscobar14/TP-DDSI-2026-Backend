@@ -12,6 +12,7 @@ import java.util.List;
 @Data
 public class Entrega {
     private Long idEntrega;
+    private Long idDonacion;
     private Donacion donacion;
     private EstadoEntrega estado = EstadoEntrega.PENDIENTE;
     private List<Foto> fotos = new ArrayList<>();

@@ -18,13 +18,10 @@ public class LogisticaController implements ILogisticaController {
         this.logisticaService = logisticaService;
     }
 
-
     @Override
     public ResponseEntity<Void> recibirUbicacion(@Valid @RequestBody UbicacionInputDTO ubicacion,
-                                                 @PathVariable Long camionId) {
+                                                 @PathVariable String camionId) { // Cambiado a String
         logisticaService.recibirUbicacion(camionId, ubicacion);
         return ResponseEntity.accepted().build();
     }
-
-
 }

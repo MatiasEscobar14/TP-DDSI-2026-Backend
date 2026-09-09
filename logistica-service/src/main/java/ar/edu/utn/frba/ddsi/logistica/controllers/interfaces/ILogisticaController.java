@@ -8,6 +8,5 @@ import org.springframework.web.bind.annotation.*;
 public interface ILogisticaController {
 
     @PostMapping("/{camionId}/ubicacion")
-    ResponseEntity<Void> recibirUbicacion(@Valid @RequestBody UbicacionInputDTO ubicacion,
-                                          @PathVariable Long camionId);
+    ResponseEntity<Void> recibirUbicacion(UbicacionInputDTO ubicacion, String camionId);
 }

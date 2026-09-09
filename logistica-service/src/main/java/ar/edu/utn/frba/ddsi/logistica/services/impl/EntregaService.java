@@ -76,26 +76,26 @@ public class EntregaService implements IEntregaService {
   private EntregaExitosaEvent toEntregaExitosaEvent(Entrega entrega) {
     Donante d = entrega.getDonacion().getDonante();
     DonanteEvent donanteEvent = new DonanteEvent(
-        d.getNombre(),
-        d.getContactos() == null ? List.of() : d.getContactos().stream()
-            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-            .toList()
+            d.getNombre(),
+            d.getContactos() == null ? List.of() : d.getContactos().stream()
+                                                   .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                   .toList()
     );
 
     EntidadBeneficiaria e = entrega.getDonacion().getEntidadDestino();
     EntidadEvent entidadEvent = new EntidadEvent(
-        e.getRazonSocial(),
-        e.getContacto() == null ? List.of() : e.getContacto().stream()
-            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-            .toList()
+            e.getRazonSocial(),
+            e.getContacto() == null ? List.of() : e.getContacto().stream()
+                                                  .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
+                                                  .toList()
     );
 
     ComprobanteEntregaDTO comprobante = new ComprobanteEntregaDTO(
-        entrega.getFechaEntrega(),
-        entrega.getCamionResponsable() == null ? null : new CamionDTO(
-            entrega.getCamionResponsable().getIdCamion(),
-            entrega.getCamionResponsable().getPatente()
-        )
+            entrega.getFechaEntrega(),
+            entrega.getCamionResponsable() == null ? null : new CamionDTO(
+                    entrega.getCamionResponsable().getId(), // <-- Cambiado de getIdCamion() a getId()
+                    entrega.getCamionResponsable().getPatente()
+            )
     );
 
     return new EntregaExitosaEvent(donanteEvent, entidadEvent, comprobante);

@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface ICamionService {
   List<CamionDTO> obtenerTodos();
-  CamionDTO obtenerPorId(Long id);
+  CamionDTO obtenerPorId(String id);
   CamionDTO crear(CamionCreateDTO dto);
-  void eliminar(Long id);
+  void eliminar(String id);
 }

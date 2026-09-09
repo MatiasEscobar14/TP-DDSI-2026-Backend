@@ -10,7 +10,6 @@
   },
   "COLECCION_rutas_entrega": {
     "_id": "ObjectId (PK)",
-    "idRuta": "Long",
     "fechaPlanificacion": "ISODate",
     "enCurso": "Boolean",
     "camionAsignado": {
