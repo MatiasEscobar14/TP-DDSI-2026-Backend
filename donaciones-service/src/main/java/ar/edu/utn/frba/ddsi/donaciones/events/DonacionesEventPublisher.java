@@ -9,11 +9,8 @@ import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.retry.annotation.Recover;
-import org.springframework.retry.annotation.Retryable;
-import org.springframework.retry.annotation.Backoff;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -79,8 +76,15 @@ public class DonacionesEventPublisher {
             log.error("Error publicando AsignacionEntidad: {}", ex.getMessage(), ex);
         }
 
-        String nombreDonante = donacion.getDonante().nombreCompleto();
-        List<Contacto> contactosDonante = donacion.getDonante().getContactos();
+        String nombreDonante;
+        List<Contacto> contactosDonante;
+        if (donacion.getDonanteHumano() != null) {
+            nombreDonante = donacion.getDonanteHumano().getNombre() + " " + donacion.getDonanteHumano().getApellido();
+            contactosDonante = donacion.getDonanteHumano().getContactos();
+        } else {
+            nombreDonante = donacion.getDonanteJuridico().getRazonSocial();
+            contactosDonante = donacion.getDonanteJuridico().getContactos();
+        }
 
         DonanteEvent donanteEvent = new DonanteEvent(nombreDonante, mapearAContactoEvents(contactosDonante));
         AsignacionDonanteEvent asignacionDonanteEvent = new AsignacionDonanteEvent(donanteEvent, donacionEvent);
@@ -102,10 +106,13 @@ public class DonacionesEventPublisher {
     }
 
     private Long obtenerDonanteId(Donacion donacion) {
-        if (donacion.getDonante() == null) {
-            throw new IllegalStateException("La donación no tiene un donante asociado");
+        if (donacion.getDonanteJuridico() != null) {
+            return donacion.getDonanteJuridico().getId();
         }
-        return donacion.getDonante().getId();
+        if (donacion.getDonanteHumano() != null) {
+            return donacion.getDonanteHumano().getId();
+        }
+        throw new IllegalStateException("La donación no tiene un donante asociado");
     }
 
     private List<ContactoEvent> mapearAContactoEvents(List<Contacto> contactos) {

@@ -38,12 +38,28 @@ public interface IDonacionMapper {
 
   default String mapNombreDonante(Donacion donacion) {
 
-    return donacion.getDonante() == null ? null : donacion.getDonante().nombreCompleto();
+    if (donacion.getDonanteHumano() != null) {
+      return (donacion.getDonanteHumano().getNombre() + donacion.getDonanteHumano().getApellido());
+    }
+
+    if (donacion.getDonanteJuridico() != null) {
+      return donacion.getDonanteJuridico().getRazonSocial();
+    }
+
+    return null;
   }
 
   default Long mapDonanteId(RegistroDonacion registroDonacion) {
 
-    return registroDonacion.getDonante() == null ? null : registroDonacion.getDonante().getId();
+    if (registroDonacion.getDonanteHumano() != null) {
+      return registroDonacion.getDonanteHumano().getId();
+    }
+
+    if (registroDonacion.getDonanteJuridico() != null) {
+      return registroDonacion.getDonanteJuridico().getId();
+    }
+
+    return null;
   }
 
   default String mapSubCategoria(SubCategoria subCategoria) {

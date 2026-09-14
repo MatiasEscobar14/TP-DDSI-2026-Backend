@@ -2,11 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +20,7 @@ public class EntidadBeneficiaria {
     private Long id;
     @Column(name = "nombre", nullable = false)
     private String razonSocial;
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "ubicacion_id", referencedColumnName = "id")
+    @Embedded
     private Ubicacion ubicacion;
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "entidad_contactos", joinColumns = @JoinColumn(name = "entidad_beneficiaria_id"))

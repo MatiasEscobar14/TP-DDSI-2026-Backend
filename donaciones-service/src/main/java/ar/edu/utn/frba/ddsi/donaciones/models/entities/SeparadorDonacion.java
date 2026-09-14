@@ -76,7 +76,8 @@ public class SeparadorDonacion {
         bienes.forEach(bien -> bien.setDonacion(donacion));
         donacion.setSubCategoria(subCategoria);
         donacion.setDescripcion(registroDonacion.getDescripcion());
-        donacion.setDonante(registroDonacion.getDonante());
+        donacion.setDonanteHumano(registroDonacion.getDonanteHumano());
+        donacion.setDonanteJuridico(registroDonacion.getDonanteJuridico());
         donacion.setFechaCreacion(registroDonacion.getFechaCreacion());
         donacion.setFechaUltimaModificacion(registroDonacion.getFechaUltimaModificacion());
 

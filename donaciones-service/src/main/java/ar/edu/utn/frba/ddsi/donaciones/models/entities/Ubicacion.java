@@ -8,15 +8,11 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity
-@Table(name = "ubicacion")
+@Embeddable
 public class Ubicacion {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(name = "pais", nullable = false)
+    @Column(name = "pais")
     private String pais;
-    @Column(name = "provincia", nullable = false)
+    @Column(name = "provincia")
     private String provincia;
     @Column
     private String ciudad;

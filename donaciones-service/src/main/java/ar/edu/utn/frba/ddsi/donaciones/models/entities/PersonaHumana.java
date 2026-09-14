@@ -4,7 +4,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoDoc;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
@@ -14,14 +13,15 @@ import java.util.List;
 import jakarta.persistence.*;
 
 
-@EqualsAndHashCode(callSuper = true)
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "persona_humana")
-public class PersonaHumana extends Persona{
-
+public class PersonaHumana {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     @Column(name = "nombre", nullable = false)
     private String nombre;
     @Column(name = "apellido", nullable = false)
@@ -29,21 +29,30 @@ public class PersonaHumana extends Persona{
     @Column(name = "fecha_de_nacimiento", nullable = false)
     private LocalDate fechaDeNacimiento;
     @Enumerated(EnumType.STRING)
+    private TipoDoc tipoDocumento;
+    @Column(name = "nro_documento", nullable = false)
+    private String nroDocumento;
+    @Enumerated(EnumType.STRING)
     private Genero genero;
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "ubicacion_id", referencedColumnName = "id")
+    @Embedded
     private Ubicacion ubicacion;
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "persona_humana_contactos", joinColumns = @JoinColumn(name = "persona_humana_id"))
+    private List<Contacto> contactos = new ArrayList<>();
+    @Column(name = "fecha_Ult_Interaccion")
+    private LocalDateTime fechaUltimaInteraccion;
 
-    public PersonaHumana(String nombre){
+    public PersonaHumana(String nombre,
+                         TipoDoc tipoDocumento,
+                         String nroDocumento){
         this.nombre = nombre;
+        this.tipoDocumento = tipoDocumento;
+        this.nroDocumento = nroDocumento;
     }
 
-    public PersonaHumana(String nombre, TipoDoc tipoDocumento, String nroDocumento){
-        super(tipoDocumento, nroDocumento);
-        this.nombre = nombre;
+    public void addContact(Contacto contacto) {
+        if (contacto != null) {
+            this.contactos.add(contacto);
+        }
     }
-
-    @Override
-    public String nombreCompleto() { return nombre + " " + apellido; }
-
 }

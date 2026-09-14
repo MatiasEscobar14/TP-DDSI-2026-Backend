@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -29,7 +28,9 @@ public class Donacion {
     @Column(name = "descripcion", nullable = false)
     private String descripcion;
     @ManyToOne
-    private Persona donante;
+    private PersonaHumana donanteHumano;
+    @ManyToOne
+    private PersonaJuridica donanteJuridico;
     @ManyToOne
     @JoinColumn(name = "entidad_beneficiaria_id", referencedColumnName = "id")
     @ToString.Exclude

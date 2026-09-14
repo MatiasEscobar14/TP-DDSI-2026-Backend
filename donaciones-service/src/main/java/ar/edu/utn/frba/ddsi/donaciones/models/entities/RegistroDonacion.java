@@ -8,7 +8,6 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @NoArgsConstructor
 @Getter @Setter
@@ -24,8 +23,11 @@ public class RegistroDonacion {
     @JoinColumn(name = "registro_donacion_id")
     private List<Donacion> donaciones = new ArrayList<>();
     @ManyToOne
-    @JoinColumn(name = "donante", referencedColumnName = "id")
-    private Persona donante;
+    @JoinColumn(name = "donante_humano", referencedColumnName = "id")
+    private PersonaHumana donanteHumano;
+    @ManyToOne
+    @JoinColumn(name = "donante_juridico", referencedColumnName = "id")
+    private PersonaJuridica donanteJuridico;
     @Transient
     private List<Bien> bienes = new ArrayList<>();
     @ManyToOne

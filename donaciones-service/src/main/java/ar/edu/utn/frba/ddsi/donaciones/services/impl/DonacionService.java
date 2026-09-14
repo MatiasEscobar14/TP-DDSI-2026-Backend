@@ -61,11 +61,9 @@ public class DonacionService implements IDonacionService {
     PersonaJuridica juridico = validateDonanteJuridico(dto.donanteJuridicoId());
 
     // ENTIDAD QUE CONTIENE EL REGISTRO TOTAL DE LA DONACION
-    // validateCreate ya garantiza que venga exactamente uno de los dos.
-    Persona donante = humano != null ? humano : juridico;
-
     RegistroDonacion registroDonacion = new RegistroDonacion(dto.descripcion());
-    registroDonacion.setDonante(donante);
+    registroDonacion.setDonanteHumano(humano);
+    registroDonacion.setDonanteJuridico(juridico);
     registroDonacion.setFechaCreacion(fechaOperacion);
     registroDonacion.setFechaUltimaModificacion(fechaOperacion);
 

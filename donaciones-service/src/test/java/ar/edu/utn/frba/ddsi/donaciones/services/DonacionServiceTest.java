@@ -102,7 +102,7 @@ public class DonacionServiceTest {
     assertEquals(1, guardada.getHistorialEstados().size());
     assertNotNull(guardada.getFechaCreacion());
     assertNotNull(guardada.getFechaUltimaModificacion());
-    assertEquals(humana, guardada.getDonante());
+    assertEquals(humana, guardada.getDonanteHumano());
   }
 
   @Test

@@ -4,7 +4,6 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
-import lombok.NoArgsConstructor;
 import jakarta.persistence.*;
 @Data
 @Entity
@@ -16,7 +15,7 @@ public class Necesidad {
     @ManyToOne
     @JoinColumn(name = "subcategoria_id", referencedColumnName = "id")
     private SubCategoria subCategoria;
-    @Column(name = "frecuencia_en_dias", nullable = false)
+    @Column(name = "frecuencia_en_dias")
     private Integer frecuenciaEnDias;
     @Column(name = "descripcion", nullable = false)
     private String descripcion;
