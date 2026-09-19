@@ -136,20 +136,20 @@ class AdaptadoGenerador{
     - apiExterna : String
     + generarRuta()
 }
-
-' --- RELACIONES ---
-
-Ruta *-- "0..*" Entrega : "embebido / rel"
-Entrega *-- "0..*" HistorialEstadoEntrega : "embebido"
-Entrega *-- "0..*" Foto : "embebido"
-
-Ruta --> Camion : "referencia"
-Entrega --> Donacion : "referencia por idDonacion"
+Ruta "1" --> "1..*" Entrega
+Ruta --> Camion
 
 Entrega --> EstadoEntrega
+Entrega *-- "1..*" HistorialEstadoEntrega
+Entrega "1" *-- "0..*" Foto
+Entrega --> Donacion
+Entrega --> Camion
+
+HistorialEstadoEntrega --> "1" Camion
+
 Bien --> Unidad
 
-EntidadBeneficiaria *-- Ubicacion
+EntidadBeneficiaria --> Ubicacion
 EntidadBeneficiaria *-- Contacto
 
 Donante *-- Contacto
@@ -163,6 +163,8 @@ Contacto --> TipoContacto
 
 IGeneradorRutas ..> Ruta : <<use>>
 IGeneradorRutas <|.. AdapterGeneradorRutas
+
 AdapterGeneradorRutas --> AdaptadoGenerador
 AdapterGeneradorRutas ..> Donacion
+
 @enduml
