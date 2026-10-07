@@ -7,6 +7,7 @@ import java.util.List;
 public record DonacionDTO(
     Long id,
     Long subcategoriaId,
+    SubCategoriaDTO subCategoria,
     String descripcion,
     List<BienDTO> bienes,
     String nombreDonante,

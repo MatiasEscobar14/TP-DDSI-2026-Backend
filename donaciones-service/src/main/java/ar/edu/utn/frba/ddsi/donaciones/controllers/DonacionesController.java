@@ -5,12 +5,15 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -21,8 +24,11 @@ public class DonacionesController {
     private final IDonacionService service;
 
     @GetMapping
-    public List<DonacionDTO> obtenerTodas() {
-        return service.obtenerTodas();
+    public List<DonacionDTO> obtener(
+            @RequestParam(required = false) EstadoDonacion estado,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) Integer limite) {
+        return service.obtener(estado, desde, limite);
     }
 
     @GetMapping("/{id}")

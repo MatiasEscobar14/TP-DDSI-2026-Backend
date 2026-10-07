@@ -7,12 +7,16 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.BienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
+import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+@Mapper(componentModel = "spring",
+    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
+    uses = ISubCategoriaMapper.class,
+    injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface IDonacionMapper {
 
   //DONACION
@@ -20,6 +24,7 @@ public interface IDonacionMapper {
   Donacion toDonacion(DonacionCreateDTO dto);
 
   @Mapping(target = "nombreDonante", expression = "java(mapNombreDonante(donacion))")
+  @Mapping(target = "subcategoriaId", source = "subCategoria.id")
   DonacionDTO toDTO(Donacion donacion);
 
   @Mapping(target = "donanteId", expression = "java(mapDonanteId(registroDonacion))")

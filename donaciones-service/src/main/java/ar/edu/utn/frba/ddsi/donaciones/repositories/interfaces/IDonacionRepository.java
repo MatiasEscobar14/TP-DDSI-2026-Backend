@@ -1,23 +1,28 @@
 package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
 
-  /*Donacion save(Donacion donacion);
+  @Query("""
+      SELECT d FROM Donacion d
+      WHERE (:estado IS NULL OR d.estado = :estado)
+        AND (:desde IS NULL OR d.fechaCreacion >= :desde)
+      ORDER BY d.fechaCreacion DESC
+      """)
+  List<Donacion> buscar(@Param("estado") EstadoDonacion estado,
+                        @Param("desde") LocalDateTime desde,
+                        Limit limite);
 
-  Optional<Donacion> findById(Long id);
+  long countByEstado(EstadoDonacion estado);
 
-  List<Donacion> findAll();
-
-  void delete(Donacion donacion);
-
-  boolean existsById(Long id);
-
-  List<Donacion> findDonacionesPendientes();*/
+  long countByFechaCreacionGreaterThanEqual(LocalDateTime desde);
 }

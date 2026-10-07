@@ -34,7 +34,6 @@ services:
       MYSQL_DATABASE: donaciones
     ports:
       - "3307:3306"
-      - "8084:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
