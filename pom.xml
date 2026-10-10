@@ -15,6 +15,7 @@
     <module>notificaciones-service</module>
     <module>incentivos-service</module>
     <module>logistica-service</module>
+    <module>autenticacion-service</module>
   </modules>
 
   <properties>
