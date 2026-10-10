@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(NoResourceFoundException.class)
-  public ResponseEntity<ErrorResponse> handleRutaInexistente(NoResourceFoundException ex) {
+  public ResponseEntity<ErrorResponse> handleRutaInexistente() {
     return build(HttpStatus.NOT_FOUND, "not_found", "La ruta solicitada no existe");
   }
 
@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
 
   // Body con JSON mal formado o parametros con un tipo invalido (ej. ?estado=OTRO)
   @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
-  public ResponseEntity<ErrorResponse> handleRequestInvalida(Exception ex) {
+  public ResponseEntity<ErrorResponse> handleRequestInvalida() {
     return build(HttpStatus.BAD_REQUEST, "bad_request", "La solicitud tiene datos con un formato inválido");
   }
 
