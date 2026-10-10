@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
@@ -20,7 +21,6 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -40,15 +40,16 @@ public class DonacionService implements IDonacionService {
   private final ApplicationEventPublisher applicationEventPublisher;
 
   @Override
-  public List<DonacionDTO> obtener(EstadoDonacion estado, LocalDate desde, Integer limite) {
-    if (limite != null && limite <= 0) {
+  public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
+    if (filtro.limite() != null && filtro.limite() <= 0) {
       throw new BusinessException("El límite debe ser mayor a 0");
     }
 
-    LocalDateTime desdeInicioDelDia = desde != null ? desde.atStartOfDay() : null;
-    Limit limiteConsulta = limite != null ? Limit.of(limite) : Limit.unlimited();
+    LocalDateTime desdeInicioDelDia = filtro.desde() != null ? filtro.desde().atStartOfDay() : null;
+    Limit limiteConsulta = filtro.limite() != null ? Limit.of(filtro.limite()) : Limit.unlimited();
 
-    return donacionRepository.buscar(estado, desdeInicioDelDia, limiteConsulta)
+    return donacionRepository.buscar(filtro.estado(), desdeInicioDelDia, filtro.categoriaId(),
+            filtro.subcategoriaId(), filtro.texto(), limiteConsulta)
         .stream()
         .map(mapper::toDTO)
         .toList();

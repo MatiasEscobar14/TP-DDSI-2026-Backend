@@ -130,7 +130,8 @@ public class DonacionesEventPublisher {
                 bien.getEstaUsado(),
                 bien.getFechaVencimiento(),
                 bien.getUnidad().name(),
-                bien.getCantidad()
+                bien.getCantidad(),
+                bien.getFoto() != null ? bien.getFoto().getLink() : null
         );
     }
 

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.BienDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadAsignadaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import org.mapstruct.InjectionStrategy;
@@ -35,7 +36,15 @@ public interface IDonacionMapper {
 
   @Mapping(target = "subCategoria", expression = "java(mapSubCategoria(bien.getSubCategoria()))")
   @Mapping(target = "categoria", expression = "java(mapCategoria(bien.getSubCategoria()))")
+  @Mapping(target = "fotoUrl", source = "foto.link")
   BienDTO toDTO(Bien bien);
+
+  //ENTIDAD ASIGNADA
+  @Mapping(target = "ciudad", source = "ubicacion.ciudad")
+  @Mapping(target = "provincia", source = "ubicacion.provincia")
+  @Mapping(target = "latitud", source = "ubicacion.latitud")
+  @Mapping(target = "longitud", source = "ubicacion.longitud")
+  EntidadAsignadaDTO toEntidadAsignadaDTO(EntidadBeneficiaria entidad);
 
   void updateDonacion(DonacionUpdateDTO dto, @MappingTarget Donacion donacion);
 

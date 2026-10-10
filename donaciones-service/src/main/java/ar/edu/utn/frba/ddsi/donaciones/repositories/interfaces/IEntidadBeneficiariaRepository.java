@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface IEntidadBeneficiariaRepository extends JpaRepository<EntidadBeneficiaria,Long> {
 
+  boolean existsByRazonSocial(String razonSocial);
 }

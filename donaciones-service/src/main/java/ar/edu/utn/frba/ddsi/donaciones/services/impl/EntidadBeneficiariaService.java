@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadDTO;
@@ -94,6 +95,7 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
     }
 
     validateContactos(dto.contactosRepresentantes());
+    validateUbicacion(dto.ubicacion());
   }
 
   private void validateUpdate(Long id, EntidadUpdateDTO dto) {
@@ -107,6 +109,37 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
 
     if(dto.contactosRepresentantes() != null) {
       validateContactos(dto.contactosRepresentantes());
+    }
+
+    if(dto.ubicacion() != null) {
+      validateUbicacion(dto.ubicacion());
+    }
+  }
+
+  private void validateUbicacion(UbicacionDTO ubicacion) {
+    boolean tieneLatitud = ubicacion.latitud() != null;
+    boolean tieneLongitud = ubicacion.longitud() != null;
+
+    if (tieneLatitud != tieneLongitud) {
+      throw new BusinessException("La latitud y la longitud deben cargarse juntas");
+    }
+
+    if (tieneLatitud) {
+      validateCoordenada(ubicacion.latitud(), "latitud", 90);
+      validateCoordenada(ubicacion.longitud(), "longitud", 180);
+    }
+  }
+
+  private void validateCoordenada(String valor, String nombre, double maximo) {
+    double coordenada;
+    try {
+      coordenada = Double.parseDouble(valor.trim());
+    } catch (NumberFormatException e) {
+      throw new BusinessException("La " + nombre + " debe ser un número decimal con punto (ej. -34.6037)");
+    }
+
+    if (Math.abs(coordenada) > maximo) {
+      throw new BusinessException("La " + nombre + " debe estar entre -" + (int) maximo + " y " + (int) maximo);
     }
   }
 

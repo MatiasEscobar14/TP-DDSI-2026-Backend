@@ -12,15 +12,54 @@ import java.util.List;
 
 public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
 
+  /**
+   * Donaciones que cumplen los filtros (los nulos se ignoran), de la mas reciente a la mas antigua,
+   * con sus bienes, subcategoria, entidad asignada e historial ya cargados.
+   * Se resuelve en dos consultas: traer bienes e historial en la misma repetiria los bienes
+   * (producto cartesiano entre las dos colecciones).
+   */
+  default List<Donacion> buscar(EstadoDonacion estado, LocalDateTime desde, Long categoriaId,
+                                Long subcategoriaId, String texto, Limit limite) {
+    List<Donacion> donaciones = buscarConBienes(estado, desde, categoriaId, subcategoriaId, texto, limite);
+    if (!donaciones.isEmpty()) {
+      cargarHistoriales(donaciones);
+    }
+    return donaciones;
+  }
+
+  /**
+   * texto busca, sin distinguir mayusculas, en la descripcion de la donacion y en la de sus bienes.
+   * Los comodines de LIKE que escriba el usuario (% y _) se escapan para que se busquen literalmente.
+   */
   @Query("""
-      SELECT d FROM Donacion d
+      SELECT DISTINCT d FROM Donacion d
+        JOIN FETCH d.subCategoria s
+        JOIN FETCH s.categoria c
+        LEFT JOIN FETCH d.entidadAsignada
+        LEFT JOIN FETCH d.bienes
       WHERE (:estado IS NULL OR d.estado = :estado)
         AND (:desde IS NULL OR d.fechaCreacion >= :desde)
+        AND (:categoriaId IS NULL OR c.id = :categoriaId)
+        AND (:subcategoriaId IS NULL OR s.id = :subcategoriaId)
+        AND (:texto IS NULL OR TRIM(:texto) = ''
+             OR LOWER(d.descripcion) LIKE CONCAT('%', LOWER(REPLACE(REPLACE(REPLACE(TRIM(:texto), '!', '!!'), '%', '!%'), '_', '!_')), '%') ESCAPE '!'
+             OR EXISTS (SELECT b FROM Bien b WHERE b.donacion = d
+                        AND LOWER(b.descripcion) LIKE CONCAT('%', LOWER(REPLACE(REPLACE(REPLACE(TRIM(:texto), '!', '!!'), '%', '!%'), '_', '!_')), '%') ESCAPE '!'))
       ORDER BY d.fechaCreacion DESC
       """)
-  List<Donacion> buscar(@Param("estado") EstadoDonacion estado,
-                        @Param("desde") LocalDateTime desde,
-                        Limit limite);
+  List<Donacion> buscarConBienes(@Param("estado") EstadoDonacion estado,
+                                 @Param("desde") LocalDateTime desde,
+                                 @Param("categoriaId") Long categoriaId,
+                                 @Param("subcategoriaId") Long subcategoriaId,
+                                 @Param("texto") String texto,
+                                 Limit limite);
+
+  /**
+   * Inicializa el historial de las donaciones recibidas, que ya estan en el contexto de persistencia
+   * (por eso se ignora el resultado).
+   */
+  @Query("SELECT DISTINCT d FROM Donacion d LEFT JOIN FETCH d.historialEstados WHERE d IN :donaciones")
+  List<Donacion> cargarHistoriales(@Param("donaciones") List<Donacion> donaciones);
 
   long countByEstado(EstadoDonacion estado);
 
