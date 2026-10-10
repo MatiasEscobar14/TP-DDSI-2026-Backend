@@ -1,0 +1,154 @@
+package ar.edu.utn.frba.ddsi.autenticacion_service.services;
+
+import ar.edu.utn.frba.ddsi.autenticacion_service.dto.RegistroUsuarioDTO;
+import ar.edu.utn.frba.ddsi.autenticacion_service.dto.UserRolesPermissionsDTO;
+import ar.edu.utn.frba.ddsi.autenticacion_service.exceptions.CredencialesInvalidasException;
+import ar.edu.utn.frba.ddsi.autenticacion_service.exceptions.NotFoundException;
+import ar.edu.utn.frba.ddsi.autenticacion_service.exceptions.UsuarioExistenteException;
+import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Permiso;
+import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Rol;
+import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Usuario;
+import ar.edu.utn.frba.ddsi.autenticacion_service.models.repositories.UsuariosRepository;
+import ar.edu.utn.frba.ddsi.autenticacion_service.utils.JwtUtil;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class LoginService {
+
+    private final UsuariosRepository usuariosRepository;
+    private final PasswordEncoder codificadorContrasenia;
+    private final JwtUtil jwtUtil;
+
+    public LoginService(UsuariosRepository usuariosRepository, JwtUtil jwtUtil) {
+        this.usuariosRepository = usuariosRepository;
+        this.jwtUtil = jwtUtil;
+        this.codificadorContrasenia = new BCryptPasswordEncoder();
+    }
+
+    public Usuario autenticarUsuario(String nombreDeUsuario, String contrasenia) {
+        if (nombreDeUsuario == null || nombreDeUsuario.trim().isEmpty() ||
+            contrasenia == null || contrasenia.trim().isEmpty()) {
+            throw new CredencialesInvalidasException("El nombre de usuario y la contrasenia son obligatorios");
+        }
+
+        Optional<Usuario> usuarioOpt = usuariosRepository.findByNombreDeUsuario(nombreDeUsuario.trim());
+
+        if (usuarioOpt.isEmpty()) {
+            throw new CredencialesInvalidasException("Credenciales invalidas");
+        }
+
+        Usuario usuarioEncontrado = usuarioOpt.get();
+
+        if (Boolean.FALSE.equals(usuarioEncontrado.getActivo())) {
+            throw new CredencialesInvalidasException("El usuario se encuentra inactivo");
+        }
+
+        if (!codificadorContrasenia.matches(contrasenia, usuarioEncontrado.getContrasenia())) {
+            throw new CredencialesInvalidasException("Credenciales invalidas");
+        }
+
+        return usuarioEncontrado;
+    }
+
+    public Usuario registrarUsuario(RegistroUsuarioDTO registroDTO) {
+        String nombreUsuarioNormalizado = registroDTO.getNombreDeUsuario().trim();
+
+        if (usuariosRepository.existsByNombreDeUsuario(nombreUsuarioNormalizado)) {
+            throw new UsuarioExistenteException("El nombre de usuario ya se encuentra registrado");
+        }
+
+        String contraseniaHasheada = codificadorContrasenia.encode(registroDTO.getContrasenia());
+        Rol rolAsignado = registroDTO.getRol() != null ? registroDTO.getRol() : Rol.DONANTE_HUMANO;
+
+        List<Permiso> permisosIniciales = asignarPermisosPorRol(rolAsignado);
+
+        Usuario nuevoUsuario = Usuario.builder()
+                .nombreDeUsuario(nombreUsuarioNormalizado)
+                .contrasenia(contraseniaHasheada)
+                .rol(rolAsignado)
+                .permisos(permisosIniciales)
+                .activo(true)
+                .build();
+
+        return usuariosRepository.save(nuevoUsuario);
+    }
+
+    public String generarAccessToken(Usuario usuario) {
+        return jwtUtil.generarAccessToken(usuario);
+    }
+
+    public String generarRefreshToken(String nombreDeUsuario) {
+        return jwtUtil.generarRefreshToken(nombreDeUsuario);
+    }
+
+    public String generarAccessTokenPorUsername(String nombreDeUsuario) {
+        Optional<Usuario> usuarioOpt = usuariosRepository.findByNombreDeUsuario(nombreDeUsuario);
+
+        if (usuarioOpt.isEmpty()) {
+            throw new NotFoundException("Usuario", nombreDeUsuario);
+        }
+
+        return jwtUtil.generarAccessToken(usuarioOpt.get());
+    }
+
+    public UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String nombreDeUsuario) {
+        Optional<Usuario> usuarioOpt = usuariosRepository.findByNombreDeUsuario(nombreDeUsuario);
+
+        if (usuarioOpt.isEmpty()) {
+            throw new NotFoundException("Usuario", nombreDeUsuario);
+        }
+
+        Usuario usuario = usuarioOpt.get();
+
+        return UserRolesPermissionsDTO.builder()
+                .username(usuario.getNombreDeUsuario())
+                .rol(usuario.getRol())
+                .permisos(usuario.getPermisos())
+                .build();
+    }
+
+    public List<Permiso> asignarPermisosPorRol(Rol rol) {
+        List<Permiso> permisos = new ArrayList<>();
+
+        if (rol == Rol.DONANTE || rol == Rol.DONANTE_HUMANO) {
+            permisos.add(Permiso.FILTRAR_DONACIONES_PROPIAS);
+            permisos.add(Permiso.VER_ENTIDADES_BENEFICIARIAS);
+            permisos.add(Permiso.CONSULTAR_NOTIFICACIONES);
+            permisos.add(Permiso.SEGUIR_ENTREGAS_MAPA);
+            permisos.add(Permiso.CONSULTAR_INCENTIVOS);
+            permisos.add(Permiso.CONSULTAR_MISIONES_E_INSIGNIAS);
+        } else if (rol == Rol.DONANTE_JURIDICO) {
+            permisos.add(Permiso.FILTRAR_DONACIONES_PROPIAS);
+            permisos.add(Permiso.VER_ENTIDADES_BENEFICIARIAS);
+            permisos.add(Permiso.CONSULTAR_NOTIFICACIONES);
+            permisos.add(Permiso.SEGUIR_ENTREGAS_MAPA);
+        } else if (rol == Rol.ENTIDAD_BENEFICIARIA) {
+            permisos.add(Permiso.REGISTRAR_NECESIDADES);
+            permisos.add(Permiso.VER_DONACIONES_ASIGNADAS);
+            permisos.add(Permiso.CONFIRMAR_RECEPCION_DONACION);
+            permisos.add(Permiso.CONSULTAR_NOTIFICACIONES);
+            permisos.add(Permiso.SEGUIR_ENTREGAS_MAPA);
+        } else if (rol == Rol.ADMIN) {
+            permisos.add(Permiso.REGISTRAR_DONANTES_EN_DEPOSITO);
+            permisos.add(Permiso.REGISTRAR_DONACIONES_EN_DEPOSITO);
+            permisos.add(Permiso.ACTUALIZAR_ESTADO_DONACIONES);
+            permisos.add(Permiso.ASIGNAR_ENTIDAD_A_DONACION);
+            permisos.add(Permiso.ADMINISTRAR_CAMIONES);
+            permisos.add(Permiso.VISUALIZAR_RANKINGS);
+            permisos.add(Permiso.IMPORTAR_DONANTES_CSV);
+            permisos.add(Permiso.FILTRAR_DONACIONES_PROPIAS);
+            permisos.add(Permiso.VER_ENTIDADES_BENEFICIARIAS);
+            permisos.add(Permiso.CONSULTAR_NOTIFICACIONES);
+            permisos.add(Permiso.SEGUIR_ENTREGAS_MAPA);
+            permisos.add(Permiso.VER_DONACIONES_ASIGNADAS);
+        }
+
+        return permisos;
+    }
+}
