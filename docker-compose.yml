@@ -188,6 +188,31 @@ services:
       - tpa-network
 
 
+  # ==========================
+  # Autenticacion
+  # ==========================
+  autenticacion-service:
+    build:
+      context: .
+      dockerfile: autenticacion-service/Dockerfile
+      args:
+        SERVICE_NAME: autenticacion-service
+    container_name: tpa-autenticacion-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-12345678}
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+    ports:
+      - "8085:8085"
+    networks:
+      - tpa-network
+
+
 # ==========================
 # Volúmenes
 # ==========================
