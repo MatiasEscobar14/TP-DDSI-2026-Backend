@@ -6,6 +6,8 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.services.impl.CamionService;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,22 +19,26 @@ public class CamionController {
     private final CamionService camionService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public List<CamionDTO> obtenerTodos() {
         return camionService.obtenerTodos();
     }
 
     @GetMapping("/{id}")
-    public CamionDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    public CamionDTO obtenerPorId(@PathVariable String id) {
         return camionService.obtenerPorId(id);
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMINISTRAR_CAMIONES')")
     public CamionDTO crear(@RequestBody CamionCreateDTO input) {
         return camionService.crear(input);
     }
 
     @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable String id) { // Cambiado a String
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMINISTRAR_CAMIONES')")
+    public void eliminar(@PathVariable String id) {
         camionService.eliminar(id);
     }
 }
