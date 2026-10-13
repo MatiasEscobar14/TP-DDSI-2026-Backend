@@ -22,4 +22,9 @@ public class NotificacionesController {
     public List<Notificacion> obtenerNotificacionesPorUsuario(@RequestParam String contacto) {
         return this.notificacionesService.obtenerNotificacionesPorUsuario(contacto);
     }
+
+    @GetMapping
+    public Notificacion obtenerNotificacionPorId(@RequestParam Long id) {
+        return this.notificacionesService.obtenerPorID(id);
+    }
 }

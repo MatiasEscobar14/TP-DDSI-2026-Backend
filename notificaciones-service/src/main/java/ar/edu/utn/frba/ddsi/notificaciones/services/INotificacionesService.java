@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface INotificacionesService {
     List<Notificacion> obtenerNotificacionesPorUsuario(String contacto);
+    Notificacion obtenerPorID(Long id);
 }

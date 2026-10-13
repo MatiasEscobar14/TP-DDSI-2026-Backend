@@ -22,4 +22,10 @@ public class NotificacionesService implements INotificacionesService {
     public List<Notificacion> obtenerNotificacionesPorUsuario(String contacto) {
         return this.notificacionRepository.findByContacto(contacto);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Notificacion obtenerPorID(Long id) {
+        return this.notificacionRepository.findById(id).orElse(null);
+    }
 }
