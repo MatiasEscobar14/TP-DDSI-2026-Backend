@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -61,6 +62,12 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
   public ResponseEntity<ErrorResponse> handleMetodoNoSoportado(HttpRequestMethodNotSupportedException ex) {
     return build(HttpStatus.METHOD_NOT_ALLOWED, "method_not_allowed", "El método " + ex.getMethod() + " no está permitido en esta ruta");
+  }
+
+  // Lo lanza @PreAuthorize cuando el token no tiene el permiso
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity<ErrorResponse> handleAccesoDenegado(AccessDeniedException ex) {
+    return build(HttpStatus.FORBIDDEN, "forbidden", "No tenés permisos para realizar esta operación");
   }
 
   @ExceptionHandler(Exception.class)

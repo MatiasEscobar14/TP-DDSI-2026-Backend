@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ICategoriaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,17 +37,20 @@ public class CategoriaController{
   }
 
   @PostMapping
+  @PreAuthorize("hasRole('ADMIN')")
   @ResponseStatus(HttpStatus.CREATED)
   public CategoriaDTO crear(@Valid @RequestBody CategoriaCreateDTO dto) {
     return service.crear(dto);
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN')")
   public CategoriaDTO actualizar(@PathVariable Long id, @Valid @RequestBody CategoriaUpdateDTO dto) {
     return service.actualizar(id, dto);
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("hasRole('ADMIN')")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void eliminar(@PathVariable Long id) {
     service.eliminar(id);

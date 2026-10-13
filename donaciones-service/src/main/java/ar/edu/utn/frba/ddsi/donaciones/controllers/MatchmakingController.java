@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.ResultadoMatc
 import ar.edu.utn.frba.ddsi.donaciones.services.impl.MatchmakingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,6 +24,7 @@ public class MatchmakingController {
     }
 
     @PostMapping("/donaciones/{id}/procesar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResultadoMatchmakingDTO> procesarADemanda(@PathVariable("id") Long idDonacion) {
         try {
             ResultadoMatchmaking resultado = matchmakingService.procesarADemanda(idDonacion);

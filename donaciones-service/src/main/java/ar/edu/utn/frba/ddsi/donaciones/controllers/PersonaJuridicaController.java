@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IPersonaJuridicaServi
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -26,6 +27,7 @@ public class PersonaJuridicaController {
   private final IPersonaJuridicaService service;
 
   @GetMapping()
+  @PreAuthorize("hasRole('ADMIN')")
   public List<PersonaJuridicaDTO> obtenerTodas() {
     return service.obtenerTodas();
   }
