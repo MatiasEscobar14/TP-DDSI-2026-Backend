@@ -39,17 +39,15 @@
       }
     ]
   },
-  "COLECCION_rutas_entrega": {
+  "COLECCION_rutas": {
     "_id": "ObjectId (PK)",
     "fechaPlanificacion": "ISODate",
     "enCurso": "Boolean",
-    "camionAsignado": {
-      "patente": "String",
-      "capacidadCarga": "Integer"
-    },
+    "camionAsignado": "ObjectId (Ref -> COLECCION_camiones)",
     "entregaIds": [
       "ObjectId (Ref -> COLECCION_entregas)"
     ]
   }
 }
+
 @endjson
