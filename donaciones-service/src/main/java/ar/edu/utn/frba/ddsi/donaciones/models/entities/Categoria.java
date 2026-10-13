@@ -16,4 +16,10 @@ public class Categoria {
     Long id;
     @Column(name = "nombre", nullable = false)
     private String nombre;
+    // Si son nuevos o usados
+    @Column(name = "requiere_estado", nullable = false)
+    private boolean requiereEstado;
+    // Si tienen fecha de vencimiento
+    @Column(name = "perecedera", nullable = false)
+    private boolean perecedera;
 }

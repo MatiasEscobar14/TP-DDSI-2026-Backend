@@ -7,10 +7,12 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 public interface IDonacionService {
-  RegistroDonacionDTO crear(DonacionCreateDTO dto);
+  RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos);
   DonacionDTO obtenerPorId(Long id);
   List<DonacionDTO> obtener(DonacionFiltroDTO filtro);
   DonacionDTO actualizar(Long id, DonacionUpdateDTO dto);

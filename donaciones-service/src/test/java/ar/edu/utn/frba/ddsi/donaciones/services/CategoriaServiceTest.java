@@ -45,7 +45,7 @@ public class CategoriaServiceTest {
         .thenReturn(List.of(categoria));
 
     when(mapper.toDTO(any(Categoria.class)))
-        .thenReturn(new CategoriaDTO(1L, "Alimentos"));
+        .thenReturn(new CategoriaDTO(1L, "Alimentos", false, false));
 
     List<CategoriaDTO> resultado = service.obtenerTodas();
 
@@ -64,7 +64,7 @@ public class CategoriaServiceTest {
         .thenReturn(Optional.of(categoria));
 
     when(mapper.toDTO(categoria))
-        .thenReturn(new CategoriaDTO(1L, "Alimentos"));
+        .thenReturn(new CategoriaDTO(1L, "Alimentos", false, false));
 
     CategoriaDTO dto = service.obtenerPorId(1L);
 
@@ -87,7 +87,7 @@ public class CategoriaServiceTest {
   void crearCategoria() {
 
     CategoriaCreateDTO dto =
-        new CategoriaCreateDTO("Alimentos");
+        new CategoriaCreateDTO("Alimentos", null, null);
 
     Categoria categoria = categoria();
 
@@ -98,7 +98,7 @@ public class CategoriaServiceTest {
         .thenReturn(categoria);
 
     when(mapper.toDTO(categoria))
-        .thenReturn(new CategoriaDTO(1L, "Alimentos"));
+        .thenReturn(new CategoriaDTO(1L, "Alimentos", false, false));
 
     service.crear(dto);
 
@@ -117,7 +117,7 @@ public class CategoriaServiceTest {
   void noCrearCategoriaDuplicada() {
 
     CategoriaCreateDTO dto =
-        new CategoriaCreateDTO("Alimentos");
+        new CategoriaCreateDTO("Alimentos", null, null);
 
     when(repository.existsByNombre("Alimentos"))
         .thenReturn(true);
@@ -132,7 +132,7 @@ public class CategoriaServiceTest {
     Categoria categoria = categoria();
 
     CategoriaUpdateDTO dto =
-        new CategoriaUpdateDTO("Nueva");
+        new CategoriaUpdateDTO("Nueva", null, null);
 
     when(repository.findById(1L))
         .thenReturn(Optional.of(categoria));
@@ -141,7 +141,7 @@ public class CategoriaServiceTest {
         .thenReturn(List.of(categoria));
 
     when(mapper.toDTO(any(Categoria.class)))
-        .thenReturn(new CategoriaDTO(1L, "Nueva"));
+        .thenReturn(new CategoriaDTO(1L, "Nueva", false, false));
 
     service.actualizar(1L, dto);
 
@@ -160,7 +160,7 @@ public class CategoriaServiceTest {
     otra.setNombre("Duplicada");
 
     CategoriaUpdateDTO dto =
-        new CategoriaUpdateDTO("Duplicada");
+        new CategoriaUpdateDTO("Duplicada", null, null);
 
     when(repository.findById(1L))
         .thenReturn(Optional.of(categoria));

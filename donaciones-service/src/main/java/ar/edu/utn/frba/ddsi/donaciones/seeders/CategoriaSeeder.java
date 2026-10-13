@@ -17,9 +17,11 @@ public class CategoriaSeeder {
 
     Categoria c1 = new Categoria();
     c1.setNombre("Ropa");
+    c1.setRequiereEstado(true);
 
     Categoria c2 = new Categoria();
     c2.setNombre("Alimentos");
+    c2.setPerecedera(true);
 
     repo.save(c1);
     repo.save(c2);

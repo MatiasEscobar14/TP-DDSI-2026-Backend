@@ -28,7 +28,8 @@ public class Bien {
     @ManyToOne
     @JoinColumn(name = "subcategorias_id", referencedColumnName = "id")
     private SubCategoria subCategoria;
-    @Column(name = "esta_usado", nullable = false)
+    // Solo se informa en categorias que lo requieren (Categoria.requiereEstado)
+    @Column(name = "esta_usado")
     private Boolean estaUsado;
     @Column(name = "fecha_vencimiento")
     private LocalDate fechaVencimiento;

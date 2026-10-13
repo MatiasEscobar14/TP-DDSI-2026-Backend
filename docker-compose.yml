@@ -71,6 +71,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
     ports:
       - "8080:8080"
+    volumes:
+      - donaciones-images:/app/uploads/images
     networks:
       - tpa-network
 
@@ -219,6 +221,7 @@ services:
 volumes:
   mysql-data:
   mongo-data:
+  donaciones-images:
 
 
 # ==========================

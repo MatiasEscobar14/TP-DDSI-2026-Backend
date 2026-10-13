@@ -10,7 +10,9 @@ import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -31,10 +33,18 @@ public class DonacionesController {
         return service.obtenerPorId(id);
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public RegistroDonacionDTO crear(@Valid @RequestBody DonacionCreateDTO dto) {
-        return service.crear(dto);
+        return service.crear(dto, List.of());
+    }
+
+    // Alta con fotos: "donacion" lleva el mismo JSON y cada bien referencia su foto en "fotos" por indiceFoto
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public RegistroDonacionDTO crearConFotos(@Valid @RequestPart("donacion") DonacionCreateDTO dto,
+                                             @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos) {
+        return service.crear(dto, fotos != null ? fotos : List.of());
     }
 
     @PatchMapping("/{id}")

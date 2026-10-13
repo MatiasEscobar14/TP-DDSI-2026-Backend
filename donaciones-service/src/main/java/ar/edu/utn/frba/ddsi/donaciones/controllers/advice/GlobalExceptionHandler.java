@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
@@ -49,6 +50,12 @@ public class GlobalExceptionHandler {
   @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
   public ResponseEntity<ErrorResponse> handleRequestInvalida() {
     return build(HttpStatus.BAD_REQUEST, "bad_request", "La solicitud tiene datos con un formato inválido");
+  }
+
+  // Fotos que superan los limites configurados en el .properties
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ErrorResponse> handleArchivoDemasiadoGrande() {
+    return build(HttpStatus.BAD_REQUEST, "bad_request", "Cada imagen puede pesar hasta 5 MB");
   }
 
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

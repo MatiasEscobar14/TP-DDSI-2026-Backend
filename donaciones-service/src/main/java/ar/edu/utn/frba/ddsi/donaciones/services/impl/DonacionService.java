@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.BienCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
@@ -14,12 +15,14 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IFileStorageService;
 import ar.edu.utn.frba.ddsi.donaciones.validators.EstadoDonacionValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,6 +41,7 @@ public class DonacionService implements IDonacionService {
   private final ISubCategoriaRepository subCategoriaRepository;
   private final SeparadorDonacion separadorDonacion;
   private final ApplicationEventPublisher applicationEventPublisher;
+  private final IFileStorageService fileStorageService;
 
   @Override
   public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
@@ -61,11 +65,12 @@ public class DonacionService implements IDonacionService {
   }
 
   @Override
-  public RegistroDonacionDTO crear(DonacionCreateDTO dto) {
+  public RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
 
     // VALIDACIONES
     validateCreate(dto);
+    validateFotos(dto, fotos);
 
     PersonaHumana humano = validateDonanteHumano(dto.donanteHumanoId());
     PersonaJuridica juridico = validateDonanteJuridico(dto.donanteJuridicoId());
@@ -87,11 +92,21 @@ public class DonacionService implements IDonacionService {
               var subCategoria = subCategoriaRepository.findById(b.subCategoriaId())
                       .orElseThrow(() -> new ResourceNotFoundException("Subcategoría no encontrada: " + b.subCategoriaId()));
 
+              validateBienSegunCategoria(b, subCategoria);
               bien.setSubCategoria(subCategoria);
 
               return bien;
             })
             .toList();
+
+    // FOTOS: se guardan recien cuando todos los bienes son validos
+    for (int i = 0; i < bienes.size(); i++) {
+      Integer indiceFoto = dto.bienes().get(i).indiceFoto();
+      if (indiceFoto != null) {
+        Bien bien = bienes.get(i);
+        bien.setFoto(fileStorageService.guardar(fotos.get(indiceFoto), dto.bienes().get(i).descripcion()));
+      }
+    }
 
     registroDonacion.setBienes(bienes);
 
@@ -195,6 +210,33 @@ public class DonacionService implements IDonacionService {
     }
 
     validateDonante(dto.donanteHumanoId(), dto.donanteJuridicoId());
+  }
+
+  // Cada indiceFoto tiene que apuntar a una foto enviada, y todas las fotos tienen que ser imagenes validas
+  private void validateFotos(DonacionCreateDTO dto, List<MultipartFile> fotos) {
+    for (BienCreateDTO bien : dto.bienes()) {
+      Integer indice = bien.indiceFoto();
+      if (indice != null && (indice < 0 || indice >= fotos.size())) {
+        throw new BusinessException("No se recibió la foto del bien \"" + bien.descripcion() + "\"");
+      }
+    }
+    fotos.forEach(fileStorageService::validar);
+  }
+
+  // Datos que exige la categoria: estado (nuevo/usado) y/o fecha de vencimiento
+  private void validateBienSegunCategoria(BienCreateDTO bien, SubCategoria subCategoria) {
+    Categoria categoria = subCategoria.getCategoria();
+    if (categoria == null) {
+      return;
+    }
+
+    if (categoria.isRequiereEstado() && bien.estaUsado() == null) {
+      throw new BusinessException("El bien \"" + bien.descripcion() + "\" debe indicar si es nuevo o usado");
+    }
+
+    if (categoria.isPerecedera() && bien.fechaVencimiento() == null) {
+      throw new BusinessException("El bien \"" + bien.descripcion() + "\" debe indicar su fecha de vencimiento");
+    }
   }
 
   private void validateUpdate(Long id, DonacionUpdateDTO dto) {
