@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services.impl;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.NotificacionResponseDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.INotificacionRepository;
 import ar.edu.utn.frba.ddsi.notificaciones.services.INotificacionesService;
 import org.springframework.stereotype.Service;
@@ -19,13 +19,17 @@ public class NotificacionesService implements INotificacionesService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Notificacion> obtenerNotificacionesPorUsuario(String contacto) {
-        return this.notificacionRepository.findByContacto(contacto);
+    public List<NotificacionResponseDTO> obtenerNotificacionesPorUsuario(String contacto) {
+        return this.notificacionRepository.findByContacto(contacto).stream()
+                .map(NotificacionResponseDTO::de)
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Notificacion obtenerPorID(Long id) {
-        return this.notificacionRepository.findById(id).orElse(null);
+    public NotificacionResponseDTO obtenerPorID(Long id) {
+        return this.notificacionRepository.findById(id)
+                .map(NotificacionResponseDTO::de)
+                .orElse(null);
     }
 }
