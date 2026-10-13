@@ -53,7 +53,7 @@ public interface IDonacionMapper {
   default String mapNombreDonante(Donacion donacion) {
 
     if (donacion.getDonanteHumano() != null) {
-      return (donacion.getDonanteHumano().getNombre() + donacion.getDonanteHumano().getApellido());
+      return donacion.getDonanteHumano().getNombreCompleto();
     }
 
     if (donacion.getDonanteJuridico() != null) {

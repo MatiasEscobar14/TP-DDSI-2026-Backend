@@ -24,9 +24,9 @@ public class PersonaHumana {
     private Long id;
     @Column(name = "nombre", nullable = false)
     private String nombre;
-    @Column(name = "apellido", nullable = false)
+    @Column(name = "apellido")
     private String apellido;
-    @Column(name = "fecha_de_nacimiento", nullable = false)
+    @Column(name = "fecha_de_nacimiento")//hay que rehacer las tablas
     private LocalDate fechaDeNacimiento;
     @Enumerated(EnumType.STRING)
     private TipoDoc tipoDocumento;
@@ -48,6 +48,13 @@ public class PersonaHumana {
         this.nombre = nombre;
         this.tipoDocumento = tipoDocumento;
         this.nroDocumento = nroDocumento;
+    }
+
+    public String getNombreCompleto() {
+        if (apellido == null || apellido.isBlank()) {
+            return nombre;
+        }
+        return nombre + " " + apellido;
     }
 
     public void addContact(Contacto contacto) {

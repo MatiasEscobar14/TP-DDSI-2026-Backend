@@ -29,7 +29,7 @@ public class DonacionMapperTest {
 
     DonacionDTO dto = mapper.toDTO(donacion);
 
-    assertEquals("JuanPerez", dto.nombreDonante());
+    assertEquals("Juan Perez", dto.nombreDonante());
   }
 
   @Test
