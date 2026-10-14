@@ -1,21 +1,29 @@
 @startuml
-class Bien{
+skinparam classAttributeIconSize 0
+
+class Bien {
     - id : Long
     - descripcion : String
 }
 
-class Contacto{
+class Contacto {
     - id : Long
     - detalle : String
     - tipoContacto : TipoContacto
     - esPredeterminado : Boolean
 }
 
-enum TipoContacto{
-
+enum TipoContacto {
 }
 
-class Insigna{
+enum TipoMision {
+    RACHA,
+    COMPLETITUD,
+    HABIL_DONADOR,
+    DONACIONES_EXITOSAS
+}
+
+class Insignia {
     - id : Long
     - nombre : String
     - fechaOtorgamiento : LocalDate
@@ -23,13 +31,13 @@ class Insigna{
     - visible : Boolean
 }
 
-class RegistroDonacion{
+class RegistroDonacion {
     - id : Long
     - donante : Donante
     - donaciones : List<Donacion>
 }
 
-class Donacion{
+class Donacion {
     - id : Long
     - donante : Donante
     - subcategoria : Subcategoria
@@ -38,91 +46,123 @@ class Donacion{
     - entregadaExitosamente : Boolean
 }
 
-class Donante{
+class Donante {
     - id : Long
     - nombre : String
-    - estadoCategoria : EstadoCategoria
-    - insignias : List<Insigna>
+    - progresoCategoria : ProgresoCategoria
     - donaciones : List<Donacion>
-    - misionesCompletadas : List<Mision>
+    - progresosMisiones : List<ProgresoMision>
     - contactos : List<Contacto>
+    - eventosDeDominio : List<Object> {transient}
+    + agregarDonacion(donacion : Donacion) : void
+    + registrarEvento(evento : Object) : void
+    + registrarMisionCompletada(progreso : ProgresoMision) : void
+    + obtenerYLimpiarEventos() : List<Object>
+    + procesarRegistroDonacion(registroDonacion : RegistroDonacion) : void
+    + obtenerProgresoMisionActual() : ProgresoMision
 }
 
-class Subcategoria{
+class Subcategoria {
     - id : Long
     - nombre : String
     - categoria : Categoria
 }
 
-class Categoria{
+class Categoria {
     - id : Long
     - nombre : String
 }
 
-abstract class EstadoCategoria{
+abstract class ProgresoCategoria {
+    - id : Long
+    # misionesNecesarias : List<Mision> {transient}
+    # fechaDeNivelMaximo : LocalDateTime
+    + actualizarEstado(donante : Donante) : Boolean
+    + todasLasMisionesCompletadas(donante : Donante) : Boolean
+    # {abstract} siguiente() : Optional<ProgresoCategoria>
+    + {abstract} getNombreCategoria() : String
+}
+
+class Colaborador extends ProgresoCategoria {
+    # siguiente() : Optional<ProgresoCategoria>
+    + getNombreCategoria() : String
+}
+
+class Sostenedor extends ProgresoCategoria {
+    # siguiente() : Optional<ProgresoCategoria>
+    + getNombreCategoria() : String
+}
+
+class Transformador extends ProgresoCategoria {
+    # siguiente() : Optional<ProgresoCategoria>
+    + getNombreCategoria() : String
+}
+
+class Mision {
     - id : Long
     - nombre : String
-    - misionesNecesarias : List<Mision>
-    - misionActual : Mision
-    - fechaDeNivelMaximo : LocalDateTime
-    procesarDonacion(Donante donante, Donacion donacion) : void
-    todasLasMisionesCompletadas() : Boolean
-    siguienteMision() : Mision
-    actualizarEstado(Donante donante) : void
-}
-
-class Colaborador extends EstadoCategoria{
-    actualizarEstado(Donante donante) : void
-}
-
-class Sostenedor extends EstadoCategoria{
-    actualizarEstado(Donante donante) : void
-}
-
-class Transformador extends EstadoCategoria{
-    actualizarEstado(Donante donante) : void
-}
-
-abstract class Mision{
-    - id : Long
-    - nombre : String
-    - fechaDeCompletada : LocalDateTime
-    - completada : Boolean
+    - tipo : TipoMision
     - cantidadNecesaria : int
-    procesarDonacion(Donacion donacion) : void
-    misionCompletada() : Boolean
-    distanciaAlObjetivo : Integer
-    otorgarInsignia : Insigna
+    - orden : int
+    - nombreInsignia : String
+    - descripcionInsignia : String
+    + crearInsigna() : Insignia
 }
 
-class Racha implements Mision{
-    - ultimoMes : int
-    - ultimoAnio : int
+abstract class ProgresoMision {
+    - id : Long
+    - donante : Donante
+    - mision : Mision
+    - progresoActual : Integer
+    # completada : boolean
+    - fechaInicio : LocalDateTime
+    - fechaCompletada : LocalDateTime
+    - insignia : Insignia
+    + {abstract} procesarRegistroDonacion(registroDonacion : RegistroDonacion) : void
+    + registrarDonacionExitosa(donacion : Donacion) : void
+    + misionCompletada() : boolean
+    # actualizarProgreso(nuevoProgreso : int) : void
+    # verificarCompletitud() : void
+    # completar() : void
+}
+
+class ProgresoRacha extends ProgresoMision{
     - rachaActual : int
+    - ultimoAnio : int
+    - ultimoMes : int
 }
 
-class Completitud implements Mision{
-    - categoriasDonadas : List<Categoria>
+class ProgresoCompletitud extends ProgresoMision{
+    - categoriasDonadas : Set<Categoria>
 }
 
-class HabilDonador implements Mision{
+class ProgresoDonacionesExitosas extends ProgresoMision{
+}
+
+class ProgresoHabilDonador extends ProgresoMision{
     - cantidadDeBienesUltimaDonacion : int
 }
 
-class DonacionesExitosas implements Mision{
-    - rachaActual : int
-}
+Donante "1" *-- "1" ProgresoCategoria
+Donante "1" *-- "0..*" ProgresoMision
+Donante "1" -- "0..*" Donacion
+Donante "1" -- "0..*" Contacto
 
-Donante -left- Insigna
-Donante -right- EstadoCategoria
-Donante -- Donacion
-Donante -- Contacto
-Colaborador -- Mision
-Sostenedor -- Mision
-Transformador -- Mision
-Donacion-left-Subcategoria
-Donacion--Bien
-Subcategoria--Categoria
-Contacto -- TipoContacto
+RegistroDonacion "0..*" --> "1" Donante
+RegistroDonacion "1" *-- "1..*" Donacion
+Donante ..> RegistroDonacion : procesa
+
+ProgresoMision "0..*" --> "1" Mision
+ProgresoMision "1" *-- "0..1" Insignia : insignia otorgada
+ProgresoMision ..> RegistroDonacion
+Mision --> TipoMision
+Mision ..> Insignia : crea
+
+ProgresoCategoria "1" o-- "0..*" Mision : misionesNecesarias (transient)
+
+Donacion "0..*" --> "1" Subcategoria
+Donacion "0..*" -- "0..*" Bien
+Subcategoria "0..*" --> "1" Categoria
+Contacto --> TipoContacto
 
 @enduml

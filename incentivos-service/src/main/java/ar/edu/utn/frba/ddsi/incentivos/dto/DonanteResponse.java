@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.dto;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria.EstadoCategoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.progresoCategoria.ProgresoCategoria;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,5 +10,5 @@ import lombok.Setter;
 @Setter
 public class DonanteResponse {
     private long id;
-    private EstadoCategoria estadoCategoria;
+    private ProgresoCategoria progresoCategoria;
 }

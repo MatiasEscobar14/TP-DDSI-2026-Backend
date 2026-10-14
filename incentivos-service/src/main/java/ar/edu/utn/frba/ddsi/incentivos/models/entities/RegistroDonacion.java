@@ -19,7 +19,7 @@ public class RegistroDonacion {
     @ManyToOne
     @JoinColumn(name = "donante_id", referencedColumnName = "id", nullable = false)
     private Donante donante;
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "registro_donacion_id", nullable = false)
     private List<Donacion> donaciones;
 

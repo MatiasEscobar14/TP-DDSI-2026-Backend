@@ -1,33 +1,40 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.mision;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Getter @Setter
-@NoArgsConstructor
+@NoArgsConstructor @AllArgsConstructor
 @Entity @Table(name = "misiones")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo")
-public abstract class Mision {
+public class Mision {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "nombre")
     private String nombre;
-    @Column(name = "completada")
-    private Boolean completada = false;
-    @Column(name = "fecha_completada")
-    private LocalDateTime fechaDeCompletada;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipoMision tipo;
     @Column(name = "cantidad_necesaria")
     private int cantidadNecesaria;
+    @Column(nullable = false)
+    private int orden;
+    @Column(name = "nombreInsignia")
+    private String nombreInsignia;
+    @Column(name = "descripcionInsignia")
+    private String descripcionInsignia;
 
-    public abstract void procesarDonacion(Donacion donacion);
-    public abstract Boolean misionCompletada();
-    public abstract int distanciaAlObjetivo();
-    public abstract Insignia otorgarInsignia();
+    public Insignia crearInsigna() {
+        Insignia insigna = new Insignia();
+        insigna.setNombre(nombreInsignia);
+        insigna.setDescripcion(descripcionInsignia);
+        insigna.setVisible(true);
+        insigna.setFechaOtorgamiento(LocalDate.now());
+        return insigna;
+    }
 }

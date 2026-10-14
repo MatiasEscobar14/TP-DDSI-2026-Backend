@@ -25,7 +25,7 @@ public class Donacion {
     private Subcategoria subcategoria;
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "donacion_id", nullable = false)
     private List<Bien> bienes = new ArrayList<>();
     @Column(name = "entregada_exitosamente", nullable = false)

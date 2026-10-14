@@ -6,61 +6,70 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.input.DonacionInputDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.donacion.input.RegistroDonacionInputDTO;
 import ar.edu.utn.frba.ddsi.incentivos.dto.insignias.InsigniasResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.metricas.MetricasResponse;
+import ar.edu.utn.frba.ddsi.incentivos.dto.misiones.EstadoMision;
 import ar.edu.utn.frba.ddsi.incentivos.dto.misiones.MisionesResponse;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.RegistroDonacionEvent;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.RegistroDonacionMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.*;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.progreso.ProgresoMision;
 import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoEventoProcesado;
-import ar.edu.utn.frba.ddsi.incentivos.repositories.categorias.ICategoriasRepository;
-import ar.edu.utn.frba.ddsi.incentivos.repositories.donaciones.IDonacionesRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.donaciones.IRegistroDonacionesRepository;
-import ar.edu.utn.frba.ddsi.incentivos.repositories.donante.DonanteRepositoryInMemory;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.donante.IDonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.eventos.IEventosProcesadosRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.subcategorias.ISubcategoriasRepository;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 public class IncentivosService implements IIncentivosService {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(IncentivosService.class);
-    private final DonanteRepositoryInMemory donanteRepositoryInMemory;
     private final IDonanteRepository donanteRepository;
     private final IRegistroDonacionesRepository registroDonacionesRepository;
     private final ISubcategoriasRepository  subcategoriasRepository;
-    private final ICategoriasRepository categoriasRepository;
     private final ApplicationEventPublisher eventPublisher;
     private final IEventosProcesadosRepository eventosProcesadosRepository;
     private final IDonacionesClient donacionesClient;
     private final RegistroDonacionMapper registroDonacionMapper;
+    private final TransactionTemplate transactionTemplate;
 
-    public IncentivosService(DonanteRepositoryInMemory donanteRepositoryInMemory, IDonanteRepository donanteRepository,
-                             IDonacionesRepository donacionesRepository, IRegistroDonacionesRepository registroDonacionesRepository, ISubcategoriasRepository subcategoriasRepository,
-                             ICategoriasRepository categoriasRepository,
+    public IncentivosService(IDonanteRepository donanteRepository,
+                             IRegistroDonacionesRepository registroDonacionesRepository,
+                             ISubcategoriasRepository subcategoriasRepository,
                              ApplicationEventPublisher eventPublisher,
-                             IEventosProcesadosRepository eventosProcesadosRepository, IDonacionesClient donacionesClient, RegistroDonacionMapper registroDonacionMapper) {
-        this.donanteRepositoryInMemory = donanteRepositoryInMemory;
+                             IEventosProcesadosRepository eventosProcesadosRepository,
+                             IDonacionesClient donacionesClient,
+                             RegistroDonacionMapper registroDonacionMapper,
+                             TransactionTemplate transactionTemplate) {
         this.donanteRepository = donanteRepository;
         this.registroDonacionesRepository = registroDonacionesRepository;
         this.subcategoriasRepository = subcategoriasRepository;
-        this.categoriasRepository = categoriasRepository;
         this.eventPublisher = eventPublisher;
         this.eventosProcesadosRepository = eventosProcesadosRepository;
         this.donacionesClient = donacionesClient;
         this.registroDonacionMapper = registroDonacionMapper;
+        this.transactionTemplate = transactionTemplate;
     }
 
     @Override
     public MetricasResponse obtenerMetricas(long id) {
-        Donante donante = donanteRepositoryInMemory.getDonanteById(id)
+        /*Donante donante = donanteRepositoryInMemory.getDonanteById(id)
                 .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
 
         List<Donacion> donaciones = donante.getDonaciones();
@@ -92,124 +101,134 @@ public class IncentivosService implements IIncentivosService {
                 donacionesMesAnterior,
                 donacionesPorMes,
                 misionesCompletadas
+        );*/
+        return null;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<MisionesResponse> obtenerMisiones(long donanteId) {
+        Donante donante = donanteRepository.findById(donanteId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Donante no encontrado: " + donanteId));
+
+        ProgresoMision actual = donante.obtenerProgresoMisionActual();
+
+        return donante.getProgresosMisiones().stream()
+                .map(progreso -> toDTO(progreso, estadoDe(progreso, actual)))
+                .toList();
+    }
+
+    private EstadoMision estadoDe(ProgresoMision progreso, ProgresoMision actual) {
+        if (progreso.isCompletada()) {
+            return EstadoMision.COMPLETADA;
+        }
+        if (progreso == actual) {
+            return EstadoMision.EN_CURSO;
+        }
+        return EstadoMision.DISPONIBLE;
+    }
+
+    private MisionesResponse toDTO(ProgresoMision progreso, EstadoMision estado) {
+        Mision mision = progreso.getMision();
+        return new MisionesResponse(
+                mision.getId(),
+                mision.getNombre(),
+                estado,
+                progreso.getProgresoActual(),
+                progreso.getFechaInicio(),
+                progreso.getFechaCompletada()
         );
     }
 
-    @Override
-    public List<MisionesResponse> obtenerMisiones(long id) {
-        Donante donante = donanteRepositoryInMemory.getDonanteById(id)
-                .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
 
-        return donante.getMisionesCompletadas().stream()
-                .map(mision -> new MisionesResponse(
-                        mision.getNombre(),
-                        mision.getCantidadNecesaria(),
-                        mision.getFechaDeCompletada()
-                )).toList();
+    @Transactional(readOnly = true)
+    @Override
+    public List<InsigniasResponse> obtenerInsignias(long donanteId) {
+        Donante donante = donanteRepository.findById(donanteId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Donante no encontrado: " + donanteId));
+
+        return donante.getProgresosMisiones().stream()
+                .map(ProgresoMision::getInsignia)
+                .filter(Objects::nonNull)
+                .map(this::toDTO)
+                .toList();
     }
 
-
-
-    @Override
-    public List<InsigniasResponse> obtenerInsignias(long id) {
-        Donante donante = donanteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
-
-        return donante.getInsignias().stream()
-                .map(insignia -> new InsigniasResponse(
-                        insignia.getNombre(),
-                        insignia.getFechaOtorgamiento(),
-                        insignia.getDescripcion()
-                )).toList();
+    private InsigniasResponse toDTO(Insignia insignia) {
+        return new InsigniasResponse(
+                insignia.getNombre(),
+                insignia.getDescripcion(),
+                insignia.getFechaOtorgamiento()
+        );
     }
 
     @Override
     public void registrarDonacion(RegistroDonacionEvent event) {
-
-        if(eventosProcesadosRepository.existsByEventId(event.eventId())){
-            log.info(
-                    "Evento ya procesado. Ignorando: eventId={}",
-                    event.eventId()
-            );
+        if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
+            log.info("Evento ya procesado. Ignorando: eventId={}", event.eventId());
             return;
         }
 
-        //GET a donaciones-service para obtener la estructura del registro de la donacion
-        RegistroDonacionInputDTO dto = donacionesClient.obtenerRegistroDonacionPorId(event.registroDonacionId());
+        RegistroDonacionInputDTO dto =
+                donacionesClient.obtenerRegistroDonacionPorId(event.registroDonacionId());
 
-        //Mapping DTO -> Domain
-        RegistroDonacion registro = registroDonacionMapper.toDomain(dto);
+        try {
+            transactionTemplate.executeWithoutResult(status -> procesar(event, dto));
+        } catch (DataIntegrityViolationException e) {
+            log.info("Evento procesado concurrentemente. Ignorando: eventId={}", event.eventId());
+        }
+    }
 
-        //Obtenemos el donante por el ID recibido en el DTO
-        Donante donante = donanteRepository
-                .findById(dto.donanteId())
+    private void procesar(RegistroDonacionEvent event, RegistroDonacionInputDTO dto) {
+        eventosProcesadosRepository.saveAndFlush(
+                new EventoProcesado(event.eventId(), LocalDateTime.now(),
+                        TipoEventoProcesado.REGISTRO_DONACION_CREADA));
+
+        Donante donante = donanteRepository.findById(dto.donanteId())
                 .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
 
+        RegistroDonacion registro = registroDonacionMapper.toDomain(dto);
         registro.setDonante(donante);
 
-        //A cada donacion le asignamos la subcategoria
-        for (int i = 0; i < dto.donaciones().size(); i++) {
-
-            DonacionInputDTO donacionDTO = dto.donaciones().get(i);
-            Donacion donacion = registro.getDonaciones().get(i);
-
-            donacion.setDonante(donante);
-
-            Subcategoria subcategoria = subcategoriasRepository
-                    .findById(donacionDTO.subcategoriaId())
-                    .orElseThrow();
-
-            donacion.setSubcategoria(subcategoria);
+        if (dto.donaciones().size() != registro.getDonaciones().size()) {
+            throw new IllegalStateException("Mapeo inconsistente en registro " + event.registroDonacionId());
         }
 
-        //TODO:llamar a estado categoria para que procese la donacion
+        Set<Long> ids = dto.donaciones().stream()
+                .map(DonacionInputDTO::subcategoriaId)
+                .collect(Collectors.toSet());
+        Map<Long, Subcategoria> subcategorias = subcategoriasRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(Subcategoria::getId, Function.identity()));
 
-        //Guardamos el registro
+        for (int i = 0; i < dto.donaciones().size(); i++) {
+            Long subId = dto.donaciones().get(i).subcategoriaId();
+            Subcategoria sub = subcategorias.get(subId);
+            if (sub == null) {
+                throw new RuntimeException("Subcategoria no encontradoa");
+            }
+            Donacion donacion = registro.getDonaciones().get(i);
+            donacion.setDonante(donante);
+            donacion.setSubcategoria(sub);
+        }
+
         registroDonacionesRepository.save(registro);
+        donante.procesarRegistroDonacion(registro);
 
-        eventosProcesadosRepository.save(
-                new EventoProcesado(
-                        event.eventId(),
-                        LocalDateTime.now(),
-                        TipoEventoProcesado.REGISTRO_DONACION_CREADA
-                )
-        );
-
-        /*Donante donante = donanteRepositoryInMemory.getDonanteById(donacionRequest.getDonanteId())
-                .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
-
-        List<Categoria> categorias = donacionRequest.getCategorias()
-                .stream()
-                .map(categoriaDTO -> new Categoria(categoriaDTO.getId(), categoriaDTO.getNombre()))
-                .toList();
-
-        Donacion donacion = new Donacion(
-                donacionRequest.getDonacionId(),
-                donante,
-                donacionRequest.getFechaDeDonacion(),
-                donacionRequest.getCantidadDeBienes(),
-                donacionRequest.getEntregadaExitosamente()
-        );
-
-        donacion.agregarCategorias(categorias);
-
-        donante.agregarDonacion(donacion);
-        donante.getEstadoCategoria().procesarDonacion(donante, donacion);
-
-        donacionesRepository.guardarDonacion(donacion);
-        donanteRepositoryInMemory.guardarDonante(donante);
-
-        donante.obtenerYLimpiarEventos().forEach(eventPublisher::publishEvent);*/
+        donante.obtenerYLimpiarEventos().forEach(eventPublisher::publishEvent);
     }
+
 
     @Override
     public DonanteResponse obtenerDonantePorId(long id) {
-        Donante donante = donanteRepositoryInMemory.getDonanteById(id)
+        Donante donante = donanteRepository
+                .findById(id)
                 .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
 
         return new DonanteResponse(
                 donante.getId(),
-                donante.getEstadoCategoria()
+                donante.getProgresoCategoria()
         );
     }
 }
