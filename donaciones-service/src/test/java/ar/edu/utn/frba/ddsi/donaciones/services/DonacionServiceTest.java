@@ -19,6 +19,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IRegistroDonacionRepository;
@@ -57,6 +58,9 @@ public class DonacionServiceTest {
   private IPersonaJuridicaRepository juridicaRepository;
 
   @Mock
+  private IEntidadBeneficiariaRepository entidadRepository;
+
+  @Mock
   private ISubCategoriaRepository subCategoriaRepository;
 
   @Mock
@@ -87,7 +91,7 @@ public class DonacionServiceTest {
     when(humanaRepository.existsById(3L)).thenReturn(true);
 
     assertEquals(List.of(), service.obtenerDePersonaHumana(3L, SIN_FILTROS));
-    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), eq(3L), isNull(), any());
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), eq(3L), isNull(), isNull(), any());
   }
 
   @Test
@@ -96,7 +100,16 @@ public class DonacionServiceTest {
     when(juridicaRepository.existsById(4L)).thenReturn(true);
 
     assertEquals(List.of(), service.obtenerDePersonaJuridica(4L, SIN_FILTROS));
-    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(4L), any());
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(4L), isNull(), any());
+  }
+
+  @Test
+  @DisplayName("Las donaciones de una entidad se buscan filtrando por la entidad asignada")
+  void obtenerDeEntidad() {
+    when(entidadRepository.existsById(5L)).thenReturn(true);
+
+    assertEquals(List.of(), service.obtenerDeEntidad(5L, SIN_FILTROS));
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(5L), any());
   }
 
   @Test
@@ -105,7 +118,16 @@ public class DonacionServiceTest {
     when(humanaRepository.existsById(99L)).thenReturn(false);
 
     assertThrows(ResourceNotFoundException.class, () -> service.obtenerDePersonaHumana(99L, SIN_FILTROS));
-    verify(repository, never()).buscar(any(), any(), any(), any(), any(), any(), any(), any());
+    verify(repository, never()).buscar(any(), any(), any(), any(), any(), any(), any(), any(), any());
+  }
+
+  @Test
+  @DisplayName("Pedir las donaciones de una entidad inexistente lanza ResourceNotFoundException")
+  void obtenerDeEntidadInexistente() {
+    when(entidadRepository.existsById(99L)).thenReturn(false);
+
+    assertThrows(ResourceNotFoundException.class, () -> service.obtenerDeEntidad(99L, SIN_FILTROS));
+    verify(repository, never()).buscar(any(), any(), any(), any(), any(), any(), any(), any(), any());
   }
 
   @Test

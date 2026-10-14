@@ -21,9 +21,9 @@ public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
    */
   default List<Donacion> buscar(EstadoDonacion estado, LocalDateTime desde, Long categoriaId,
                                 Long subcategoriaId, String texto, Long donanteHumanoId,
-                                Long donanteJuridicoId, Limit limite) {
+                                Long donanteJuridicoId, Long entidadId, Limit limite) {
     List<Donacion> donaciones = buscarConBienes(estado, desde, categoriaId, subcategoriaId, texto,
-        donanteHumanoId, donanteJuridicoId, limite);
+        donanteHumanoId, donanteJuridicoId, entidadId, limite);
     if (!donaciones.isEmpty()) {
       cargarHistoriales(donaciones);
     }
@@ -34,11 +34,12 @@ public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
       SELECT DISTINCT d FROM Donacion d
         JOIN FETCH d.subCategoria s
         JOIN FETCH s.categoria c
-        LEFT JOIN FETCH d.entidadAsignada
+        LEFT JOIN FETCH d.entidadAsignada e
         LEFT JOIN FETCH d.bienes
         LEFT JOIN d.donanteHumano dh
         LEFT JOIN d.donanteJuridico dj
       WHERE (:estado IS NULL OR d.estado = :estado)
+        AND (:entidadId IS NULL OR e.id = :entidadId)
         AND (:donanteHumanoId IS NULL OR dh.id = :donanteHumanoId)
         AND (:donanteJuridicoId IS NULL OR dj.id = :donanteJuridicoId)
         AND (:desde IS NULL OR d.fechaCreacion >= :desde)
@@ -57,6 +58,7 @@ public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
                                  @Param("texto") String texto,
                                  @Param("donanteHumanoId") Long donanteHumanoId,
                                  @Param("donanteJuridicoId") Long donanteJuridicoId,
+                                 @Param("entidadId") Long entidadId,
                                  Limit limite);
 
   /**

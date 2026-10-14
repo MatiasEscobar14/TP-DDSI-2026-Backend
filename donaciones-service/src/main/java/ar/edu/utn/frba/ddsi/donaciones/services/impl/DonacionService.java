@@ -37,6 +37,7 @@ public class DonacionService implements IDonacionService {
   private final IDonacionMapper mapper;
   private final IPersonaHumanaRepository humanaRepository;
   private final IPersonaJuridicaRepository juridicaRepository;
+  private final IEntidadBeneficiariaRepository entidadRepository;
   private final IRegistroDonacionRepository registroDonacionRepository;
   private final ISubCategoriaRepository subCategoriaRepository;
   private final SeparadorDonacion separadorDonacion;
@@ -45,7 +46,15 @@ public class DonacionService implements IDonacionService {
 
   @Override
   public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
-    return buscar(filtro, null, null);
+    return buscar(filtro, null, null, null);
+  }
+
+  @Override
+  public List<DonacionDTO> obtenerDeEntidad(Long idEntidad, DonacionFiltroDTO filtro) {
+    if (!entidadRepository.existsById(idEntidad)) {
+      throw new ResourceNotFoundException("No se encontró la entidad beneficiaria con id " + idEntidad);
+    }
+    return buscar(filtro, null, null, idEntidad);
   }
 
   @Override
@@ -53,7 +62,7 @@ public class DonacionService implements IDonacionService {
     if (!humanaRepository.existsById(idPersona)) {
       throw new ResourceNotFoundException("No se encontró la persona humana con id " + idPersona);
     }
-    return buscar(filtro, idPersona, null);
+    return buscar(filtro, idPersona, null, null);
   }
 
   @Override
@@ -61,10 +70,11 @@ public class DonacionService implements IDonacionService {
     if (!juridicaRepository.existsById(idPersona)) {
       throw new ResourceNotFoundException("No se encontró la persona jurídica con id " + idPersona);
     }
-    return buscar(filtro, null, idPersona);
+    return buscar(filtro, null, idPersona, null);
   }
 
-  private List<DonacionDTO> buscar(DonacionFiltroDTO filtro, Long donanteHumanoId, Long donanteJuridicoId) {
+  private List<DonacionDTO> buscar(DonacionFiltroDTO filtro, Long donanteHumanoId, Long donanteJuridicoId,
+                                   Long entidadId) {
     if (filtro.limite() != null && filtro.limite() <= 0) {
       throw new BusinessException("El límite debe ser mayor a 0");
     }
@@ -73,7 +83,8 @@ public class DonacionService implements IDonacionService {
     Limit limiteConsulta = filtro.limite() != null ? Limit.of(filtro.limite()) : Limit.unlimited();
 
     return donacionRepository.buscar(filtro.estado(), desdeInicioDelDia, filtro.categoriaId(),
-            filtro.subcategoriaId(), filtro.texto(), donanteHumanoId, donanteJuridicoId, limiteConsulta)
+            filtro.subcategoriaId(), filtro.texto(), donanteHumanoId, donanteJuridicoId, entidadId,
+            limiteConsulta)
         .stream()
         .map(mapper::toDTO)
         .toList();

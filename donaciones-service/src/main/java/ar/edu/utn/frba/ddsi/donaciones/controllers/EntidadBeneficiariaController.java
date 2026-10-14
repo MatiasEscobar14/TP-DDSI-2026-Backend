@@ -4,7 +4,11 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadCrea
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.necesidad.NecesidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.necesidad.NecesidadUpdateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadDTO;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.NecesidadDTO;
 import ar.edu.utn.frba.ddsi.donaciones.security.UsuarioToken;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IEntidadBeneficiariaService;
@@ -33,6 +37,7 @@ public class EntidadBeneficiariaController {
 
   private final IEntidadBeneficiariaService entidadService;
   private final INecesidadService necesidadService;
+  private final IDonacionService donacionService;
 
   // ENTIDAD
 
@@ -68,6 +73,12 @@ public class EntidadBeneficiariaController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void eliminar(@PathVariable Long idEntidad) {
     entidadService.eliminar(idEntidad);
+  }
+
+  @GetMapping("/{idEntidad}/donaciones")
+  @PreAuthorize("hasRole('ADMIN') or (hasAuthority('VER_DONACIONES_ASIGNADAS') and @propietario.esDeEntidad(#idEntidad, authentication))")
+  public List<DonacionDTO> obtenerDonaciones(@PathVariable Long idEntidad, @ModelAttribute DonacionFiltroDTO filtro) {
+    return donacionService.obtenerDeEntidad(idEntidad, filtro);
   }
 
   // NECESIDADES
