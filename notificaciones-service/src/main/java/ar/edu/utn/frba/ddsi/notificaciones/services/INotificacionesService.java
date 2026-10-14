@@ -3,8 +3,9 @@ package ar.edu.utn.frba.ddsi.notificaciones.services;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.NotificacionResponseDTO;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface INotificacionesService {
-    List<NotificacionResponseDTO> obtenerNotificacionesPorUsuario(String contacto);
-    NotificacionResponseDTO obtenerPorID(Long id);
+    List<NotificacionResponseDTO> obtenerNotificacionesDelUsuario(Long usuarioId);
+    Optional<NotificacionResponseDTO> obtenerPorIdDelUsuario(Long id, Long usuarioId);
 }

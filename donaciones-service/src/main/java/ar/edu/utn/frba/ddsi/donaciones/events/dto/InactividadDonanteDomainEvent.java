@@ -8,9 +8,11 @@ import java.util.List;
 public class InactividadDonanteDomainEvent {
     private final String nombre;
     private final List<Contacto> contactos;
+    private final Long usuarioId;
 
-    public InactividadDonanteDomainEvent(String nombre, List<Contacto> contactos) {
+    public InactividadDonanteDomainEvent(String nombre, List<Contacto> contactos, Long usuarioId) {
         this.nombre = nombre;
         this.contactos = contactos;
+        this.usuarioId = usuarioId;
     }
 }

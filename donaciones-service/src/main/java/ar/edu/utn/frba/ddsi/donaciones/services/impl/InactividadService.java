@@ -26,10 +26,10 @@ public class InactividadService {
 
         humanaRepository.findAll().stream()
                 .filter(p -> p.getFechaUltimaInteraccion().isBefore(limite))
-                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getNombreCompleto(), p.getContactos())));
+                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getNombreCompleto(), p.getContactos(), p.getUsuarioId())));
 
         juridicaRepository.findAll().stream()
                 .filter(p -> p.getFechaUltimaInteraccion().isBefore(limite))
-                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getRazonSocial(), p.getContactos())));
+                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getRazonSocial(), p.getContactos(), p.getUsuarioId())));
     }
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class NotificacionesService implements INotificacionesService {
@@ -19,17 +20,16 @@ public class NotificacionesService implements INotificacionesService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<NotificacionResponseDTO> obtenerNotificacionesPorUsuario(String contacto) {
-        return this.notificacionRepository.findByContacto(contacto).stream()
+    public List<NotificacionResponseDTO> obtenerNotificacionesDelUsuario(Long usuarioId) {
+        return this.notificacionRepository.findByUsuarioId(usuarioId).stream()
                 .map(NotificacionResponseDTO::de)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public NotificacionResponseDTO obtenerPorID(Long id) {
-        return this.notificacionRepository.findById(id)
-                .map(NotificacionResponseDTO::de)
-                .orElse(null);
+    public Optional<NotificacionResponseDTO> obtenerPorIdDelUsuario(Long id, Long usuarioId) {
+        return this.notificacionRepository.findByIdAndUsuarioId(id, usuarioId)
+                .map(NotificacionResponseDTO::de);
     }
 }

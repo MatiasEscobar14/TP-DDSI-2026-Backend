@@ -19,7 +19,9 @@ public interface INotificacionRepository extends JpaRepository<Notificacion, Lon
 
     void delete(Notificacion notificacion);
 
-    @Query("SELECT DISTINCT n FROM Notificacion n LEFT JOIN n.destinatario.contactos c " +
-            "WHERE n.contactoDestino = :contacto OR c.contacto = :contacto")
-    List<Notificacion> findByContacto(@Param("contacto") String contacto);
+    @Query("SELECT n FROM Notificacion n WHERE n.destinatario.usuarioId = :usuarioId ORDER BY n.id DESC")
+    List<Notificacion> findByUsuarioId(@Param("usuarioId") Long usuarioId);
+
+    @Query("SELECT n FROM Notificacion n WHERE n.id = :id AND n.destinatario.usuarioId = :usuarioId")
+    Optional<Notificacion> findByIdAndUsuarioId(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
 }

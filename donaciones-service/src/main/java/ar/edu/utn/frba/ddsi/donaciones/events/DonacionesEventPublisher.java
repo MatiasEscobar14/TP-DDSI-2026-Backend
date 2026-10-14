@@ -48,8 +48,8 @@ public class DonacionesEventPublisher {
         ;
     }
 
-    public void publicarInactividadDonante(String nombre, List<Contacto> contactos) {
-        DonanteEvent donanteEvent = new DonanteEvent(nombre, mapearAContactoEvents(contactos));
+    public void publicarInactividadDonante(String nombre, List<Contacto> contactos, Long usuarioId) {
+        DonanteEvent donanteEvent = new DonanteEvent(nombre, mapearAContactoEvents(contactos), usuarioId);
         try {
             rabbitTemplate.convertAndSend(exchange, routingKeyInactividadDonante, donanteEvent);
             log.info("Evento InactividadDonante publicado: donante={}", nombre);
@@ -61,7 +61,8 @@ public class DonacionesEventPublisher {
     public void publicarDonacionAsignada(Donacion donacion, EntidadBeneficiaria entidad) {
         EntidadEvent entidadEvent = new EntidadEvent(
                 entidad.getRazonSocial(),
-                mapearAContactoEvents(entidad.getContactosRepresentantes())
+                mapearAContactoEvents(entidad.getContactosRepresentantes()),
+                entidad.getUsuarioId()
         );
         DonacionEvent donacionEvent = new DonacionEvent(
                 donacion.getSubCategoria().getNombre(),
@@ -78,15 +79,18 @@ public class DonacionesEventPublisher {
 
         String nombreDonante;
         List<Contacto> contactosDonante;
+        Long usuarioIdDonante;
         if (donacion.getDonanteHumano() != null) {
             nombreDonante = donacion.getDonanteHumano().getNombreCompleto();
             contactosDonante = donacion.getDonanteHumano().getContactos();
+            usuarioIdDonante = donacion.getDonanteHumano().getUsuarioId();
         } else {
             nombreDonante = donacion.getDonanteJuridico().getRazonSocial();
             contactosDonante = donacion.getDonanteJuridico().getContactos();
+            usuarioIdDonante = donacion.getDonanteJuridico().getUsuarioId();
         }
 
-        DonanteEvent donanteEvent = new DonanteEvent(nombreDonante, mapearAContactoEvents(contactosDonante));
+        DonanteEvent donanteEvent = new DonanteEvent(nombreDonante, mapearAContactoEvents(contactosDonante), usuarioIdDonante);
         AsignacionDonanteEvent asignacionDonanteEvent = new AsignacionDonanteEvent(donanteEvent, donacionEvent);
         try {
             rabbitTemplate.convertAndSend(exchange, routingKeyAsignacionDonante, asignacionDonanteEvent);

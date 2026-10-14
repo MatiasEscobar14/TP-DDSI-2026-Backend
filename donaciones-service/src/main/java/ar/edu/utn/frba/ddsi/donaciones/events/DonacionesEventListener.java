@@ -20,7 +20,7 @@ public class DonacionesEventListener {
 
     @EventListener
     public void handleInactividadDonante(InactividadDonanteDomainEvent event) {
-        this.eventPublisher.publicarInactividadDonante(event.getNombre(), event.getContactos());
+        this.eventPublisher.publicarInactividadDonante(event.getNombre(), event.getContactos(), event.getUsuarioId());
     }
 
     @EventListener

@@ -55,7 +55,7 @@ public class EventoService implements IEventoService {
         String asunto = "Aviso de inactividad";
         String mensaje = String.format("%s, este es un mensaje para incentivarte a donar, no tuviste interaccion con la página durante 20 días", donante.nombre() );
 
-        this.crearYProcesarNotificacion(donante.nombre(), donante.contactos(), asunto, mensaje);
+        this.crearYProcesarNotificacion(donante.nombre(), donante.contactos(), asunto, mensaje, donante.usuarioId());
     }
 
     @Override
@@ -63,7 +63,7 @@ public class EventoService implements IEventoService {
         String asunto = "Aviso de asignacion de donacion";
         String mensaje = String.format("%s, este es un mensaje para avisarte que te asignaron una nueva donacion: Descripcion: %s, SubCategoria: %s", asignacionEntidad.getEntidad().razonSocial(), asignacionEntidad.getDonacion().descripcion(), asignacionEntidad.getDonacion().subCategoria() );
 
-        this.crearYProcesarNotificacion(asignacionEntidad.getEntidad().razonSocial(), asignacionEntidad.getEntidad().contactos(), asunto, mensaje);
+        this.crearYProcesarNotificacion(asignacionEntidad.getEntidad().razonSocial(), asignacionEntidad.getEntidad().contactos(), asunto, mensaje, asignacionEntidad.getEntidad().usuarioId());
     }
 
     @Override
@@ -71,7 +71,7 @@ public class EventoService implements IEventoService {
         String asunto = "Aviso de asignacion de donacion";
         String mensaje = String.format("%s, este es un mensaje para avisarte que una donacion tuya fue asignada: Descripcion: %s, SubCategoria: %s", asignacionDonante.getDonante().nombre(), asignacionDonante.getDonacion().descripcion(), asignacionDonante.getDonacion().subCategoria() );
 
-        this.crearYProcesarNotificacion(asignacionDonante.getDonante().nombre(), asignacionDonante.getDonante().contactos(), asunto, mensaje);
+        this.crearYProcesarNotificacion(asignacionDonante.getDonante().nombre(), asignacionDonante.getDonante().contactos(), asunto, mensaje, asignacionDonante.getDonante().usuarioId());
     }
 
     @Override
@@ -79,7 +79,7 @@ public class EventoService implements IEventoService {
         String asunto = "¡Misión Cumplida!";
         String mensaje = String.format("¡Felicitaciones %s! Has cumplido la misión: %s", cumplimientoMision.getDonante().nombre(), cumplimientoMision.getNombreMision());
 
-        this.crearYProcesarNotificacion(cumplimientoMision.getDonante().nombre(), cumplimientoMision.getDonante().contactos(), asunto, mensaje);
+        this.crearYProcesarNotificacion(cumplimientoMision.getDonante().nombre(), cumplimientoMision.getDonante().contactos(), asunto, mensaje, cumplimientoMision.getDonante().usuarioId());
     }
 
     @Override
@@ -87,7 +87,7 @@ public class EventoService implements IEventoService {
         String asunto = "Cambio de Categoría";
         String mensaje = String.format("¡Felicitaciones %s! Has subido de categoría. Tu nueva categoría es: %s", cambioCategoria.getDonante().nombre(), cambioCategoria.getNuevaCategoria());
 
-        this.crearYProcesarNotificacion(cambioCategoria.getDonante().nombre(), cambioCategoria.getDonante().contactos(), asunto, mensaje);
+        this.crearYProcesarNotificacion(cambioCategoria.getDonante().nombre(), cambioCategoria.getDonante().contactos(), asunto, mensaje, cambioCategoria.getDonante().usuarioId());
     }
 
     @Override
@@ -101,7 +101,7 @@ public class EventoService implements IEventoService {
                 "¡Muchas gracias!",
                 d.nombre(), inicioRuta.getLinkMapa()
             );
-            this.crearYProcesarNotificacion(d.nombre(), d.contactos(), asunto, mensaje);
+            this.crearYProcesarNotificacion(d.nombre(), d.contactos(), asunto, mensaje, d.usuarioId());
         });
 
         inicioRuta.getEntidades().forEach(e -> {
@@ -111,7 +111,7 @@ public class EventoService implements IEventoService {
                 "¡Que tengas un excelente día!",
                 e.razonSocial(), inicioRuta.getLinkMapa()
             );
-            this.crearYProcesarNotificacion(e.razonSocial(), e.contactos(), asunto, mensaje);
+            this.crearYProcesarNotificacion(e.razonSocial(), e.contactos(), asunto, mensaje, e.usuarioId());
         });
     }
 
@@ -147,8 +147,8 @@ public class EventoService implements IEventoService {
             patenteCamion
         );
 
-        this.crearYProcesarNotificacion(entregaExitosa.getDonante().nombre(), entregaExitosa.getDonante().contactos(), asunto, mensajeDonante);
-        this.crearYProcesarNotificacion(entregaExitosa.getEntidad().razonSocial(), entregaExitosa.getEntidad().contactos(), asunto, mensajeEntidad);
+        this.crearYProcesarNotificacion(entregaExitosa.getDonante().nombre(), entregaExitosa.getDonante().contactos(), asunto, mensajeDonante, entregaExitosa.getDonante().usuarioId());
+        this.crearYProcesarNotificacion(entregaExitosa.getEntidad().razonSocial(), entregaExitosa.getEntidad().contactos(), asunto, mensajeEntidad, entregaExitosa.getEntidad().usuarioId());
     }
 
     @Override
@@ -198,8 +198,8 @@ public class EventoService implements IEventoService {
             sePuedeReplanificar ? "Replanificable (se generará una nueva asignación de ruta)" : "No replanificable (fallida definitiva)"
         );
 
-        this.crearYProcesarNotificacion(entregaFallida.getDonante().nombre(), entregaFallida.getDonante().contactos(), asunto, mensajeDonante);
-        this.crearYProcesarNotificacion(entregaFallida.getEntidad().razonSocial(), entregaFallida.getEntidad().contactos(), asunto, mensajeEntidad);
+        this.crearYProcesarNotificacion(entregaFallida.getDonante().nombre(), entregaFallida.getDonante().contactos(), asunto, mensajeDonante, entregaFallida.getDonante().usuarioId());
+        this.crearYProcesarNotificacion(entregaFallida.getEntidad().razonSocial(), entregaFallida.getEntidad().contactos(), asunto, mensajeEntidad, entregaFallida.getEntidad().usuarioId());
 
         if (this.adminCorreos != null && !this.adminCorreos.trim().isEmpty()) {
             for (String email : this.adminCorreos.trim().split("\\s+")) {
@@ -207,7 +207,8 @@ public class EventoService implements IEventoService {
                         "Administrador",
                         List.of(new ContactoDTO("correo", email, true)),
                         asunto,
-                        mensajeAdmin
+                        mensajeAdmin,
+                        null
                 );
             }
         }
@@ -218,7 +219,8 @@ public class EventoService implements IEventoService {
                         "Administrador",
                         List.of(new ContactoDTO("sms", sms, true)),
                         asunto,
-                        mensajeAdmin
+                        mensajeAdmin,
+                        null
                 );
             }
         }
@@ -229,13 +231,14 @@ public class EventoService implements IEventoService {
                         "Administrador",
                         List.of(new ContactoDTO("whatsapp", wpp, true)),
                         asunto,
-                        mensajeAdmin
+                        mensajeAdmin,
+                        null
                 );
             }
         }
     }
 
-    private void crearYProcesarNotificacion(String nombre, List<ContactoDTO> contactosRequest, String asunto, String mensaje) {
+    private void crearYProcesarNotificacion(String nombre, List<ContactoDTO> contactosRequest, String asunto, String mensaje, Long usuarioId) {
         List<Contacto> contactos = contactosRequest.stream()
                 .map(c -> new Contacto(c.medio(), c.contacto(), c.predeterminado()))
                 .collect(Collectors.toList());
@@ -245,7 +248,7 @@ public class EventoService implements IEventoService {
                 .findFirst()
                 .orElse(contactos.getFirst());
 
-        Destinatario destinatario = new Destinatario(nombre, contactos);
+        Destinatario destinatario = new Destinatario(nombre, contactos, usuarioId);
         MedioNotificacion medio = mapearMedio(contactoPredeterminado.getMedio());
 
         Notificacion notificacion = new Notificacion(destinatario, contactoPredeterminado.getContacto(), asunto, mensaje, medio);

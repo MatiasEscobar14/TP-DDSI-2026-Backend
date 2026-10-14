@@ -24,9 +24,17 @@ public class Destinatario {
     )
     private List<Contacto> contactos = new ArrayList<>();
 
+    // Usuario de autenticacion-service dueño de la notificacion (null para administradores o eventos que no lo informan)
+    @Column(name = "destinatario_usuario_id")
+    private Long usuarioId;
+
     public Destinatario(String nombre) {
         this.nombre = nombre;
         this.contactos = new ArrayList<>();
+    }
+
+    public Destinatario(String nombre, List<Contacto> contactos) {
+        this(nombre, contactos, null);
     }
 }
 
