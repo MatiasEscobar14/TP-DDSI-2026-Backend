@@ -15,6 +15,8 @@ public interface IDonacionService {
   RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos);
   DonacionDTO obtenerPorId(Long id);
   List<DonacionDTO> obtener(DonacionFiltroDTO filtro);
+  List<DonacionDTO> obtenerDePersonaHumana(Long idPersona, DonacionFiltroDTO filtro);
+  List<DonacionDTO> obtenerDePersonaJuridica(Long idPersona, DonacionFiltroDTO filtro);
   DonacionDTO actualizar(Long id, DonacionUpdateDTO dto);
   void eliminar(Long id);
   DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto);

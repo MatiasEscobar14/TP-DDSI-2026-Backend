@@ -2,7 +2,11 @@ package ar.edu.utn.frba.ddsi.donaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaJuridica.PersonaJuridicaCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaJuridica.PersonaJuridicaUpdateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.PersonaJuridicaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import ar.edu.utn.frba.ddsi.donaciones.security.UsuarioToken;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IPersonaJuridicaService;
 import jakarta.validation.Valid;
@@ -28,6 +32,7 @@ import java.util.List;
 public class PersonaJuridicaController {
 
   private final IPersonaJuridicaService service;
+  private final IDonacionService donacionService;
 
   @GetMapping()
   @PreAuthorize("hasRole('ADMIN') or (#usuarioId != null and @propietario.esUsuario(#usuarioId, authentication))")
@@ -39,6 +44,12 @@ public class PersonaJuridicaController {
   @PreAuthorize("hasRole('ADMIN') or @propietario.esPersonaJuridica(#id, authentication)")
   public PersonaJuridicaDTO obtenerPorId(@PathVariable Long id) {
     return service.obtenerPorId(id);
+  }
+
+  @GetMapping("/{id}/donaciones")
+  @PreAuthorize("hasRole('ADMIN') or @propietario.esPersonaJuridica(#id, authentication)")
+  public List<DonacionDTO> obtenerDonaciones(@PathVariable Long id, @ModelAttribute DonacionFiltroDTO filtro) {
+    return donacionService.obtenerDePersonaJuridica(id, filtro);
   }
 
   @PostMapping

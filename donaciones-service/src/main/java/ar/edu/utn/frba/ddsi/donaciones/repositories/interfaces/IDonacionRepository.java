@@ -20,25 +20,27 @@ public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
    * (producto cartesiano entre las dos colecciones).
    */
   default List<Donacion> buscar(EstadoDonacion estado, LocalDateTime desde, Long categoriaId,
-                                Long subcategoriaId, String texto, Limit limite) {
-    List<Donacion> donaciones = buscarConBienes(estado, desde, categoriaId, subcategoriaId, texto, limite);
+                                Long subcategoriaId, String texto, Long donanteHumanoId,
+                                Long donanteJuridicoId, Limit limite) {
+    List<Donacion> donaciones = buscarConBienes(estado, desde, categoriaId, subcategoriaId, texto,
+        donanteHumanoId, donanteJuridicoId, limite);
     if (!donaciones.isEmpty()) {
       cargarHistoriales(donaciones);
     }
     return donaciones;
   }
 
-  /**
-   * texto busca, sin distinguir mayusculas, en la descripcion de la donacion y en la de sus bienes.
-   * Los comodines de LIKE que escriba el usuario (% y _) se escapan para que se busquen literalmente.
-   */
   @Query("""
       SELECT DISTINCT d FROM Donacion d
         JOIN FETCH d.subCategoria s
         JOIN FETCH s.categoria c
         LEFT JOIN FETCH d.entidadAsignada
         LEFT JOIN FETCH d.bienes
+        LEFT JOIN d.donanteHumano dh
+        LEFT JOIN d.donanteJuridico dj
       WHERE (:estado IS NULL OR d.estado = :estado)
+        AND (:donanteHumanoId IS NULL OR dh.id = :donanteHumanoId)
+        AND (:donanteJuridicoId IS NULL OR dj.id = :donanteJuridicoId)
         AND (:desde IS NULL OR d.fechaCreacion >= :desde)
         AND (:categoriaId IS NULL OR c.id = :categoriaId)
         AND (:subcategoriaId IS NULL OR s.id = :subcategoriaId)
@@ -53,6 +55,8 @@ public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
                                  @Param("categoriaId") Long categoriaId,
                                  @Param("subcategoriaId") Long subcategoriaId,
                                  @Param("texto") String texto,
+                                 @Param("donanteHumanoId") Long donanteHumanoId,
+                                 @Param("donanteJuridicoId") Long donanteJuridicoId,
                                  Limit limite);
 
   /**

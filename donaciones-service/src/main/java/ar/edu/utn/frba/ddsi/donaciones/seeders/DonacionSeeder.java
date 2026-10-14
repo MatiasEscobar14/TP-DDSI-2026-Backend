@@ -6,12 +6,14 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Foto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.HistorialEstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaJuridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.SubCategoria;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -33,6 +35,7 @@ public class DonacionSeeder {
   private final IDonacionRepository repository;
   private final ISubCategoriaRepository subCategoriaRepository;
   private final IPersonaHumanaRepository personaHumanaRepository;
+  private final IPersonaJuridicaRepository personaJuridicaRepository;
   private final IEntidadBeneficiariaRepository entidadRepository;
 
   public void seed() {
@@ -122,6 +125,29 @@ public class DonacionSeeder {
 
     repository.save(donacion("Pantalón único de abrigo", pantalones, carlos, merendero, 120, ENTREGADA, null,
         bien("Pantalón térmico", Unidad.UNIDAD, 1, true, null, pantalones)));
+
+    // DONACIONES DE PERSONAS JURIDICAS
+    List<PersonaJuridica> juridicas = personaJuridicaRepository.findAll();
+    PersonaJuridica mercadoLibre = juridicas.get(0);
+    PersonaJuridica fundacion = juridicas.get(1);
+
+    repository.save(deJuridica(mercadoLibre, donacion("Uniformes de depósito en desuso", pantalones, null, centroCordoba,
+        30, ENTREGADA, null,
+        bien("Pantalones de trabajo grises", Unidad.UNIDAD, 50, true, null, pantalones),
+        bien("Camisas de trabajo azules", Unidad.UNIDAD, 50, true, null, camisa))));
+
+    repository.save(deJuridica(mercadoLibre, donacion("Fideos de la campaña solidaria de fin de mes", fideos, null, null,
+        3, EN_DEPOSITO, null,
+        bien("Fideos spaghetti 500 g", Unidad.UNIDAD, 120, false, LocalDate.now().plusMonths(9), fideos))));
+
+    repository.save(deJuridica(fundacion, donacion("Arroz para la red de comedores", arroz, null, redNorte,
+        8, EN_TRASLADO, null,
+        bien("Arroz largo fino 1 kg", Unidad.UNIDAD, 200, false, LocalDate.now().plusMonths(11), arroz))));
+  }
+
+  private Donacion deJuridica(PersonaJuridica donante, Donacion donacion) {
+    donacion.setDonanteJuridico(donante);
+    return donacion;
   }
 
   private SubCategoria subCategoria(String nombre) {
@@ -176,9 +202,8 @@ public class DonacionSeeder {
     return bien;
   }
 
-  /**
-   * Recorrido de estados desde EN_DEPOSITO hasta ENTREGADA, un cambio por dia.
-   */
+
+  // Recorrido de estados desde EN_DEPOSITO hasta ENTREGADA, un cambio por dia.
   private List<HistorialEstadoDonacion> historial(EstadoDonacion estadoFinal, String observacionFinal,
                                                   LocalDateTime fechaCreacion) {
     List<EstadoDonacion> recorrido = switch (estadoFinal) {

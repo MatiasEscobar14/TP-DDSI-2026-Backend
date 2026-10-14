@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.BienCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
@@ -77,6 +78,35 @@ public class DonacionServiceTest {
 
   @InjectMocks
   private DonacionService service;
+
+  private static final DonacionFiltroDTO SIN_FILTROS = new DonacionFiltroDTO(null, null, null, null, null, null);
+
+  @Test
+  @DisplayName("Las donaciones de una persona humana se buscan filtrando por ella como donante humano")
+  void obtenerDePersonaHumana() {
+    when(humanaRepository.existsById(3L)).thenReturn(true);
+
+    assertEquals(List.of(), service.obtenerDePersonaHumana(3L, SIN_FILTROS));
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), eq(3L), isNull(), any());
+  }
+
+  @Test
+  @DisplayName("Las donaciones de una persona jurídica se buscan filtrando por ella como donante jurídico")
+  void obtenerDePersonaJuridica() {
+    when(juridicaRepository.existsById(4L)).thenReturn(true);
+
+    assertEquals(List.of(), service.obtenerDePersonaJuridica(4L, SIN_FILTROS));
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(4L), any());
+  }
+
+  @Test
+  @DisplayName("Pedir las donaciones de una persona inexistente lanza ResourceNotFoundException")
+  void obtenerDePersonaInexistente() {
+    when(humanaRepository.existsById(99L)).thenReturn(false);
+
+    assertThrows(ResourceNotFoundException.class, () -> service.obtenerDePersonaHumana(99L, SIN_FILTROS));
+    verify(repository, never()).buscar(any(), any(), any(), any(), any(), any(), any(), any());
+  }
 
   @Test
   @DisplayName("Crear donación correctamente con donante humano")
