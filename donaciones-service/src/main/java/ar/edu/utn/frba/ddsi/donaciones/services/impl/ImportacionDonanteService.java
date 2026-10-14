@@ -46,7 +46,8 @@ public class ImportacionDonanteService implements IImportacionDonanteService {
     }
   }
 
-  private void procesarDonante(RegistroDonanteDTO dto) {
+  // TODO: crear el usuario de cada donante en autenticacion-service y guardar su usuarioId.
+    private void procesarDonante(RegistroDonanteDTO dto) {
     if (dto.esHumana()) {
       humanaRepository.save(mapper.toHumana(dto));
     } else if (dto.esJuridica()) {

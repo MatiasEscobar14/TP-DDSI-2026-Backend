@@ -21,6 +21,8 @@ public class PersonaJuridica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "usuario_id", nullable = false, unique = true)
+    private Long usuarioId;
     @Column(name = "razon_social", nullable = false)
     private String razonSocial;
     @Enumerated(EnumType.STRING)

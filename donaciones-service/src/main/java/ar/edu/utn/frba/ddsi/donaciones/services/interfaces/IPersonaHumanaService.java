@@ -6,9 +6,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.PersonaHumanaDTO;
 import java.util.List;
 
 public interface IPersonaHumanaService {
-    List<PersonaHumanaDTO> obtenerTodas();
+    List<PersonaHumanaDTO> obtenerTodas(Long usuarioId);
     PersonaHumanaDTO obtenerPorId(Long id);
-    PersonaHumanaDTO crear(PersonaHumanaCreateDTO dto);
+    PersonaHumanaDTO crear(PersonaHumanaCreateDTO dto, Long usuarioId);
     PersonaHumanaDTO actualizar(Long id, PersonaHumanaUpdateDTO dto);
     void eliminar(Long id);
 }

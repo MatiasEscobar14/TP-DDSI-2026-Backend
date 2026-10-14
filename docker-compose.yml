@@ -34,7 +34,6 @@ services:
       MYSQL_DATABASE: donaciones
     ports:
       - "3307:3306"
-      - "8084:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -68,10 +67,15 @@ services:
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      DB_HOST: mysql
+      DB_PORT: "3306"
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     ports:
       - "8080:8080"
+    volumes:
+      - donaciones-images:/app/uploads/images
     networks:
       - tpa-network
 
@@ -220,6 +224,7 @@ services:
 volumes:
   mysql-data:
   mongo-data:
+  donaciones-images:
 
 
 # ==========================

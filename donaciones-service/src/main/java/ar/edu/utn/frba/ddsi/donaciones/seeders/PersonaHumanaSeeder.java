@@ -24,6 +24,7 @@ public class PersonaHumanaSeeder {
     if (!repo.findAll().isEmpty()) return;
 
     PersonaHumana p1 = new PersonaHumana();
+    p1.setUsuarioId(UsuariosSeeder.JUAN_PEREZ);
     p1.setNombre("Juan");
     p1.setApellido("Perez");
     p1.setFechaDeNacimiento(LocalDate.of(1998, 4, 10));
@@ -37,6 +38,7 @@ public class PersonaHumanaSeeder {
     p1.setContactos(contactos1);
 
     PersonaHumana p2 = new PersonaHumana();
+    p2.setUsuarioId(UsuariosSeeder.CARLOS_GOMEZ);
     p2.setNombre("Carlos");
     p2.setApellido("Gomez");
     p2.setFechaDeNacimiento(LocalDate.of(1995, 9, 21));

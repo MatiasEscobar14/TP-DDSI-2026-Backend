@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.UbicacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.entidadBeneficiaria.EntidadUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadDTO;
@@ -26,8 +27,9 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
   private final IEntidadBeneficiariaMapper mapper;
 
   @Override
-  public List<EntidadDTO> obtenerTodas() {
-    return repository.findAll()
+  public List<EntidadDTO> obtenerTodas(Long usuarioId) {
+    List<EntidadBeneficiaria> entidades = usuarioId != null ? repository.findByUsuarioId(usuarioId) : repository.findAll();
+    return entidades
         .stream()
         .map(mapper::toDTO)
         .toList();
@@ -39,11 +41,13 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
   }
 
   @Override
-  public EntidadDTO crear(EntidadCreateDTO dto) {
+  public EntidadDTO crear(EntidadCreateDTO dto, Long usuarioId) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
     validateCreate(dto);
+    validateUsuarioSinEntidad(usuarioId);
 
     EntidadBeneficiaria entidad = mapper.toEntidadBeneficiaria(dto);
+    entidad.setUsuarioId(usuarioId);
 
     entidad.setFechaCreacion(fechaOperacion);
     entidad.setFechaUltimaModificacion(fechaOperacion);
@@ -88,12 +92,23 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
             new ResourceNotFoundException("Entidad beneficiaria no encontrada"));
   }
 
+  private void validateUsuarioSinEntidad(Long usuarioId) {
+    if (usuarioId == null) {
+      throw new BusinessException("El usuario de la entidad beneficiaria es obligatorio");
+    }
+
+    if (repository.existsByUsuarioId(usuarioId)) {
+      throw new BusinessException("El usuario ya tiene una entidad beneficiaria asociada");
+    }
+  }
+
   private void validateCreate(EntidadCreateDTO dto) {
     if(dto == null) {
       throw new BusinessException("El body es obligatorio");
     }
 
     validateContactos(dto.contactosRepresentantes());
+    validateUbicacion(dto.ubicacion());
   }
 
   private void validateUpdate(Long id, EntidadUpdateDTO dto) {
@@ -107,6 +122,37 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
 
     if(dto.contactosRepresentantes() != null) {
       validateContactos(dto.contactosRepresentantes());
+    }
+
+    if(dto.ubicacion() != null) {
+      validateUbicacion(dto.ubicacion());
+    }
+  }
+
+  private void validateUbicacion(UbicacionDTO ubicacion) {
+    boolean tieneLatitud = ubicacion.latitud() != null;
+    boolean tieneLongitud = ubicacion.longitud() != null;
+
+    if (tieneLatitud != tieneLongitud) {
+      throw new BusinessException("La latitud y la longitud deben cargarse juntas");
+    }
+
+    if (tieneLatitud) {
+      validateCoordenada(ubicacion.latitud(), "latitud", 90);
+      validateCoordenada(ubicacion.longitud(), "longitud", 180);
+    }
+  }
+
+  private void validateCoordenada(String valor, String nombre, double maximo) {
+    double coordenada;
+    try {
+      coordenada = Double.parseDouble(valor.trim());
+    } catch (NumberFormatException e) {
+      throw new BusinessException("La " + nombre + " debe ser un número decimal con punto (ej. -34.6037)");
+    }
+
+    if (Math.abs(coordenada) > maximo) {
+      throw new BusinessException("La " + nombre + " debe estar entre -" + (int) maximo + " y " + (int) maximo);
     }
   }
 

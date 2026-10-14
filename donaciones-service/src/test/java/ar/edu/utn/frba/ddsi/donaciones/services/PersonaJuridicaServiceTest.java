@@ -40,6 +40,8 @@ public class PersonaJuridicaServiceTest {
   @InjectMocks
   private PersonaJuridicaService service;
 
+  private static final Long USUARIO_ID = 10L;
+
   @Test
   @DisplayName("Crear persona jurídica correctamente")
   void crearPersonaJuridicaCorrectamente() {
@@ -56,7 +58,7 @@ public class PersonaJuridicaServiceTest {
     when(mapper.juridicaToDTO(any(PersonaJuridica.class)))
         .thenReturn(mock(PersonaJuridicaDTO.class));
 
-    service.crear(dto);
+    service.crear(dto, USUARIO_ID);
 
     verify(repository).save(persona);
   }
@@ -72,7 +74,7 @@ public class PersonaJuridicaServiceTest {
 
     BusinessException exception = assertThrows(
         BusinessException.class,
-        () -> service.crear(dto)
+        () -> service.crear(dto, USUARIO_ID)
     );
 
     assertEquals(        "Ya existe una persona jurídica con ese documento", exception.getMessage());
@@ -98,7 +100,7 @@ public class PersonaJuridicaServiceTest {
         representantes()
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
 
     assertEquals(        "Debe existir al menos un correo electrónico", exception.getMessage());
   }
@@ -120,7 +122,7 @@ public class PersonaJuridicaServiceTest {
         representantes()
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
 
     assertEquals("Existen contactos duplicados", exception.getMessage());
   }
@@ -139,7 +141,7 @@ public class PersonaJuridicaServiceTest {
         List.of()
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
 
     assertEquals("Debe existir al menos un representante", exception.getMessage());
   }
@@ -166,7 +168,7 @@ public class PersonaJuridicaServiceTest {
         List.of(representante, representante)
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
 
     assertEquals("Existen representantes duplicados", exception.getMessage());
   }
@@ -219,6 +221,47 @@ public class PersonaJuridicaServiceTest {
         .thenReturn(Optional.empty());
 
     assertThrows(ResourceNotFoundException.class, () -> service.obtenerPorId(1L));
+  }
+
+  @Test
+  @DisplayName("Crear persona jurídica guarda el usuario del token")
+  void crearPersonaJuridicaGuardaUsuario() {
+
+    PersonaJuridicaCreateDTO dto = createDTO();
+    PersonaJuridica persona = new PersonaJuridica();
+
+    when(repository.findByNroDocumento("30712345678")).thenReturn(Optional.empty());
+    when(mapper.dtoToJuridica(dto)).thenReturn(persona);
+
+    service.crear(dto, USUARIO_ID);
+
+    assertEquals(USUARIO_ID, persona.getUsuarioId());
+  }
+
+  @Test
+  @DisplayName("Crear persona jurídica para un usuario que ya tiene una")
+  void crearPersonaJuridicaUsuarioConPersona() {
+
+    PersonaJuridicaCreateDTO dto = createDTO();
+
+    when(repository.findByNroDocumento("30712345678")).thenReturn(Optional.empty());
+    when(repository.existsByUsuarioId(USUARIO_ID)).thenReturn(true);
+
+    assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Listar personas jurídicas de un usuario")
+  void listarPersonasJuridicasDeUnUsuario() {
+
+    when(repository.findByUsuarioId(USUARIO_ID)).thenReturn(List.of(new PersonaJuridica()));
+    when(mapper.juridicaToDTO(any(PersonaJuridica.class))).thenReturn(mock(PersonaJuridicaDTO.class));
+
+    List<PersonaJuridicaDTO> resultado = service.obtenerTodas(USUARIO_ID);
+
+    assertEquals(1, resultado.size());
+    verify(repository, never()).findAll();
   }
 
   // HELPERS

@@ -54,6 +54,7 @@ public class SubCategoriaServiceTest {
             new SubCategoriaDTO(
                 1L,
                 "Secos",
+                1L,
                 "Alimentos"
             )
         );
@@ -80,6 +81,7 @@ public class SubCategoriaServiceTest {
             new SubCategoriaDTO(
                 1L,
                 "Secos",
+                1L,
                 "Alimentos"
             )
         );
@@ -131,6 +133,7 @@ public class SubCategoriaServiceTest {
             new SubCategoriaDTO(
                 1L,
                 "Secos",
+                1L,
                 "Alimentos"
             )
         );
@@ -211,6 +214,7 @@ public class SubCategoriaServiceTest {
             new SubCategoriaDTO(
                 1L,
                 "Nueva",
+                1L,
                 "Alimentos"
             )
         );

@@ -14,6 +14,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface ISubCategoriaMapper {
   SubCategoria toSubCategoria(SubCategoriaCreateDTO dto);
 
+  @Mapping(target = "categoriaId", source = "categoria.id")
   @Mapping(target = "categoriaNombre", expression = "java(mapCategoriaNombre(subCategoria.getCategoria()))")
   SubCategoriaDTO toDTO(SubCategoria subCategoria);
 

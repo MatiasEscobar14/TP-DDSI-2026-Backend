@@ -27,7 +27,9 @@ public interface IDonanteMapper extends IContactoMapperHelper {
 
     //MAPEO REST PERSONA HUMANA
 
+    // usuarioId lo asigna el service desde el token, no desde el body
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "usuarioId", ignore = true)
     @Mapping(target = "ubicacion", ignore = true)
     PersonaHumana dtoToHumana(PersonaHumanaCreateDTO dto);
 
@@ -39,6 +41,7 @@ public interface IDonanteMapper extends IContactoMapperHelper {
     //MAPEO REST PERSONA JURIDICA
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "usuarioId", ignore = true)
     PersonaJuridica dtoToJuridica(PersonaJuridicaCreateDTO dto);
 
     PersonaJuridicaDTO juridicaToDTO(PersonaJuridica persona);
@@ -61,6 +64,7 @@ public interface IDonanteMapper extends IContactoMapperHelper {
     @Mapping(target = "genero", ignore = true)
     @Mapping(target = "ubicacion", ignore = true)
     @Mapping(target = "contactos", ignore = true)
+    @Mapping(target = "usuarioId", ignore = true)
     PersonaHumana toHumana(RegistroDonanteDTO dto);
 
     @Mapping(target = "razonSocial", source = "nombreORazonSocial")
@@ -70,6 +74,7 @@ public interface IDonanteMapper extends IContactoMapperHelper {
     @Mapping(target = "rubro", ignore = true)
     @Mapping(target = "contactos", ignore = true)
     @Mapping(target = "representantes", ignore = true)
+    @Mapping(target = "usuarioId", ignore = true)
     PersonaJuridica toJuridica(RegistroDonanteDTO dto);
 
     //HELPERS

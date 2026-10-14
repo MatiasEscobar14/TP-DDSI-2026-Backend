@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.ResultadoMatc
 import ar.edu.utn.frba.ddsi.donaciones.services.impl.MatchmakingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,19 +17,18 @@ public class MatchmakingController {
     private final MatchmakingService matchmakingService;
     private final IMatchmakingMapper matchmakingMapper;
 
+    // Sin resultado o sin donación responde 404
     @GetMapping("/donaciones/{id}/resultados")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResultadoMatchmakingDTO> obtenerResultados(@PathVariable("id") Long idDonacion) {
         ResultadoMatchmaking resultado = matchmakingService.obtenerMatchmakingParaDonacion(idDonacion);
         return ResponseEntity.ok(matchmakingMapper.toDTO(resultado));
     }
 
     @PostMapping("/donaciones/{id}/procesar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResultadoMatchmakingDTO> procesarADemanda(@PathVariable("id") Long idDonacion) {
-        try {
-            ResultadoMatchmaking resultado = matchmakingService.procesarADemanda(idDonacion);
-            return ResponseEntity.ok(matchmakingMapper.toDTO(resultado));
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        ResultadoMatchmaking resultado = matchmakingService.procesarADemanda(idDonacion);
+        return ResponseEntity.ok(matchmakingMapper.toDTO(resultado));
     }
 }

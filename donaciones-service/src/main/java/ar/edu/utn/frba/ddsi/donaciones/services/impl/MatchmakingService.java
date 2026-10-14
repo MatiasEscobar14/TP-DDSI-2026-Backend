@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.ResultadoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.procesoMatchmaking;
@@ -43,8 +44,8 @@ public class MatchmakingService implements IMatchmakingService {
 
     public ResultadoMatchmaking obtenerMatchmakingParaDonacion(Long idDonacion) {
         // Buscamos usando el método correcto que filtra por el ID de la donación interna
-        return resultadoMatchmakingRepository.findByIdDonacion(idDonacion)
-                .orElseThrow(() -> new RuntimeException("El algoritmo aún no ha procesado la donación con ID: " + idDonacion));
+        return resultadoMatchmakingRepository.findFirstByIdDonacionOrderByIdDesc(idDonacion)
+                .orElseThrow(() -> new ResourceNotFoundException("El algoritmo aún no ha procesado la donación con ID: " + idDonacion));
     }
     private List<Donacion> buscarDonacionesEnDeposito(){
         return donacionRepository.findAll()
@@ -55,7 +56,7 @@ public class MatchmakingService implements IMatchmakingService {
 
     public ResultadoMatchmaking procesarADemanda(Long idDonacion){
         Donacion donacion = donacionRepository.findById(idDonacion)
-                .orElseThrow(()-> new RuntimeException("No se encontro la donacion con ID:" + idDonacion));
+                .orElseThrow(()-> new ResourceNotFoundException("No se encontro la donacion con ID:" + idDonacion));
 
         List<EntidadBeneficiaria>entidades = entidadRepository.findAll();
         List <Necesidad> necesidadesResultado = matchmaking.procesarDonacion(donacion,entidades);

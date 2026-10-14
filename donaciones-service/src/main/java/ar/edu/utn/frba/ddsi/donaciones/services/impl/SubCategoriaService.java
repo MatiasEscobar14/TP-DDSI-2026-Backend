@@ -34,6 +34,14 @@ public class SubCategoriaService implements ISubCategoriaService {
   }
 
   @Override
+  public List<SubCategoriaDTO> obtenerPorCategoria(Long categoriaId) {
+    return subCategoriaRepository.findByCategoriaId(categoriaId)
+        .stream()
+        .map(mapper::toDTO)
+        .toList();
+  }
+
+  @Override
   public SubCategoriaDTO obtenerPorId(Long id) {
     return mapper.toDTO(getOrThrow(id));
   }

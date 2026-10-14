@@ -4,5 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public record CategoriaUpdateDTO(
     @NotBlank(message = "El nombre de la categoría es obligatorio")
-    String nombre
+    String nombre,
+    Boolean requiereEstado,
+    Boolean perecedera
 ) {}

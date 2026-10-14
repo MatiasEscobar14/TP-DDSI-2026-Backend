@@ -26,8 +26,11 @@ public class PersonaJuridicaService implements IPersonaJuridicaService {
   private final IDonanteMapper mapper;
 
   @Override
-  public List<PersonaJuridicaDTO> obtenerTodas() {
-    return personaJuridicaRepository.findAll()
+  public List<PersonaJuridicaDTO> obtenerTodas(Long usuarioId) {
+    List<PersonaJuridica> personas = usuarioId != null
+        ? personaJuridicaRepository.findByUsuarioId(usuarioId)
+        : personaJuridicaRepository.findAll();
+    return personas
         .stream()
         .map(mapper::juridicaToDTO)
         .toList();
@@ -39,10 +42,12 @@ public class PersonaJuridicaService implements IPersonaJuridicaService {
   }
 
   @Override
-  public PersonaJuridicaDTO crear(PersonaJuridicaCreateDTO dto) {
+  public PersonaJuridicaDTO crear(PersonaJuridicaCreateDTO dto, Long usuarioId) {
     validateCreate(dto);
+    validateUsuarioSinPersona(usuarioId);
 
     PersonaJuridica persona = mapper.dtoToJuridica(dto);
+    persona.setUsuarioId(usuarioId);
 
     personaJuridicaRepository.save(persona);
 
@@ -75,6 +80,16 @@ public class PersonaJuridicaService implements IPersonaJuridicaService {
 
     return personaJuridicaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró persona jurídica con id " + id));
+  }
+
+  private void validateUsuarioSinPersona(Long usuarioId) {
+    if (usuarioId == null) {
+      throw new BusinessException("El usuario de la persona jurídica es obligatorio");
+    }
+
+    if (personaJuridicaRepository.existsByUsuarioId(usuarioId)) {
+      throw new BusinessException("El usuario ya tiene una persona jurídica asociada");
+    }
   }
 
   private void validateCreate(PersonaJuridicaCreateDTO dto) {

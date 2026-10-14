@@ -13,7 +13,7 @@ import org.mapstruct.factory.Mappers;
 
 public class DonacionMapperTest {
 
-  private final IDonacionMapper mapper = Mappers.getMapper(IDonacionMapper.class);
+  private final IDonacionMapper mapper = new IDonacionMapperImpl(Mappers.getMapper(ISubCategoriaMapper.class));
 
   @Test
   @DisplayName("Mapear nombre de donante humano")
@@ -29,7 +29,7 @@ public class DonacionMapperTest {
 
     DonacionDTO dto = mapper.toDTO(donacion);
 
-    assertEquals("JuanPerez", dto.nombreDonante());
+    assertEquals("Juan Perez", dto.nombreDonante());
   }
 
   @Test
@@ -77,6 +77,29 @@ public class DonacionMapperTest {
 
     assertNull(dto.subCategoria());
     assertNull(dto.categoria());
+  }
+
+  @Test
+  @DisplayName("Mapear subcategoría de la donación con su categoría")
+  void mapearSubcategoriaDeLaDonacion() {
+
+    Categoria categoria = new Categoria();
+    categoria.setNombre("Alimentos");
+
+    SubCategoria subCategoria = new SubCategoria();
+    subCategoria.setId(3L);
+    subCategoria.setNombre("Arroz");
+    subCategoria.setCategoria(categoria);
+
+    Donacion donacion = new Donacion();
+    donacion.setSubCategoria(subCategoria);
+
+    DonacionDTO dto = mapper.toDTO(donacion);
+
+    assertEquals(3L, dto.subcategoriaId());
+    assertEquals(3L, dto.subCategoria().id());
+    assertEquals("Arroz", dto.subCategoria().nombre());
+    assertEquals("Alimentos", dto.subCategoria().categoriaNombre());
   }
 
   @Test

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.BienCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.CambioEstadoDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionCreateDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
@@ -18,11 +19,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.Unidad;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficiariaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IRegistroDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.impl.DonacionService;
+import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IFileStorageService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +35,10 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,6 +58,9 @@ public class DonacionServiceTest {
   private IPersonaJuridicaRepository juridicaRepository;
 
   @Mock
+  private IEntidadBeneficiariaRepository entidadRepository;
+
+  @Mock
   private ISubCategoriaRepository subCategoriaRepository;
 
   @Mock
@@ -63,6 +72,9 @@ public class DonacionServiceTest {
   @Mock
   private ApplicationEventPublisher applicationEventPublisher;
 
+  @Mock
+  private IFileStorageService fileStorageService;
+
   // Instancia real: no tiene dependencias y su lógica de separación es la que
   // queremos ejercitar, no simular.
   @Spy
@@ -70,6 +82,53 @@ public class DonacionServiceTest {
 
   @InjectMocks
   private DonacionService service;
+
+  private static final DonacionFiltroDTO SIN_FILTROS = new DonacionFiltroDTO(null, null, null, null, null, null);
+
+  @Test
+  @DisplayName("Las donaciones de una persona humana se buscan filtrando por ella como donante humano")
+  void obtenerDePersonaHumana() {
+    when(humanaRepository.existsById(3L)).thenReturn(true);
+
+    assertEquals(List.of(), service.obtenerDePersonaHumana(3L, SIN_FILTROS));
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), eq(3L), isNull(), isNull(), any());
+  }
+
+  @Test
+  @DisplayName("Las donaciones de una persona jurídica se buscan filtrando por ella como donante jurídico")
+  void obtenerDePersonaJuridica() {
+    when(juridicaRepository.existsById(4L)).thenReturn(true);
+
+    assertEquals(List.of(), service.obtenerDePersonaJuridica(4L, SIN_FILTROS));
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(4L), isNull(), any());
+  }
+
+  @Test
+  @DisplayName("Las donaciones de una entidad se buscan filtrando por la entidad asignada")
+  void obtenerDeEntidad() {
+    when(entidadRepository.existsById(5L)).thenReturn(true);
+
+    assertEquals(List.of(), service.obtenerDeEntidad(5L, SIN_FILTROS));
+    verify(repository).buscar(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(5L), any());
+  }
+
+  @Test
+  @DisplayName("Pedir las donaciones de una persona inexistente lanza ResourceNotFoundException")
+  void obtenerDePersonaInexistente() {
+    when(humanaRepository.existsById(99L)).thenReturn(false);
+
+    assertThrows(ResourceNotFoundException.class, () -> service.obtenerDePersonaHumana(99L, SIN_FILTROS));
+    verify(repository, never()).buscar(any(), any(), any(), any(), any(), any(), any(), any(), any());
+  }
+
+  @Test
+  @DisplayName("Pedir las donaciones de una entidad inexistente lanza ResourceNotFoundException")
+  void obtenerDeEntidadInexistente() {
+    when(entidadRepository.existsById(99L)).thenReturn(false);
+
+    assertThrows(ResourceNotFoundException.class, () -> service.obtenerDeEntidad(99L, SIN_FILTROS));
+    verify(repository, never()).buscar(any(), any(), any(), any(), any(), any(), any(), any(), any());
+  }
 
   @Test
   @DisplayName("Crear donación correctamente con donante humano")
@@ -90,7 +149,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    service.crear(dto);
+    service.crear(dto, List.of());
 
     ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
 
@@ -120,7 +179,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    service.crear(dto);
+    service.crear(dto, List.of());
 
     ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
     verify(repository).save(captor.capture());
@@ -152,7 +211,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    service.crear(dto);
+    service.crear(dto, List.of());
 
     verify(repository).save(any(Donacion.class));
   }
@@ -168,7 +227,7 @@ public class DonacionServiceTest {
         null
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
 
     assertEquals("La donación debe tener un donante", exception.getMessage());
   }
@@ -184,7 +243,7 @@ public class DonacionServiceTest {
         2L
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
 
     assertEquals("La donación no puede tener ambos tipos de donante", exception.getMessage());
   }
@@ -197,7 +256,7 @@ public class DonacionServiceTest {
 
     when(humanaRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto));
+    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto, List.of()));
   }
 
   @Test
@@ -214,7 +273,126 @@ public class DonacionServiceTest {
 
     when(subCategoriaRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto));
+    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto, List.of()));
+  }
+
+  @Test
+  @DisplayName("Un bien de una categoría que requiere estado debe indicar si es nuevo o usado")
+  void crearSinEstadoEnCategoriaQueLoRequiere() {
+
+    SubCategoria subCategoria = subCategoria();
+    subCategoria.getCategoria().setRequiereEstado(true);
+
+    DonacionCreateDTO dto = new DonacionCreateDTO(
+        "Mudanza",
+        List.of(new BienCreateDTO("Silla", 1L, null, null, Unidad.UNIDAD, 6, null)),
+        1L,
+        null
+    );
+
+    when(humanaRepository.findById(1L)).thenReturn(Optional.of(new PersonaHumana()));
+    when(mapper.toBien(any())).thenReturn(new Bien());
+    when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
+
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+
+    assertEquals("El bien \"Silla\" debe indicar si es nuevo o usado", exception.getMessage());
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Un bien de una categoría perecedera debe indicar su fecha de vencimiento")
+  void crearSinVencimientoEnCategoriaPerecedera() {
+
+    SubCategoria subCategoria = subCategoria();
+    subCategoria.getCategoria().setPerecedera(true);
+
+    DonacionCreateDTO dto = new DonacionCreateDTO(
+        "Pastas",
+        List.of(new BienCreateDTO("Fideos", 1L, null, null, Unidad.UNIDAD, 100, null)),
+        1L,
+        null
+    );
+
+    when(humanaRepository.findById(1L)).thenReturn(Optional.of(new PersonaHumana()));
+    when(mapper.toBien(any())).thenReturn(new Bien());
+    when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
+
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+
+    assertEquals("El bien \"Fideos\" debe indicar su fecha de vencimiento", exception.getMessage());
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Un bien perecedero con fecha de vencimiento se registra")
+  void crearPerecederoConVencimiento() {
+
+    SubCategoria subCategoria = subCategoria();
+    subCategoria.getCategoria().setPerecedera(true);
+
+    DonacionCreateDTO dto = new DonacionCreateDTO(
+        "Pastas",
+        List.of(new BienCreateDTO("Fideos", 1L, null, LocalDate.of(2027, 1, 1), Unidad.UNIDAD, 100, null)),
+        1L,
+        null
+    );
+
+    when(humanaRepository.findById(1L)).thenReturn(Optional.of(new PersonaHumana()));
+    when(mapper.toBien(any())).thenReturn(new Bien());
+    when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
+    when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
+    simularPersistenciaDelRegistro();
+
+    assertDoesNotThrow(() -> service.crear(dto, List.of()));
+  }
+
+  @Test
+  @DisplayName("Un bien que referencia una foto no enviada se rechaza sin guardar nada")
+  void crearConIndiceDeFotoInexistente() {
+
+    DonacionCreateDTO dto = new DonacionCreateDTO(
+        "Descripcion",
+        List.of(new BienCreateDTO("Arroz", 1L, false, null, Unidad.UNIDAD, 2, 0)),
+        1L,
+        null
+    );
+
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+
+    assertEquals("No se recibió la foto del bien \"Arroz\"", exception.getMessage());
+    verify(fileStorageService, never()).guardar(any(), any());
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("La foto de un bien se guarda y queda asociada al bien")
+  void crearConFoto() {
+
+    MultipartFile archivo = mock(MultipartFile.class);
+    Foto foto = new Foto("http://localhost:8080/donaciones-service/images/arroz.jpg", "Arroz", "10 KB", "jpg", LocalDateTime.now());
+
+    DonacionCreateDTO dto = new DonacionCreateDTO(
+        "Descripcion",
+        List.of(new BienCreateDTO("Arroz", 1L, false, null, Unidad.UNIDAD, 2, 0)),
+        1L,
+        null
+    );
+
+    when(humanaRepository.findById(1L)).thenReturn(Optional.of(new PersonaHumana()));
+    when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria()));
+    when(mapper.toBien(any())).thenReturn(new Bien());
+    when(fileStorageService.guardar(archivo, "Arroz")).thenReturn(foto);
+    when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
+    simularPersistenciaDelRegistro();
+
+    service.crear(dto, List.of(archivo));
+
+    ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
+    verify(repository).save(captor.capture());
+
+    verify(fileStorageService).validar(archivo);
+    assertEquals(foto, captor.getValue().getBienes().get(0).getFoto());
   }
 
   @Test
@@ -370,7 +548,8 @@ public class DonacionServiceTest {
         false,
         null,
         Unidad.UNIDAD,
-        2
+        2,
+        null
     );
   }
 

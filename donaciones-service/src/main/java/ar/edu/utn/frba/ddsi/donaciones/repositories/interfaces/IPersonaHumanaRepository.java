@@ -9,4 +9,10 @@ import java.util.Optional;
 public interface IPersonaHumanaRepository extends JpaRepository<PersonaHumana,Long> {
 
   Optional<PersonaHumana> findByNroDocumento(String nroDocumento);
+
+  List<PersonaHumana> findByUsuarioId(Long usuarioId);
+
+  boolean existsByUsuarioId(Long usuarioId);
+
+  boolean existsByIdAndUsuarioId(Long id, Long usuarioId);
 }

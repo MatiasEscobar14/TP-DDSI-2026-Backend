@@ -12,6 +12,8 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 @Mapper(componentModel = "spring", uses = {IContactoMapper.class, IUbicacionMapper.class}, nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface IEntidadBeneficiariaMapper {
 
+  // usuarioId lo asigna el service desde el token, no desde el body
+  @Mapping(target = "usuarioId", ignore = true)
   EntidadBeneficiaria toEntidadBeneficiaria(EntidadCreateDTO dto);
 
   void updateEntidadBeneficiaria(EntidadUpdateDTO dto, @MappingTarget EntidadBeneficiaria entidad);

@@ -39,6 +39,8 @@ class EntidadBeneficiariaServiceTest {
   @InjectMocks
   private EntidadBeneficiariaService service;
 
+  private static final Long USUARIO_ID = 10L;
+
   @Test
   @DisplayName("Crear entidad beneficiaria correctamente")
   void crearEntidad() {
@@ -51,7 +53,7 @@ class EntidadBeneficiariaServiceTest {
 
     when(mapper.toDTO(any())).thenReturn(mock(EntidadDTO.class));
 
-    service.crear(dto);
+    service.crear(dto, USUARIO_ID);
 
     verify(repository).save(entidad);
 
@@ -76,7 +78,7 @@ class EntidadBeneficiariaServiceTest {
             )
         );
 
-    assertThrows(BusinessException.class,() -> service.crear(dto));
+    assertThrows(BusinessException.class,() -> service.crear(dto, USUARIO_ID));
   }
 
   @Test
@@ -101,7 +103,7 @@ class EntidadBeneficiariaServiceTest {
             )
         );
 
-    assertThrows(BusinessException.class,() -> service.crear(dto));
+    assertThrows(BusinessException.class,() -> service.crear(dto, USUARIO_ID));
   }
 
   @Test
@@ -197,9 +199,48 @@ class EntidadBeneficiariaServiceTest {
 
     when(mapper.toDTO(any())).thenReturn(mock(EntidadDTO.class));
 
-    List<EntidadDTO> resultado = service.obtenerTodas();
+    List<EntidadDTO> resultado = service.obtenerTodas(null);
 
     assertEquals(2, resultado.size());
+  }
+
+  @Test
+  @DisplayName("Crear entidad guarda el usuario del token")
+  void crearEntidadGuardaUsuario() {
+
+    EntidadCreateDTO dto = createDTO();
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+
+    when(mapper.toEntidadBeneficiaria(dto)).thenReturn(entidad);
+
+    service.crear(dto, USUARIO_ID);
+
+    assertEquals(USUARIO_ID, entidad.getUsuarioId());
+  }
+
+  @Test
+  @DisplayName("Crear entidad para un usuario que ya tiene una")
+  void crearEntidadUsuarioConEntidad() {
+
+    EntidadCreateDTO dto = createDTO();
+
+    when(repository.existsByUsuarioId(USUARIO_ID)).thenReturn(true);
+
+    assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Listar entidades de un usuario")
+  void listarEntidadesDeUnUsuario() {
+
+    when(repository.findByUsuarioId(USUARIO_ID)).thenReturn(List.of(new EntidadBeneficiaria()));
+    when(mapper.toDTO(any())).thenReturn(mock(EntidadDTO.class));
+
+    List<EntidadDTO> resultado = service.obtenerTodas(USUARIO_ID);
+
+    assertEquals(1, resultado.size());
+    verify(repository, never()).findAll();
   }
 
   private EntidadCreateDTO createDTO() {

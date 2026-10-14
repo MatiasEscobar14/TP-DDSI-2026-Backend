@@ -20,6 +20,7 @@ public class PersonaJuridicaSeeder {
     if (!repo.findAll().isEmpty()) return;
 
     PersonaJuridica j1 = new PersonaJuridica();
+    j1.setUsuarioId(UsuariosSeeder.MERCADO_LIBRE);
     j1.setRazonSocial("Mercado Libre SRL");
     j1.setTipoOrganizacion(TipoOrganizacion.EMPRESA);
     j1.setRubro(Rubro.TECNOLOGIA);
@@ -36,6 +37,7 @@ public class PersonaJuridicaSeeder {
     j1.setRepresentantes(reps1);
 
     PersonaJuridica j2 = new PersonaJuridica();
+    j2.setUsuarioId(UsuariosSeeder.FUNDACION_SOLIDARIA);
     j2.setRazonSocial("Fundacion Solidaria Argentina");
     j2.setTipoOrganizacion(TipoOrganizacion.ONG);
     j2.setRubro(Rubro.CONSTRUCCION);

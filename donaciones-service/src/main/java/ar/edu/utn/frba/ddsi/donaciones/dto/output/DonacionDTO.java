@@ -7,11 +7,13 @@ import java.util.List;
 public record DonacionDTO(
     Long id,
     Long subcategoriaId,
+    SubCategoriaDTO subCategoria,
     String descripcion,
     List<BienDTO> bienes,
     String nombreDonante,
     EstadoDonacion estado,
     LocalDateTime fechaCreacion,
     LocalDateTime fechaUltimaModificacion,
-    List<HistorialEstadoDonacionDTO> historialEstados
+    List<HistorialEstadoDonacionDTO> historialEstados,
+    EntidadAsignadaDTO entidadAsignada
 ) {}

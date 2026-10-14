@@ -26,7 +26,7 @@ public class InactividadService {
 
         humanaRepository.findAll().stream()
                 .filter(p -> p.getFechaUltimaInteraccion().isBefore(limite))
-                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getNombre() + " " + p.getApellido(), p.getContactos())));
+                .forEach(p -> eventPublisher.publishEvent(new InactividadDonanteDomainEvent(p.getNombreCompleto(), p.getContactos())));
 
         juridicaRepository.findAll().stream()
                 .filter(p -> p.getFechaUltimaInteraccion().isBefore(limite))

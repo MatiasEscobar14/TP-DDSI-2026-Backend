@@ -12,6 +12,8 @@ public class DataSeeder implements CommandLineRunner {
   private final PersonaJuridicaSeeder personaJuridicaSeeder;
   private final CategoriaSeeder categoriaSeeder;
   private final SubCategoriaSeeder subCategoriaSeeder;
+  private final EntidadBeneficiariaSeeder entidadBeneficiariaSeeder;
+  private final DonacionSeeder donacionSeeder;
 
   @Override
   public void run(String... args) {
@@ -20,5 +22,7 @@ public class DataSeeder implements CommandLineRunner {
     subCategoriaSeeder.seed();
     personaHumanaSeeder.seed();
     personaJuridicaSeeder.seed();
+    entidadBeneficiariaSeeder.seed();
+    donacionSeeder.seed();
   }
 }

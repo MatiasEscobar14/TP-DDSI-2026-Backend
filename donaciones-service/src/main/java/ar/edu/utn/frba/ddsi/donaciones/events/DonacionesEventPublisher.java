@@ -79,7 +79,7 @@ public class DonacionesEventPublisher {
         String nombreDonante;
         List<Contacto> contactosDonante;
         if (donacion.getDonanteHumano() != null) {
-            nombreDonante = donacion.getDonanteHumano().getNombre() + " " + donacion.getDonanteHumano().getApellido();
+            nombreDonante = donacion.getDonanteHumano().getNombreCompleto();
             contactosDonante = donacion.getDonanteHumano().getContactos();
         } else {
             nombreDonante = donacion.getDonanteJuridico().getRazonSocial();
@@ -130,7 +130,8 @@ public class DonacionesEventPublisher {
                 bien.getEstaUsado(),
                 bien.getFechaVencimiento(),
                 bien.getUnidad().name(),
-                bien.getCantidad()
+                bien.getCantidad(),
+                bien.getFoto() != null ? bien.getFoto().getLink() : null
         );
     }
 

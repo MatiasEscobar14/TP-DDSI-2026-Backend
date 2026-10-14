@@ -50,3 +50,6 @@ build/
 
 ### Environment Variables ###
 .env
+
+### Archivos generados en local ###
+uploads/

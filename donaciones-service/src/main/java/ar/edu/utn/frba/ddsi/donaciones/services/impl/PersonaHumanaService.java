@@ -25,8 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
     private final IDonanteMapper mapper;
 
     @Override
-    public List<PersonaHumanaDTO> obtenerTodas() {
-      return repository.findAll()
+    public List<PersonaHumanaDTO> obtenerTodas(Long usuarioId) {
+      List<PersonaHumana> personas = usuarioId != null ? repository.findByUsuarioId(usuarioId) : repository.findAll();
+      return personas
           .stream()
           .map(mapper::humanaToDTO)
           .toList();
@@ -38,10 +39,12 @@ import org.springframework.transaction.annotation.Transactional;
     }
 
     @Override
-    public PersonaHumanaDTO crear(PersonaHumanaCreateDTO dto) {
+    public PersonaHumanaDTO crear(PersonaHumanaCreateDTO dto, Long usuarioId) {
       validateCreate(dto);
+      validateUsuarioSinPersona(usuarioId);
 
       PersonaHumana persona = mapper.dtoToHumana(dto);
+      persona.setUsuarioId(usuarioId);
 
       repository.save(persona);
 
@@ -96,6 +99,16 @@ import org.springframework.transaction.annotation.Transactional;
 
       if (dto.contactos() != null) {
         validateContactos(dto.contactos());
+      }
+    }
+
+    private void validateUsuarioSinPersona(Long usuarioId) {
+      if (usuarioId == null) {
+        throw new BusinessException("El usuario de la persona humana es obligatorio");
+      }
+
+      if (repository.existsByUsuarioId(usuarioId)) {
+        throw new BusinessException("El usuario ya tiene una persona humana asociada");
       }
     }
 

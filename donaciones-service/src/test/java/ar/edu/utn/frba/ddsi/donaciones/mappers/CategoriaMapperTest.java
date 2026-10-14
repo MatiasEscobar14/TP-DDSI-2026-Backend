@@ -19,7 +19,7 @@ public class CategoriaMapperTest {
   void toCategoria() {
 
     CategoriaCreateDTO dto =
-        new CategoriaCreateDTO("Alimentos");
+        new CategoriaCreateDTO("Alimentos", null, null);
 
     Categoria categoria = mapper.toCategoria(dto);
 
@@ -51,11 +51,35 @@ public class CategoriaMapperTest {
     categoria.setNombre("Viejo");
 
     CategoriaUpdateDTO dto =
-        new CategoriaUpdateDTO("Nuevo");
+        new CategoriaUpdateDTO("Nuevo", null, null);
 
     mapper.updateCategoria(dto, categoria);
 
     assertEquals("Nuevo", categoria.getNombre());
     assertEquals(1L, categoria.getId());
+  }
+
+  @Test
+  @DisplayName("Mapear los requisitos de la categoria al crearla")
+  void toCategoriaConRequisitos() {
+
+    Categoria categoria = mapper.toCategoria(new CategoriaCreateDTO("Mobiliario", true, false));
+
+    assertTrue(categoria.isRequiereEstado());
+    assertFalse(categoria.isPerecedera());
+  }
+
+  @Test
+  @DisplayName("Actualizar sin requisitos mantiene los actuales")
+  void updateCategoriaSinRequisitosLosMantiene() {
+
+    Categoria categoria = new Categoria();
+    categoria.setNombre("Alimentos");
+    categoria.setPerecedera(true);
+
+    mapper.updateCategoria(new CategoriaUpdateDTO("Alimentos secos", null, null), categoria);
+
+    assertTrue(categoria.isPerecedera());
+    assertEquals("Alimentos secos", categoria.getNombre());
   }
 }
