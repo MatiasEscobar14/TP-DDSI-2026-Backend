@@ -17,7 +17,9 @@ public class MatchmakingController {
     private final MatchmakingService matchmakingService;
     private final IMatchmakingMapper matchmakingMapper;
 
+    // Sin resultado o sin donación responde 404
     @GetMapping("/donaciones/{id}/resultados")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResultadoMatchmakingDTO> obtenerResultados(@PathVariable("id") Long idDonacion) {
         ResultadoMatchmaking resultado = matchmakingService.obtenerMatchmakingParaDonacion(idDonacion);
         return ResponseEntity.ok(matchmakingMapper.toDTO(resultado));
@@ -26,11 +28,7 @@ public class MatchmakingController {
     @PostMapping("/donaciones/{id}/procesar")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResultadoMatchmakingDTO> procesarADemanda(@PathVariable("id") Long idDonacion) {
-        try {
-            ResultadoMatchmaking resultado = matchmakingService.procesarADemanda(idDonacion);
-            return ResponseEntity.ok(matchmakingMapper.toDTO(resultado));
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        ResultadoMatchmaking resultado = matchmakingService.procesarADemanda(idDonacion);
+        return ResponseEntity.ok(matchmakingMapper.toDTO(resultado));
     }
 }

@@ -7,5 +7,5 @@ import java.util.List;
 import java.util.Optional;
 
 public interface IResultadoMatchmakingRepository extends JpaRepository<ResultadoMatchmaking,Long> {
-    Optional<ResultadoMatchmaking> findByIdDonacion(Long idDonacion);
+    Optional<ResultadoMatchmaking> findFirstByIdDonacionOrderByIdDesc(Long idDonacion);
 }

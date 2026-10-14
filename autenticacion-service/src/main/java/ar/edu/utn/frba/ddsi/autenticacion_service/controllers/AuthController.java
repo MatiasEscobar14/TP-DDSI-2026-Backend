@@ -66,7 +66,7 @@ public class AuthController {
             return ResponseEntity.badRequest().build();
         }
 
-        Usuario usuarioCreado = loginService.registrarUsuario(registroDTO);
+        Usuario usuarioCreado = loginService.registrarUsuarioPublico(registroDTO);
 
         String accessToken = loginService.generarAccessToken(usuarioCreado);
         String refreshToken = loginService.generarRefreshToken(usuarioCreado.getNombreDeUsuario());

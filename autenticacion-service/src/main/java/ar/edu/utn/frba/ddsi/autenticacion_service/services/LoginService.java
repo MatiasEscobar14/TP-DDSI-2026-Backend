@@ -17,11 +17,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class LoginService {
+
+    private static final Set<Rol> ROLES_REGISTRO_PUBLICO =
+            EnumSet.of(Rol.DONANTE_HUMANO, Rol.DONANTE_JURIDICO, Rol.ENTIDAD_BENEFICIARIA);
 
     private final UsuariosRepository usuariosRepository;
     private final PasswordEncoder codificadorContrasenia;
@@ -56,6 +61,14 @@ public class LoginService {
         }
 
         return usuarioEncontrado;
+    }
+
+    // Registro publico: solo donantes y entidades. Los ADMIN salen del seeder o DB (registrarUsuario sin restriccion)
+    public Usuario registrarUsuarioPublico(RegistroUsuarioDTO registroDTO) {
+        if (registroDTO.getRol() == null || !ROLES_REGISTRO_PUBLICO.contains(registroDTO.getRol())) {
+            throw new IllegalArgumentException("El rol indicado no se puede registrar desde el registro público");
+        }
+        return registrarUsuario(registroDTO);
     }
 
     public Usuario registrarUsuario(RegistroUsuarioDTO registroDTO) {
