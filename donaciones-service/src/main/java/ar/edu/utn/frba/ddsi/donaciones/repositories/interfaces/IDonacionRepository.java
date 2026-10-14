@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.proyecciones.ConteoMensual;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -64,4 +65,24 @@ public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
   long countByEstado(EstadoDonacion estado);
 
   long countByFechaCreacionGreaterThanEqual(LocalDateTime desde);
+
+  @Query("""
+      SELECT new ar.edu.utn.frba.ddsi.donaciones.repositories.proyecciones.ConteoMensual(
+               YEAR(d.fechaCreacion), MONTH(d.fechaCreacion), COUNT(d))
+      FROM Donacion d
+      WHERE d.fechaCreacion >= :desde
+      GROUP BY YEAR(d.fechaCreacion), MONTH(d.fechaCreacion)
+      """)
+  List<ConteoMensual> contarCreadasPorMes(@Param("desde") LocalDateTime desde);
+
+  // Cuenta por mes las donaciones que pasaron al estado indicado, segun la fecha de cambio del historial.
+  @Query("""
+      SELECT new ar.edu.utn.frba.ddsi.donaciones.repositories.proyecciones.ConteoMensual(
+               YEAR(h.fechaCambio), MONTH(h.fechaCambio), COUNT(DISTINCT d))
+      FROM Donacion d JOIN d.historialEstados h
+      WHERE h.estadoNuevo = :estado AND h.fechaCambio >= :desde
+      GROUP BY YEAR(h.fechaCambio), MONTH(h.fechaCambio)
+      """)
+  List<ConteoMensual> contarPasajesAEstadoPorMes(@Param("estado") EstadoDonacion estado,
+                                                 @Param("desde") LocalDateTime desde);
 }
