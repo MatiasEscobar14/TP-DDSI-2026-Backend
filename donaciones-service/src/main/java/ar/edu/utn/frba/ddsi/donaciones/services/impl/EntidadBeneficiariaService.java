@@ -27,8 +27,9 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
   private final IEntidadBeneficiariaMapper mapper;
 
   @Override
-  public List<EntidadDTO> obtenerTodas() {
-    return repository.findAll()
+  public List<EntidadDTO> obtenerTodas(Long usuarioId) {
+    List<EntidadBeneficiaria> entidades = usuarioId != null ? repository.findByUsuarioId(usuarioId) : repository.findAll();
+    return entidades
         .stream()
         .map(mapper::toDTO)
         .toList();
@@ -40,11 +41,13 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
   }
 
   @Override
-  public EntidadDTO crear(EntidadCreateDTO dto) {
+  public EntidadDTO crear(EntidadCreateDTO dto, Long usuarioId) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
     validateCreate(dto);
+    validateUsuarioSinEntidad(usuarioId);
 
     EntidadBeneficiaria entidad = mapper.toEntidadBeneficiaria(dto);
+    entidad.setUsuarioId(usuarioId);
 
     entidad.setFechaCreacion(fechaOperacion);
     entidad.setFechaUltimaModificacion(fechaOperacion);
@@ -87,6 +90,16 @@ public class EntidadBeneficiariaService implements IEntidadBeneficiariaService {
     return repository.findById(id)
         .orElseThrow(() ->
             new ResourceNotFoundException("Entidad beneficiaria no encontrada"));
+  }
+
+  private void validateUsuarioSinEntidad(Long usuarioId) {
+    if (usuarioId == null) {
+      throw new BusinessException("El usuario de la entidad beneficiaria es obligatorio");
+    }
+
+    if (repository.existsByUsuarioId(usuarioId)) {
+      throw new BusinessException("El usuario ya tiene una entidad beneficiaria asociada");
+    }
   }
 
   private void validateCreate(EntidadCreateDTO dto) {

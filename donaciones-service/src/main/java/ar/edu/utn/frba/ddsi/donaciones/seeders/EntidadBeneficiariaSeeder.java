@@ -24,17 +24,17 @@ public class EntidadBeneficiariaSeeder {
 
   public void seed() {
 
-    guardarSiNoExiste(entidad("Comedor Los Pibes", "Buenos Aires", "CABA", "C1160", "Olavarría 486",
+    guardarSiNoExiste(entidad(UsuariosSeeder.COMEDOR_LOS_PIBES, "Comedor Los Pibes", "Buenos Aires", "CABA", "C1160", "Olavarría 486",
         "-34.6345", "-58.3631", "comedorlospibes@gmail.com"));
-    guardarSiNoExiste(entidad("Escuela Rural N° 12", "Buenos Aires", "Cañuelas", "B1814", "Ruta 3 km 62",
+    guardarSiNoExiste(entidad(UsuariosSeeder.ESCUELA_RURAL_12, "Escuela Rural N° 12", "Buenos Aires", "Cañuelas", "B1814", "Ruta 3 km 62",
         "-35.0517", "-58.7607", "escuelarural12@abc.gob.ar"));
-    guardarSiNoExiste(entidad("Centro Comunitario Barrio Güemes", "Córdoba", "Córdoba", "X5000", "Belgrano 820",
+    guardarSiNoExiste(entidad(UsuariosSeeder.CENTRO_COMUNITARIO_GUEMES, "Centro Comunitario Barrio Güemes", "Córdoba", "Córdoba", "X5000", "Belgrano 820",
         "-31.4201", "-64.1888", "ccguemes@gmail.com"));
-    guardarSiNoExiste(entidad("Merendero Manos Unidas", "Santa Fe", "Rosario", "S2000", "Av. Pellegrini 1500",
+    guardarSiNoExiste(entidad(UsuariosSeeder.MERENDERO_MANOS_UNIDAS, "Merendero Manos Unidas", "Santa Fe", "Rosario", "S2000", "Av. Pellegrini 1500",
         "-32.9468", "-60.6393", "manosunidas.rosario@gmail.com"));
-    guardarSiNoExiste(entidad("Hogar Nuestra Señora del Valle", "Mendoza", "Mendoza", "M5500", "San Martín 1200",
+    guardarSiNoExiste(entidad(UsuariosSeeder.HOGAR_DEL_VALLE, "Hogar Nuestra Señora del Valle", "Mendoza", "Mendoza", "M5500", "San Martín 1200",
         "-32.8895", "-68.8458", "hogardelvalle@gmail.com"));
-    guardarSiNoExiste(entidad("Red Solidaria del Norte", "Tucumán", "San Miguel de Tucumán", "T4000", "24 de Septiembre 300",
+    guardarSiNoExiste(entidad(UsuariosSeeder.RED_SOLIDARIA_NORTE, "Red Solidaria del Norte", "Tucumán", "San Miguel de Tucumán", "T4000", "24 de Septiembre 300",
         "-26.8083", "-65.2176", "redsolidarianorte@gmail.com"));
   }
 
@@ -44,11 +44,12 @@ public class EntidadBeneficiariaSeeder {
     }
   }
 
-  private EntidadBeneficiaria entidad(String razonSocial, String provincia, String ciudad, String codigoPostal,
+  private EntidadBeneficiaria entidad(long usuarioId, String razonSocial, String provincia, String ciudad, String codigoPostal,
                                       String direccion, String latitud, String longitud, String correo) {
     LocalDateTime ahora = LocalDateTime.now();
 
     EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+    entidad.setUsuarioId(usuarioId);
     entidad.setRazonSocial(razonSocial);
     entidad.setUbicacion(new Ubicacion("Argentina", provincia, ciudad, codigoPostal, direccion, latitud, longitud));
     entidad.setContactosRepresentantes(new ArrayList<>(List.of(new Contacto(correo, TipoContacto.CORREO, true))));

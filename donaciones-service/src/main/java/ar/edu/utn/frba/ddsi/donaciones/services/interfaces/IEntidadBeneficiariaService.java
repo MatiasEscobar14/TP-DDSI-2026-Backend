@@ -6,9 +6,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.EntidadDTO;
 import java.util.List;
 
 public interface IEntidadBeneficiariaService {
-  List<EntidadDTO> obtenerTodas();
+  List<EntidadDTO> obtenerTodas(Long usuarioId);
   EntidadDTO obtenerPorId(Long id);
-  EntidadDTO crear(EntidadCreateDTO dto);
+  EntidadDTO crear(EntidadCreateDTO dto, Long usuarioId);
   EntidadDTO actualizar(Long id, EntidadUpdateDTO dto);
   void eliminar(Long id);
 }

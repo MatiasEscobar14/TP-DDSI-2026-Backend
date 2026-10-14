@@ -22,6 +22,8 @@ public class PersonaHumana {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "usuario_id", nullable = false, unique = true)
+    private Long usuarioId;
     @Column(name = "nombre", nullable = false)
     private String nombre;
     @Column(name = "apellido")

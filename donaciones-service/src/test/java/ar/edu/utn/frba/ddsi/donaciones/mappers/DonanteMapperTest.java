@@ -52,6 +52,7 @@ public class DonanteMapperTest {
     assertEquals(TipoDoc.DNI, persona.getTipoDocumento());
 
     assertEquals(2, persona.getContactos().size());
+    assertNull(persona.getUsuarioId());
   }
 
   @Test
@@ -107,6 +108,7 @@ public class DonanteMapperTest {
 
     assertEquals(2, persona.getContactos().size());
     assertEquals(1, persona.getRepresentantes().size());
+    assertNull(persona.getUsuarioId());
   }
 
   @Test

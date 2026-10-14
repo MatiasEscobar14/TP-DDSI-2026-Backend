@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.filters;
 
+import ar.edu.utn.frba.ddsi.donaciones.security.UsuarioToken;
 import ar.edu.utn.frba.ddsi.donaciones.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
@@ -17,8 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Autentica la peticion a partir del access token del header Authorization: el rol queda como ROLE_X
- * y cada permiso como una authority. Sin header la peticion sigue como anonima.
+ * Autentica la peticion a partir del access token del header Authorization: el principal es un UsuarioToken
+ * (usuarioId y username), el rol queda como ROLE_X y cada permiso como una authority.
+ * Sin header la peticion sigue como anonima.
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -45,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         UsernamePasswordAuthenticationToken authenticationToken =
-            new UsernamePasswordAuthenticationToken(claims.getSubject(), null, construirAuthorities(claims));
+            new UsernamePasswordAuthenticationToken(usuarioToken(claims), null, construirAuthorities(claims));
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
       } catch (Exception e) {
         // Token vencido o con firma invalida: el front lo refresca y reintenta
@@ -55,6 +57,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     filterChain.doFilter(request, response);
+  }
+
+  // jjwt lee los numeros chicos del claim como Integer: se convierte desde Number
+  private UsuarioToken usuarioToken(Claims claims) {
+    Number usuarioId = claims.get(JwtUtil.CLAIM_USUARIO_ID, Number.class);
+    return new UsuarioToken(usuarioId != null ? usuarioId.longValue() : null, claims.getSubject());
   }
 
   private List<GrantedAuthority> construirAuthorities(Claims claims) {

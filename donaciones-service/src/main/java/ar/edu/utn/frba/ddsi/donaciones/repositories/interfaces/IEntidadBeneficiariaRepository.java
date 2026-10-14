@@ -9,4 +9,10 @@ import java.util.Optional;
 public interface IEntidadBeneficiariaRepository extends JpaRepository<EntidadBeneficiaria,Long> {
 
   boolean existsByRazonSocial(String razonSocial);
+
+  List<EntidadBeneficiaria> findByUsuarioId(Long usuarioId);
+
+  boolean existsByUsuarioId(Long usuarioId);
+
+  boolean existsByIdAndUsuarioId(Long id, Long usuarioId);
 }

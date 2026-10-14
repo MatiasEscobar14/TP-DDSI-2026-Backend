@@ -18,6 +18,7 @@ public class JwtUtil {
   public static final String CLAIM_ROL = "rol";
   public static final String CLAIM_PERMISOS = "permisos";
   public static final String CLAIM_TYPE = "type";
+  public static final String CLAIM_USUARIO_ID = "usuarioId";
   public static final String TYPE_REFRESH = "refresh";
 
   private final Key claveFirma;

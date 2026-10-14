@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.mappers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.UbicacionDTO;
@@ -44,6 +45,7 @@ public class EntidadBeneficiariaMapperTest {
     assertNotNull(entidad.getUbicacion());
 
     assertEquals(2, entidad.getContactosRepresentantes().size());
+    assertNull(entidad.getUsuarioId());
   }
 
   @Test

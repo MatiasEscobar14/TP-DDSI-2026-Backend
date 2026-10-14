@@ -37,10 +37,6 @@ public class SecurityConfig {
                 "/donaciones-service/subcategorias/**",
                 "/donaciones-service/images/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/donaciones-service/registro-donaciones/*").permitAll()
-            .requestMatchers(HttpMethod.POST,
-                "/donaciones-service/personas-humanas",
-                "/donaciones-service/personas-juridicas",
-                "/donaciones-service/entidades-beneficiarias").permitAll()
             .requestMatchers("/error").permitAll()
             .anyRequest().authenticated())
         .exceptionHandling(excepciones -> excepciones

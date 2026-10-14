@@ -40,6 +40,8 @@ public class PersonaHumanaServiceTest {
   @InjectMocks
   private PersonaHumanaService service;
 
+  private static final Long USUARIO_ID = 10L;
+
   @Test
   @DisplayName("Crear persona humana correctamente")
   void crearPersonaHumanaCorrectamente() {
@@ -56,7 +58,7 @@ public class PersonaHumanaServiceTest {
     when(mapper.humanaToDTO(any(PersonaHumana.class)))
         .thenReturn(mock(PersonaHumanaDTO.class));
 
-    service.crear(dto);
+    service.crear(dto, USUARIO_ID);
 
     verify(repository).save(persona);
   }
@@ -70,7 +72,7 @@ public class PersonaHumanaServiceTest {
     when(repository.findByNroDocumento("12345678"))
         .thenReturn(Optional.of(new PersonaHumana()));
 
-    assertThrows(BusinessException.class, () -> service.crear(dto));
+    assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
   }
 
   @Test
@@ -96,7 +98,7 @@ public class PersonaHumanaServiceTest {
     when(repository.findByNroDocumento("12345678"))
         .thenReturn(Optional.empty());
 
-    assertThrows(BusinessException.class, () -> service.crear(dto));
+    assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
   }
 
   @Test
@@ -127,7 +129,7 @@ public class PersonaHumanaServiceTest {
     when(repository.findByNroDocumento("12345678"))
         .thenReturn(Optional.empty());
 
-    assertThrows(BusinessException.class, () -> service.crear(dto));
+    assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
   }
 
   @Test
@@ -231,9 +233,50 @@ public class PersonaHumanaServiceTest {
         .thenReturn(mock(PersonaHumanaDTO.class));
 
     List<PersonaHumanaDTO> resultado =
-        service.obtenerTodas();
+        service.obtenerTodas(null);
 
     assertEquals(2, resultado.size());
+  }
+
+  @Test
+  @DisplayName("Crear persona humana guarda el usuario del token")
+  void crearPersonaHumanaGuardaUsuario() {
+
+    PersonaHumanaCreateDTO dto = createDTO();
+    PersonaHumana persona = new PersonaHumana();
+
+    when(repository.findByNroDocumento("12345678")).thenReturn(Optional.empty());
+    when(mapper.dtoToHumana(dto)).thenReturn(persona);
+
+    service.crear(dto, USUARIO_ID);
+
+    assertEquals(USUARIO_ID, persona.getUsuarioId());
+  }
+
+  @Test
+  @DisplayName("Crear persona humana para un usuario que ya tiene una")
+  void crearPersonaHumanaUsuarioConPersona() {
+
+    PersonaHumanaCreateDTO dto = createDTO();
+
+    when(repository.findByNroDocumento("12345678")).thenReturn(Optional.empty());
+    when(repository.existsByUsuarioId(USUARIO_ID)).thenReturn(true);
+
+    assertThrows(BusinessException.class, () -> service.crear(dto, USUARIO_ID));
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Listar personas humanas de un usuario")
+  void listarPersonasHumanasDeUnUsuario() {
+
+    when(repository.findByUsuarioId(USUARIO_ID)).thenReturn(List.of(new PersonaHumana()));
+    when(mapper.humanaToDTO(any(PersonaHumana.class))).thenReturn(mock(PersonaHumanaDTO.class));
+
+    List<PersonaHumanaDTO> resultado = service.obtenerTodas(USUARIO_ID);
+
+    assertEquals(1, resultado.size());
+    verify(repository, never()).findAll();
   }
 
   // HELPERS

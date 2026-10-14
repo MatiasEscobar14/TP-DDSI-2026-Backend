@@ -34,6 +34,8 @@ class PersistenciaEntidadesTest {
   @Autowired
   private EntityManager em;
 
+  private long siguienteUsuarioId = 1;
+
   /** Fuerza el INSERT y limpia el contexto para que las lecturas vengan de la base. */
   private void sincronizarYLimpiar() {
     em.flush();
@@ -196,6 +198,7 @@ class PersistenciaEntidadesTest {
   void personaJuridicaPersisteContactosYRepresentantes() {
 
     PersonaJuridica juridica = new PersonaJuridica();
+    juridica.setUsuarioId(siguienteUsuarioId++);
     juridica.setRazonSocial("Fundación Solidaria");
     juridica.setTipoDocumento(TipoDoc.CUIT);
     juridica.setNroDocumento("30987654321");
@@ -349,6 +352,7 @@ class PersistenciaEntidadesTest {
 
   private PersonaHumana personaHumanaBasica() {
     PersonaHumana persona = new PersonaHumana();
+    persona.setUsuarioId(siguienteUsuarioId++);
     persona.setNombre("Juan");
     persona.setApellido("Perez");
     persona.setFechaDeNacimiento(LocalDate.of(1998, 4, 10));
@@ -367,6 +371,7 @@ class PersistenciaEntidadesTest {
     ubicacion.setDireccion("Av. Siempre Viva 742");
 
     EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+    entidad.setUsuarioId(siguienteUsuarioId++);
     entidad.setRazonSocial("Comedor Los Pinos");
     entidad.setUbicacion(ubicacion);
     entidad.setFechaCreacion(LocalDateTime.now());
