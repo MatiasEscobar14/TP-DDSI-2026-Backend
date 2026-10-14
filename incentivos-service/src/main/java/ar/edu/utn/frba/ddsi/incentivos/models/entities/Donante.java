@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.estadoCategoria.EstadoCategoria;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.events.dto.CambioCategoriaDomainEvent;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.CumplimientoMisionDomainEvent;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.progreso.ProgresoMision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.progresoCategoria.ProgresoCategoria;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -20,30 +21,22 @@ public class Donante {
     private Long id;
     @Column(name = "nombre")
     private String nombre;
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estado_categoria_id", referencedColumnName = "id", nullable = false)
-    private EstadoCategoria estadoCategoria;
-    @OneToMany
-    @JoinColumn(name = "donante_id", nullable = false)
-    private List<Insignia> insignias = new ArrayList<>();
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "progreso_categoria_id", nullable = false)
+    private ProgresoCategoria progresoCategoria;
     @OneToMany(mappedBy = "donante")
     private List<Donacion> donaciones = new ArrayList<>();
-    @OneToMany
-    @JoinColumn(name = "donante_id", nullable = false)
-    private List<Mision> misionesCompletadas = new ArrayList<>();
-    @OneToMany
+    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<ProgresoMision> progresosMisiones = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "donante_id", nullable = false)
     private List<Contacto> contactos = new ArrayList<>();
-
+    @Transient
     private final List<Object> eventosDeDominio = new ArrayList<>();
 
-    public Donante(Long id, EstadoCategoria estadoCategoria) {
+    public Donante(Long id, ProgresoCategoria progresoCategoria) {
         this.id = id;
-        this.estadoCategoria = estadoCategoria;
-    }
-
-    public void otorgarInsignia(Insignia insignia) {
-        this.insignias.add(insignia);
+        this.progresoCategoria = progresoCategoria;
     }
 
     public void agregarDonacion(Donacion donacion) {
@@ -54,14 +47,33 @@ public class Donante {
         this.eventosDeDominio.add(evento);
     }
 
-    public void agregarMisionCompletada(Mision mision) {
-        this.misionesCompletadas.add(mision);
-        this.registrarEvento(new CumplimientoMisionDomainEvent(this, mision.getNombre()));
+    public void registrarMisionCompletada(ProgresoMision progreso) {
+        registrarEvento(new CumplimientoMisionDomainEvent(this, progreso.getMision().getNombre()));
+        if (progresoCategoria.actualizarEstado(this)) {
+            registrarEvento(new CambioCategoriaDomainEvent(this, progresoCategoria.getNombreCategoria()));
+        }
     }
 
     public List<Object> obtenerYLimpiarEventos() {
         List<Object> eventos = new ArrayList<>(this.eventosDeDominio);
         this.eventosDeDominio.clear();
         return eventos;
+    }
+
+    public void procesarRegistroDonacion(RegistroDonacion registroDonacion) {
+        ProgresoMision progresoMision = obtenerProgresoMisionActual();
+
+        if (progresoMision == null) {
+            return;
+        }
+
+        progresoMision.procesarRegistroDonacion(registroDonacion);
+    }
+
+    public ProgresoMision obtenerProgresoMisionActual() {
+        return progresosMisiones.stream()
+                .filter(progreso -> !progreso.isCompletada())
+                .findFirst()
+                .orElse(null);
     }
 }
