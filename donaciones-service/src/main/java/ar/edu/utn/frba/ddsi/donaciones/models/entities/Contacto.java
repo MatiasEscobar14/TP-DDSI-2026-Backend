@@ -20,20 +20,22 @@ public class Contacto {
     private Boolean esPredeterminado;
 
     public Contacto(String detalle, TipoContacto tipoContacto){
-        this.detalle = detalle.trim();
         this.tipoContacto = tipoContacto;
-        // ver excepciones mas adelante
-        //TODO
+        this.esPredeterminado = tipoContacto == TipoContacto.CORREO;
         if (tipoContacto == TipoContacto.WHATSAPP || tipoContacto == TipoContacto.SMS){
-            if(!detalle.matches("^[+]?[0-9]{8,15}$")){
+            String telefonoNormalizado = detalle.trim().replaceAll("[\\s-]", "");
+            if(!telefonoNormalizado.matches("^[+]?[0-9]{8,15}$")){
                 throw new IllegalArgumentException("El formato de Telefono/Wpp es inválido:" + detalle);
             }
+            this.detalle = telefonoNormalizado;
+        } else if (tipoContacto == TipoContacto.CORREO){
+            String correoNormalizado = detalle.trim();
+            if(!correoNormalizado.matches("(?U)^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")){
+                throw new IllegalArgumentException("El formato del correo electrónico no es válido: " + detalle);
+            }
+            this.detalle = correoNormalizado;
+        } else {
+            this.detalle = detalle.trim();
         }
-        if (tipoContacto == TipoContacto.CORREO){
-           if(!detalle.matches("^[\\w.-]+@[\\w.-]+\\.[a-z]{2,}$")){
-               throw new IllegalArgumentException("El formato del correo electrónico no es válido: " + detalle);
-           }
-        }
-
     }
 }

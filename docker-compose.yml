@@ -72,6 +72,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      AUTENTICACION_SERVICE_URL: http://autenticacion-service:8085
     ports:
       - "8080:8080"
     volumes:

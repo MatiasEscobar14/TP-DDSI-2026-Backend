@@ -11,4 +11,5 @@ public interface IEventoService {
     void serNotificadoPorInicioRuta(InicioRutaEvent inicioRuta);
     void serNotificadoPorEntregaExitosa(EntregaExitosaEvent entregaExitosa);
     void serNotificadoPorEntregaFallida(EntregaFallidaEvent entregaFallida);
+    void serNotificadoPorBienvenidaDonante(BienvenidaDonanteEvent bienvenidaDonante);
 }

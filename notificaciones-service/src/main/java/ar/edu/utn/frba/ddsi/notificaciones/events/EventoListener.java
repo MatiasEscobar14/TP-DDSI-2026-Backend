@@ -54,5 +54,8 @@ public class EventoListener {
         this.eventoService.serNotificadoPorEntregaFallida(entregaFallida);
     }
 
-
+    @RabbitListener(queues = "${notificaciones.queues.bienvenida-donante}")
+    public void recibirBienvenidaDonante(BienvenidaDonanteEvent bienvenidaDonante) {
+        this.eventoService.serNotificadoPorBienvenidaDonante(bienvenidaDonante);
+    }
 }

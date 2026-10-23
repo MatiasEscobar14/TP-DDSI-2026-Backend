@@ -39,6 +39,9 @@ public class RabbitMQConfig {
     @Value("${notificaciones.routing-keys.entrega-fallida}")
     private String routingKeyEntregaFallida;
 
+    @Value("${notificaciones.routing-keys.bienvenida-donante}")
+    private String routingKeyBienvenidaDonante;
+
     @Value("${notificaciones.queues.inactividad-donante}")
     private String queueInactividadDonanteName;
 
@@ -62,6 +65,9 @@ public class RabbitMQConfig {
 
     @Value("${notificaciones.queues.entrega-fallida}")
     private String queueEntregaFallidaName;
+
+    @Value("${notificaciones.queues.bienvenida-donante}")
+    private String queueBienvenidaDonanteName;
 
 
     @Bean
@@ -115,6 +121,11 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue queueBienvenidaDonante() {
+        return QueueBuilder.durable(queueBienvenidaDonanteName).build();
+    }
+
+    @Bean
     public Binding bindingInactividadDonante(Queue queueInactividadDonante, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueInactividadDonante).to(eventosExchange).with(routingKeyInactividadDonante);
     }
@@ -152,5 +163,10 @@ public class RabbitMQConfig {
     @Bean
     public Binding bindingEntregaFallida(Queue queueEntregaFallida, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueEntregaFallida).to(eventosExchange).with(routingKeyEntregaFallida);
+    }
+
+    @Bean
+    public Binding bindingBienvenidaDonante(Queue queueBienvenidaDonante, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueBienvenidaDonante).to(eventosExchange).with(routingKeyBienvenidaDonante);
     }
 }

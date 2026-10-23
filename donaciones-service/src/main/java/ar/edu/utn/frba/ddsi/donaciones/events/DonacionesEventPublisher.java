@@ -25,8 +25,8 @@ public class DonacionesEventPublisher {
     private final String routingKeyAsignacionEntidad;
     private final String routingKeyAsignacionDonante;
     private final String routingKeyDonacionRegistrada;
-    private final EventPublisher eventsPublisher
-            ;
+    private final String routingKeyBienvenidaDonante;
+    private final EventPublisher eventsPublisher;
 
     public DonacionesEventPublisher(
             RabbitTemplate rabbitTemplate,
@@ -34,8 +34,9 @@ public class DonacionesEventPublisher {
             @Value("${donaciones.routing-keys.inactividad-donante}") String routingKeyInactividadDonante,
             @Value("${donaciones.routing-keys.asignacion-entidad}") String routingKeyAsignacionEntidad,
             @Value("${donaciones.routing-keys.asignacion-donante}") String routingKeyAsignacionDonante,
-            @Value("${donaciones.routing-keys.donacion-registrada}") String routingKeyDonacionRegistrada, EventPublisher eventsPublisher
-
+            @Value("${donaciones.routing-keys.donacion-registrada}") String routingKeyDonacionRegistrada,
+            @Value("${donaciones.routing-keys.bienvenida-donante}") String routingKeyBienvenidaDonante,
+            EventPublisher eventsPublisher
     ) {
         this.rabbitTemplate = rabbitTemplate;
         this.exchange = exchange;
@@ -43,9 +44,33 @@ public class DonacionesEventPublisher {
         this.routingKeyAsignacionEntidad = routingKeyAsignacionEntidad;
         this.routingKeyAsignacionDonante = routingKeyAsignacionDonante;
         this.routingKeyDonacionRegistrada = routingKeyDonacionRegistrada;
-        this.eventsPublisher
-                = eventsPublisher
-        ;
+        this.routingKeyBienvenidaDonante = routingKeyBienvenidaDonante;
+        this.eventsPublisher = eventsPublisher;
+    }
+
+    public void publicarBienvenidaDonante(
+            String nombreDonante,
+            List<Contacto> contactosDonante,
+            Long usuarioIdDonante,
+            String nombreDeUsuario,
+            String contraseniaPorDefecto
+    ) {
+        DonanteEvent eventoDonante = new DonanteEvent(
+                nombreDonante,
+                mapearAContactoEvents(contactosDonante),
+                usuarioIdDonante
+        );
+        BienvenidaDonanteEvent eventoBienvenida = new BienvenidaDonanteEvent(
+                eventoDonante,
+                nombreDeUsuario,
+                contraseniaPorDefecto
+        );
+        try {
+            rabbitTemplate.convertAndSend(exchange, routingKeyBienvenidaDonante, eventoBienvenida);
+            log.info("Evento BienvenidaDonante publicado: donante={}", nombreDonante);
+        } catch (AmqpException ex) {
+            log.error("Error publicando BienvenidaDonante para donante={}: {}", nombreDonante, ex.getMessage(), ex);
+        }
     }
 
     public void publicarInactividadDonante(String nombre, List<Contacto> contactos, Long usuarioId) {

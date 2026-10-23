@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Rol;
 import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion_service.models.repositories.UsuariosRepository;
 import ar.edu.utn.frba.ddsi.autenticacion_service.utils.JwtUtil;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -31,11 +32,19 @@ public class LoginService {
     private final UsuariosRepository usuariosRepository;
     private final PasswordEncoder codificadorContrasenia;
     private final JwtUtil jwtUtil;
+    private final String contraseniaMigracionPorDefecto;
+    private final String hashContraseniaMigracionPorDefecto;
 
-    public LoginService(UsuariosRepository usuariosRepository, JwtUtil jwtUtil) {
+    public LoginService(
+            UsuariosRepository usuariosRepository,
+            JwtUtil jwtUtil,
+            @Value("${migracion.usuarios.contrasenia:asd123}") String contraseniaMigracionPorDefecto
+    ) {
         this.usuariosRepository = usuariosRepository;
         this.jwtUtil = jwtUtil;
         this.codificadorContrasenia = new BCryptPasswordEncoder();
+        this.contraseniaMigracionPorDefecto = contraseniaMigracionPorDefecto;
+        this.hashContraseniaMigracionPorDefecto = this.codificadorContrasenia.encode(contraseniaMigracionPorDefecto);
     }
 
     public Usuario autenticarUsuario(String nombreDeUsuario, String contrasenia) {
@@ -78,7 +87,10 @@ public class LoginService {
             throw new UsuarioExistenteException("El nombre de usuario ya se encuentra registrado");
         }
 
-        String contraseniaHasheada = codificadorContrasenia.encode(registroDTO.getContrasenia());
+        String contraseniaRecibida = registroDTO.getContrasenia();
+        String contraseniaHasheada = contraseniaRecibida.equals(this.contraseniaMigracionPorDefecto)
+                ? this.hashContraseniaMigracionPorDefecto
+                : codificadorContrasenia.encode(contraseniaRecibida);
         Rol rolAsignado = registroDTO.getRol() != null ? registroDTO.getRol() : Rol.DONANTE_HUMANO;
 
         List<Permiso> permisosIniciales = asignarPermisosPorRol(rolAsignado);

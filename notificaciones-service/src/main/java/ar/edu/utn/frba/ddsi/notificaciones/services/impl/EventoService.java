@@ -238,6 +238,30 @@ public class EventoService implements IEventoService {
         }
     }
 
+    @Override
+    public void serNotificadoPorBienvenidaDonante(BienvenidaDonanteEvent bienvenidaDonante) {
+        String asunto = "Bienvenido a DonaTrack - Credenciales de acceso";
+        String mensaje = String.format(
+            "Hola %s,\n\n" +
+            "Te damos la bienvenida a DonaTrack. Se ha creado tu cuenta en la plataforma.\n\n" +
+            "Tus credenciales de acceso son:\n" +
+            "- Usuario: %s\n" +
+            "- Contraseña: %s\n\n" +
+            "Ya podés iniciar sesión para acceder a tu panel principal.",
+            bienvenidaDonante.getDonante().nombre(),
+            bienvenidaDonante.getNombreDeUsuario(),
+            bienvenidaDonante.getContraseniaPorDefecto()
+        );
+
+        this.crearYProcesarNotificacion(
+            bienvenidaDonante.getDonante().nombre(),
+            bienvenidaDonante.getDonante().contactos(),
+            asunto,
+            mensaje,
+            bienvenidaDonante.getDonante().usuarioId()
+        );
+    }
+
     private void crearYProcesarNotificacion(String nombre, List<ContactoDTO> contactosRequest, String asunto, String mensaje, Long usuarioId) {
         List<Contacto> contactos = contactosRequest.stream()
                 .map(c -> new Contacto(c.medio(), c.contacto(), c.predeterminado()))
