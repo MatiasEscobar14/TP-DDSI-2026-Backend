@@ -9,7 +9,6 @@ import org.mapstruct.Mapping;
 public interface DonacionMapper {
     @Mapping(target = "donante", ignore = true)
     @Mapping(target = "subcategoria", ignore = true)
-    @Mapping(target = "fechaCreacion", ignore = true)
     @Mapping(target = "entregadaExitosamente", ignore = true)
     Donacion toDomain(DonacionInputDTO dto);
 }
