@@ -1,0 +1,23 @@
+$kind: http-request
+url: http://localhost:8000/api/Compra/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"comprador\": \"1\",\r
+
+    \  \"evento\": \"1\",\r
+
+    \  \"tipoEntrada\": \"1\",\r
+
+    \  \"cantidad\": 2,\r
+
+    \  \"total\": 36000,\r
+
+    \  \"estado\": \"confirmada\",\r
+
+    \  \"mensajes\": []\r
+
+    }"
+order: 3000

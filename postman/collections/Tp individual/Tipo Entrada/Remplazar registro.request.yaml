@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:8000/api/TipoEntrada/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"General actualizada\",\r
+
+    \  \"descripcion\": \"Entrada general actualizada\",\r
+
+    \  \"precio\": 18000,\r
+
+    \  \"cupo\": 80\r
+
+    }"
+order: 2000

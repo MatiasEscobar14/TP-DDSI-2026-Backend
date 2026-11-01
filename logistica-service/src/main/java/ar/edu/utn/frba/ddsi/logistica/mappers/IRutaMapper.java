@@ -5,7 +5,7 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {IEntregaMapper.class}) // 👈 Daytoy ti nasken nga inayonyo
 public interface IRutaMapper {
 
   @Mapping(target = "id", source = "id")

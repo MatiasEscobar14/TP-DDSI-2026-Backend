@@ -5,8 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 public record RutaDTO(
-        Long id,
+        String id,
         @JsonProperty("truckId")  String camionPatente,
+        String chofer,
         List<EntregaDTO> entregas,
         Boolean enCurso
 ){}

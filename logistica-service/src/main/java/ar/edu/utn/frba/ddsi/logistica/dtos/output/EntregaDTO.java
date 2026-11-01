@@ -5,10 +5,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record EntregaDTO(
-    Long idEntrega,
-    Long idDonacion,
+    String idEntrega,
+    String idDonacion,
+    String descripcionDonacion,
+    String camionPatente,
     EstadoEntrega estado,
-    Long idCamion,
+    String idCamion,
     LocalDateTime fechaInicioTraslado,
     LocalDateTime fechaEntrega,
     List<FotoDTO> fotos,

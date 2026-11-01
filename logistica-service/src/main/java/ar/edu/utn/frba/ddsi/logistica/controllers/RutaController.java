@@ -21,29 +21,22 @@ import java.util.List;
 public class RutaController {
 
   private final IRutaService service;
-  private final IRutaRepository rutaRepository;
 
   @GetMapping
-  @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
+  @PreAuthorize("hasAuthority('SEGUIR_ENTREGAS_MAPA') or hasAuthority('INICIAR_RUTA')")
   public List<RutaDTO> obtenerTodas() {
     return service.obtenerTodas();
   }
 
   @GetMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
-  public RutaDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
+  @PreAuthorize("hasAuthority('SEGUIR_ENTREGAS_MAPA') or hasAuthority('INICIAR_RUTA')")
+  public RutaDTO obtenerPorId(@PathVariable String id) {
     return service.obtenerPorId(id);
   }
 
   @PostMapping("/{id}/iniciar")
-  @PreAuthorize("hasRole('ADMIN')")
-  public RutaDTO iniciarRuta(@PathVariable String id, @RequestBody @Valid IniciarRutaDTO dto) { // Cambiado a String
+  @PreAuthorize("hasAuthority('INICIAR_RUTA')")
+  public RutaDTO iniciarRuta(@PathVariable String id, @RequestBody @Valid IniciarRutaDTO dto) {
     return service.iniciarRuta(id, dto);
-  }
-
-  @GetMapping("/api/logistica/rutas")
-  @PreAuthorize("hasRole('ADMIN')")
-  public List<Ruta> obtenerRutas() {
-    return rutaRepository.findAll();
   }
 }

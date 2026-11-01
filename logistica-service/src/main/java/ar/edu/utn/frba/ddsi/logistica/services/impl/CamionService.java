@@ -34,8 +34,6 @@ public class CamionService implements ICamionService {
     @Override
     public CamionDTO crear(CamionCreateDTO input) {
         Camion camion = new Camion();
-
-        // Ya no seteamos ningún id manual, MongoDB genera el _id automáticamente al guardar
         camion.setCodigo(input.codigo());
         camion.setPatente(input.patente());
         camion.setCapacidadVolumen(input.capacidadVolumen());
@@ -53,10 +51,15 @@ public class CamionService implements ICamionService {
         Camion camion = getCamionOrThrow(id);
         camionRepo.delete(camion);
     }
-
+    public void eliminarPorPatente(String patente) {
+        Camion camion = camionRepo.findByPatente(patente)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el camión con patente " + patente));
+        camionRepo.delete(camion);
+    }
     private Camion getCamionOrThrow(String id) { // Cambiado a String
         return camionRepo.findById(id) // Ahora funciona directo porque el repo usa String
                 .orElseThrow(() ->
                         new ResourceNotFoundException("No se encontró camion con id " + id));
     }
+
 }
