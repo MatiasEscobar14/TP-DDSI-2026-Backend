@@ -7,5 +7,6 @@ public record CamionDTO(
         Integer altura,
         Integer capacidadCarga,
         Boolean estaEnDeposito,
-        String chofer
+        String chofer,
+        String descripcionDonacion
 ){}

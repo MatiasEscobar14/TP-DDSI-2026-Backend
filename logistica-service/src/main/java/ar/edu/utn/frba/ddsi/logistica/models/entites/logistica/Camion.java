@@ -18,6 +18,7 @@ public class Camion {
 
     private String codigo;
     private String patente;
+    private String conductor;
     private Integer capacidadVolumen; // m^3
     private Integer altura; // m
     private Integer capacidadCarga; //Kg

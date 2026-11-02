@@ -13,7 +13,6 @@ public class Ruta {
     @Id
     private String id;
     private Camion camionAsignado;
-    private String chofer;
     private List<Entrega> entregas = new ArrayList<>();
     private LocalDateTime fechaPlanificacion;
     private Boolean enCurso;
@@ -30,7 +29,9 @@ public class Ruta {
         validarInicioRuta();
 
         this.enCurso = true;
-        this.chofer = usuarioResponsable;
+        if (this.camionAsignado != null) {
+            this.camionAsignado.setConductor(usuarioResponsable);
+        }
 
         entregas.forEach(entrega -> entrega.iniciarTraslado(camionAsignado, usuarioResponsable));
     }

@@ -61,15 +61,17 @@ public class RutaService implements IRutaService {
       throw new BusinessException("La ruta ya fue iniciada");
     }
 
+    // Naurnos tapno maipasa ti usuario responsable (chofer)
     ruta.iniciarRuta(dto.usuarioResponsable());
     rutaRepository.save(ruta);
 
-    // 🚚 Al iniciar la ruta, el camión sale formalmente del depósito
+    // 🚚 Al iniciar la ruta, el camión sale formalmente del depósito y guarda su conductor
     Camion camion = ruta.getCamionAsignado();
     if (camion != null) {
       camion.setEstaEnDeposito(false);
+      camion.setConductor(dto.usuarioResponsable()); // <-- IKABIL DITOY TI CONDUCTOR
       camionRepository.save(camion);
-      log.info("El camión {} ha salido del depósito (En Traslado)", camion.getPatente());
+      log.info("El camión {} ha salido del depósito (En Traslado) con el chofer: {}", camion.getPatente(), dto.usuarioResponsable());
     }
 
     // Las entregas asociadas pasan a estado EN_TRASLADO
@@ -82,6 +84,7 @@ public class RutaService implements IRutaService {
 
     return mapper.toDTO(ruta);
   }
+
 
   private InicioRutaEvent toInicioRutaEvent(Ruta ruta) {
     List<DonanteEvent> donantes = ruta.getEntregas().stream()
@@ -177,7 +180,7 @@ public class RutaService implements IRutaService {
     }
 
     List<Entrega> todasLasEntregas = entregaRepository.findAll();
-    System.out.println("🔍 Total de entregas en la colección de Mongo: " + todasLasEntregas.size());
+    System.out.println("Total de entregas en la colección de Mongo: " + todasLasEntregas.size());
 
     for (RouteResultDto rutaDTO : data.routes()) {
       System.out.println("Procesando camión: " + rutaDTO.truckId());
@@ -211,15 +214,11 @@ public class RutaService implements IRutaService {
 
                 ruta.getEntregas().add(entrega);
               } else {
-                System.out.println("❌ No se encontró ninguna entrega con el ID: " + entregaIdBuscado);
+                System.out.println("No se encontró ninguna entrega con el ID: " + entregaIdBuscado);
               }
             }
           }
         }
-
-        // NOTA: Ya no modificamos 'estaEnDeposito' aquí. El camión sigue en el depósito
-        // hasta que el chofer presione explícitamente "Iniciar Ruta".
-
         rutaRepository.save(ruta);
         System.out.println("Ruta guardada exitosamente para camión: " + camion.getPatente() + " con " + ruta.getEntregas().size() + " entregas.");
 
