@@ -17,7 +17,7 @@ public class Destinatario {
     @Column(name = "destinatario_nombre")
     private String nombre;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
         name = "notificacion_destinatario_contacto",
         joinColumns = @JoinColumn(name = "notificacion_id")
@@ -37,4 +37,3 @@ public class Destinatario {
         this(nombre, contactos, null);
     }
 }
-

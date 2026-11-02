@@ -37,7 +37,7 @@ public class Notificacion {
     @Column(name = "medio_notificacion")
     private MedioNotificacion medioNotificacion;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "notificacion_historial_estado", joinColumns = @JoinColumn(name = "notificacion_id"))
     private List<EstadoNotificacion> historialEstados;
 
