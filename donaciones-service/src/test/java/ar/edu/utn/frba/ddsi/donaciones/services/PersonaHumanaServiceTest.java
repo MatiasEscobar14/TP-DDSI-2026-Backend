@@ -2,12 +2,17 @@ package ar.edu.utn.frba.ddsi.donaciones.services;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.autenticacion.IAutenticacionClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.autenticacion.RegistroUsuarioClientDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaHumana.PersonaHumanaCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaHumana.PersonaHumanaUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.PersonaHumanaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.autenticacion.UsuarioRegistradoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteMapper;
@@ -37,6 +42,12 @@ public class PersonaHumanaServiceTest {
   @Mock
   private IDonanteMapper mapper;
 
+  @Mock
+  private IAutenticacionClient autenticacionClient;
+
+  @Mock
+  private DonacionesEventPublisher donacionesEventPublisher;
+
   @InjectMocks
   private PersonaHumanaService service;
 
@@ -61,6 +72,33 @@ public class PersonaHumanaServiceTest {
     service.crear(dto, USUARIO_ID);
 
     verify(repository).save(persona);
+  }
+
+  @Test
+  @DisplayName("Registrar presencialmente persona humana crea usuario con contraseña por defecto y publica evento")
+  void registrarPresencialmentePersonaHumana() {
+
+    PersonaHumanaCreateDTO dto = createDTO();
+    PersonaHumana persona = new PersonaHumana("Juan", TipoDoc.DNI, "12345678");
+    persona.setApellido("Perez");
+    UsuarioRegistradoDTO usuarioRegistrado = new UsuarioRegistradoDTO(USUARIO_ID, "juan@mail.com", "DONANTE_HUMANO");
+
+    when(repository.findByNroDocumento("12345678")).thenReturn(Optional.empty());
+    when(mapper.dtoToHumana(dto)).thenReturn(persona);
+    when(autenticacionClient.registrarUsuario(any(RegistroUsuarioClientDTO.class))).thenReturn(usuarioRegistrado);
+    when(mapper.humanaToDTO(persona)).thenReturn(mock(PersonaHumanaDTO.class));
+
+    service.registrarPresencialmente(dto);
+
+    assertEquals(USUARIO_ID, persona.getUsuarioId());
+    verify(repository).save(persona);
+    verify(donacionesEventPublisher).publicarBienvenidaDonante(
+        eq("Juan Perez"),
+        any(),
+        eq(USUARIO_ID),
+        eq("juan@mail.com"),
+        eq("asd123")
+    );
   }
 
   @Test

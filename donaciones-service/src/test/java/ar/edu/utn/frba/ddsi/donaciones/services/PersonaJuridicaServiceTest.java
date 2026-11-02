@@ -1,13 +1,19 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.autenticacion.IAutenticacionClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RepresentanteDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.autenticacion.RegistroUsuarioClientDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaJuridica.PersonaJuridicaCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaJuridica.PersonaJuridicaUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.PersonaJuridicaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.autenticacion.UsuarioRegistradoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteMapper;
@@ -37,6 +43,12 @@ public class PersonaJuridicaServiceTest {
   @Mock
   private IDonanteMapper mapper;
 
+  @Mock
+  private IAutenticacionClient autenticacionClient;
+
+  @Mock
+  private DonacionesEventPublisher donacionesEventPublisher;
+
   @InjectMocks
   private PersonaJuridicaService service;
 
@@ -61,6 +73,32 @@ public class PersonaJuridicaServiceTest {
     service.crear(dto, USUARIO_ID);
 
     verify(repository).save(persona);
+  }
+
+  @Test
+  @DisplayName("Registrar presencialmente persona jurídica crea usuario con contraseña por defecto y publica evento")
+  void registrarPresencialmentePersonaJuridica() {
+
+    PersonaJuridicaCreateDTO dto = createDTO();
+    PersonaJuridica persona = new PersonaJuridica("Empresa SRL", TipoDoc.CUIT, "30712345678");
+    UsuarioRegistradoDTO usuarioRegistrado = new UsuarioRegistradoDTO(USUARIO_ID, "empresa@test.com", "DONANTE_JURIDICO");
+
+    when(repository.findByNroDocumento("30712345678")).thenReturn(Optional.empty());
+    when(mapper.dtoToJuridica(dto)).thenReturn(persona);
+    when(autenticacionClient.registrarUsuario(any(RegistroUsuarioClientDTO.class))).thenReturn(usuarioRegistrado);
+    when(mapper.juridicaToDTO(persona)).thenReturn(mock(PersonaJuridicaDTO.class));
+
+    service.registrarPresencialmente(dto);
+
+    assertEquals(USUARIO_ID, persona.getUsuarioId());
+    verify(repository).save(persona);
+    verify(donacionesEventPublisher).publicarBienvenidaDonante(
+        eq("Empresa SRL"),
+        any(),
+        eq(USUARIO_ID),
+        eq("empresa@test.com"),
+        eq("asd123")
+    );
   }
 
   @Test

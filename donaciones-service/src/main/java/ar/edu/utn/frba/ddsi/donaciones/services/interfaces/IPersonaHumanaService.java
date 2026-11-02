@@ -9,6 +9,7 @@ public interface IPersonaHumanaService {
     List<PersonaHumanaDTO> obtenerTodas(Long usuarioId);
     PersonaHumanaDTO obtenerPorId(Long id);
     PersonaHumanaDTO crear(PersonaHumanaCreateDTO dto, Long usuarioId);
+    PersonaHumanaDTO registrarPresencialmente(PersonaHumanaCreateDTO dto);
     PersonaHumanaDTO actualizar(Long id, PersonaHumanaUpdateDTO dto);
     void eliminar(Long id);
 }

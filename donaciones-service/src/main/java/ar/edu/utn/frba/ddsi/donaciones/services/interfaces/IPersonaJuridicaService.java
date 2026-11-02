@@ -9,6 +9,7 @@ public interface IPersonaJuridicaService {
   List<PersonaJuridicaDTO> obtenerTodas(Long usuarioId);
   PersonaJuridicaDTO obtenerPorId(Long id);
   PersonaJuridicaDTO crear(PersonaJuridicaCreateDTO dto, Long usuarioId);
+  PersonaJuridicaDTO registrarPresencialmente(PersonaJuridicaCreateDTO dto);
   PersonaJuridicaDTO actualizar(Long id, PersonaJuridicaUpdateDTO dto);
   void eliminar(Long id);
 }
