@@ -6,7 +6,9 @@ import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.ICamionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.ICamionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CamionService implements ICamionService {
     private final ICamionRepository camionRepo;
+    private final IEntregaRepository entregaRepository;
     private final ICamionMapper mapper;
 
     @Override
@@ -26,16 +29,37 @@ public class CamionService implements ICamionService {
 
     @Override
     public List<CamionDTO> obtenerTodos() {
-        return camionRepo.findAll().stream()
-                .map(mapper::toDTO)
-                .toList();
+        List<Entrega> todasLasEntregas = entregaRepository.findAll();
+
+        return camionRepo.findAll().stream().map(camion -> {
+            // Buscamos si este camión tiene una entrega activa
+            String descripcionDonacion = todasLasEntregas.stream()
+                    .filter(e -> e.getCamionResponsable() != null
+                            && e.getCamionResponsable().getId().equals(camion.getId()))
+                    .map(e -> e.getDonacion() != null
+                            ? "Donación #" + e.getDonacion().getIdDonacion()
+                            : "Sin asignar")
+                    .findFirst()
+                    .orElse("Sin asignar");
+
+            // Retornamos el CamionDTO existente con la descripción integrada
+            return new CamionDTO(
+                    camion.getId(),
+                    camion.getPatente(),
+                    camion.getCapacidadVolumen(),
+                    camion.getAltura(),
+                    camion.getCapacidadCarga(),
+                    camion.getEstaEnDeposito(),
+                    camion.getConductor(),
+                    descripcionDonacion // <-- Se lo pasamos directo al DTO que ya usa la tabla
+            );
+        }).toList();
     }
+
 
     @Override
     public CamionDTO crear(CamionCreateDTO input) {
         Camion camion = new Camion();
-
-        // Ya no seteamos ningún id manual, MongoDB genera el _id automáticamente al guardar
         camion.setCodigo(input.codigo());
         camion.setPatente(input.patente());
         camion.setCapacidadVolumen(input.capacidadVolumen());
@@ -53,10 +77,15 @@ public class CamionService implements ICamionService {
         Camion camion = getCamionOrThrow(id);
         camionRepo.delete(camion);
     }
-
+    public void eliminarPorPatente(String patente) {
+        Camion camion = camionRepo.findByPatente(patente)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el camión con patente " + patente));
+        camionRepo.delete(camion);
+    }
     private Camion getCamionOrThrow(String id) { // Cambiado a String
         return camionRepo.findById(id) // Ahora funciona directo porque el repo usa String
                 .orElseThrow(() ->
                         new ResourceNotFoundException("No se encontró camion con id " + id));
     }
+
 }

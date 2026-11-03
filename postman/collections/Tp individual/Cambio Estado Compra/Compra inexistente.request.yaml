@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8000/api/CambioEstadoCompra
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"compra\": \"999\",\r
+
+    \  \"estado\": \"pendiente\",\r
+
+    \  \"quien\": \"1\"\r
+
+    }"
+order: 5000

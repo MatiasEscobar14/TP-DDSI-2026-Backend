@@ -29,6 +29,9 @@ public class Ruta {
         validarInicioRuta();
 
         this.enCurso = true;
+        if (this.camionAsignado != null) {
+            this.camionAsignado.setConductor(usuarioResponsable);
+        }
 
         entregas.forEach(entrega -> entrega.iniciarTraslado(camionAsignado, usuarioResponsable));
     }

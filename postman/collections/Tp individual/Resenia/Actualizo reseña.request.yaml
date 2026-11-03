@@ -1,0 +1,11 @@
+$kind: http-request
+url: http://localhost:8000/api/Resenia/1
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"detalle\": \"Actualizo mi reseña\"\r
+
+    }"
+order: 2000

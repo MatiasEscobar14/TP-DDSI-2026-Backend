@@ -15,12 +15,14 @@ import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IRutaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.context.ApplicationEventPublisher;
@@ -59,16 +61,30 @@ public class RutaService implements IRutaService {
       throw new BusinessException("La ruta ya fue iniciada");
     }
 
+    // Naurnos tapno maipasa ti usuario responsable (chofer)
     ruta.iniciarRuta(dto.usuarioResponsable());
-
     rutaRepository.save(ruta);
 
-    ruta.getEntregas().forEach(entregaRepository::save);
+    // 🚚 Al iniciar la ruta, el camión sale formalmente del depósito y guarda su conductor
+    Camion camion = ruta.getCamionAsignado();
+    if (camion != null) {
+      camion.setEstaEnDeposito(false);
+      camion.setConductor(dto.usuarioResponsable()); // <-- IKABIL DITOY TI CONDUCTOR
+      camionRepository.save(camion);
+      log.info("El camión {} ha salido del depósito (En Traslado) con el chofer: {}", camion.getPatente(), dto.usuarioResponsable());
+    }
+
+    // Las entregas asociadas pasan a estado EN_TRASLADO
+    ruta.getEntregas().forEach(entrega -> {
+      entrega.setEstado(EstadoEntrega.EN_TRASLADO);
+      entregaRepository.save(entrega);
+    });
 
     this.eventPublisher.publishEvent(toInicioRutaEvent(ruta));
 
     return mapper.toDTO(ruta);
   }
+
 
   private InicioRutaEvent toInicioRutaEvent(Ruta ruta) {
     List<DonanteEvent> donantes = ruta.getEntregas().stream()
@@ -163,20 +179,53 @@ public class RutaService implements IRutaService {
       return;
     }
 
+    List<Entrega> todasLasEntregas = entregaRepository.findAll();
+    System.out.println("Total de entregas en la colección de Mongo: " + todasLasEntregas.size());
+
     for (RouteResultDto rutaDTO : data.routes()) {
       System.out.println("Procesando camión: " + rutaDTO.truckId());
 
       try {
-        Camion camion = camionRepository.findByCodigo(rutaDTO.truckId())
+        Camion camion = camionRepository.findByPatente(rutaDTO.truckId())
                 .orElseThrow(() -> new RuntimeException("Camion no encontrado: " + rutaDTO.truckId()));
 
         Ruta ruta = new Ruta(camion);
-        rutaRepository.save(ruta);
 
-        System.out.println("Ruta guardada exitosamente para camión: " + camion.getPatente());
+        if (rutaDTO.stops() != null && !rutaDTO.stops().isEmpty()) {
+          for (var stopDto : rutaDTO.stops()) {
+            if (stopDto != null && stopDto.deliveryCode() != null) {
+              String entregaIdBuscado = stopDto.deliveryCode().replace("DEL-", "").trim();
+              System.out.println("-> Buscando entrega en Mongo con ID limpio: [" + entregaIdBuscado + "]");
+
+              Entrega entrega = todasLasEntregas.stream()
+                      .filter(e -> {
+                        if (e.getId() == null) return false;
+                        String dbId = e.getId().toString().trim();
+                        System.out.println("   -> Comparando DB ID: [" + dbId + "] con Buscado: [" + entregaIdBuscado + "]");
+                        return dbId.equalsIgnoreCase(entregaIdBuscado);
+                      })
+                      .findFirst()
+                      .orElse(null);
+
+              if (entrega != null) {
+                System.out.println("¡Entrega encontrada con éxito! Asignando a camión...");
+                entrega.setCamionResponsable(camion);
+                entregaRepository.save(entrega);
+
+                ruta.getEntregas().add(entrega);
+              } else {
+                System.out.println("No se encontró ninguna entrega con el ID: " + entregaIdBuscado);
+              }
+            }
+          }
+        }
+        rutaRepository.save(ruta);
+        System.out.println("Ruta guardada exitosamente para camión: " + camion.getPatente() + " con " + ruta.getEntregas().size() + " entregas.");
+
       } catch (Exception e) {
         log.error("Error al guardar la ruta: {}", e.getMessage(), e);
       }
     }
   }
+
 }

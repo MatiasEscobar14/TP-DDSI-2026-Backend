@@ -1,20 +1,28 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.UbicacionInputDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.UbicacionCamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.UbicacionCamion;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.ILogisticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
 @Service
 public class LogisticaService implements ILogisticaService {
     private final ICamionRepository camionRepo;
     private final SimpMessagingTemplate messagingTemplate;
+
+    @Autowired
+    private IRutaRepository rutaRepository;
 
     @Autowired
     public LogisticaService(ICamionRepository camionRepo,

@@ -34,7 +34,8 @@ public class UsuarioSeeder implements CommandLineRunner {
             new UsuarioSemilla(8L, "ccguemes@gmail.com", Rol.ENTIDAD_BENEFICIARIA),
             new UsuarioSemilla(9L, "manosunidas.rosario@gmail.com", Rol.ENTIDAD_BENEFICIARIA),
             new UsuarioSemilla(10L, "hogardelvalle@gmail.com", Rol.ENTIDAD_BENEFICIARIA),
-            new UsuarioSemilla(11L, "redsolidarianorte@gmail.com", Rol.ENTIDAD_BENEFICIARIA)
+            new UsuarioSemilla(11L, "redsolidarianorte@gmail.com", Rol.ENTIDAD_BENEFICIARIA),
+            new UsuarioSemilla(12L,"chofer@donatrack.test",Rol.CHOFER)
     );
 
     private final UsuariosRepository usuariosRepository;

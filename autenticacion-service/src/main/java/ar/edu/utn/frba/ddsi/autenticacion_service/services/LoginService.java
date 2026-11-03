@@ -27,7 +27,7 @@ import java.util.Set;
 public class LoginService {
 
     private static final Set<Rol> ROLES_REGISTRO_PUBLICO =
-            EnumSet.of(Rol.DONANTE_HUMANO, Rol.DONANTE_JURIDICO, Rol.ENTIDAD_BENEFICIARIA);
+            EnumSet.of(Rol.DONANTE_HUMANO, Rol.DONANTE_JURIDICO, Rol.ENTIDAD_BENEFICIARIA,Rol.CHOFER);
 
     private final UsuariosRepository usuariosRepository;
     private final PasswordEncoder codificadorContrasenia;
@@ -188,6 +188,10 @@ public class LoginService {
             permisos.add(Permiso.CONSULTAR_NOTIFICACIONES);
             permisos.add(Permiso.SEGUIR_ENTREGAS_MAPA);
             permisos.add(Permiso.VER_DONACIONES_ASIGNADAS);
+        } else if (rol == Rol.CHOFER) {
+            permisos.add(Permiso.INICIAR_RUTA);
+            permisos.add(Permiso.SEGUIR_ENTREGAS_MAPA);
+            permisos.add(Permiso.CONSULTAR_NOTIFICACIONES);
         }
 
         return permisos;

@@ -1,0 +1,23 @@
+$kind: http-request
+url: http://localhost:8000/api/Evento/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Recital actualizado\",\r
+
+    \  \"descripcion\": \"Descripción actualizada\",\r
+
+    \  \"categoria\": \"1\",\r
+
+    \  \"fecha\": \"2027-05-20T20:00:00.000Z\",\r
+
+    \  \"multimedia\": [],\r
+
+    \  \"organizador\": \"1\",\r
+
+    \  \"tiposEntrada\": []\r
+
+    }"
+order: 2000

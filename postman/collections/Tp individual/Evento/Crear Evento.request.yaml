@@ -1,0 +1,23 @@
+$kind: http-request
+url: http://localhost:8000/api/Evento
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Recital de prueba\",\r
+
+    \  \"descripcion\": \"Un evento para probar la API\",\r
+
+    \  \"categoria\": \"1\",\r
+
+    \  \"fecha\": \"2027-05-20T20:00:00.000Z\",\r
+
+    \  \"multimedia\": [],\r
+
+    \  \"organizador\": \"1\",\r
+
+    \  \"tiposEntrada\": []\r
+
+    }"
+order: 1000

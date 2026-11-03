@@ -9,4 +9,5 @@ public interface ICamionService {
   CamionDTO obtenerPorId(String id);
   CamionDTO crear(CamionCreateDTO dto);
   void eliminar(String id);
+  void eliminarPorPatente(String patente);
 }

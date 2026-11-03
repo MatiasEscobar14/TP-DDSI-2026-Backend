@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:8000/api/Usuario
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Ana\",\r
+
+    \  \"apellido\": \"Lopez\"\r
+
+    }"
+order: 1000

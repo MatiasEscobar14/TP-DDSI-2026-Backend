@@ -23,7 +23,9 @@ public class SecurityConfig {
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizaciones -> {
                     autorizaciones.requestMatchers("/error").permitAll();
-                    autorizaciones.anyRequest().authenticated(); // Exige token para todo
+                    autorizaciones.requestMatchers("/api/logistica/callback").permitAll();
+                    
+                    autorizaciones.anyRequest().authenticated(); 
                 })
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 

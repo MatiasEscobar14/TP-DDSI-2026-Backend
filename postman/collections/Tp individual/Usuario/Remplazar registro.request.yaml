@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8000/api/Usuario/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Ana María\",\r
+
+    \  \"apellido\": \"Lopez\",\r
+
+    \  \"favoritos\": []\r
+
+    }"
+order: 2000
