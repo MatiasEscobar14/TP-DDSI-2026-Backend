@@ -325,6 +325,30 @@ public class DonacionServiceTest {
   }
 
   @Test
+  @DisplayName("Un bien con fecha de vencimiento anterior a hoy no puede donarse")
+  void crearConVencimientoYaPasado() {
+
+    SubCategoria subCategoria = subCategoria();
+    subCategoria.getCategoria().setPerecedera(true);
+
+    DonacionCreateDTO dto = new DonacionCreateDTO(
+        "Pastas",
+        List.of(new BienCreateDTO("Fideos", 1L, null, LocalDate.now().minusDays(1), Unidad.UNIDAD, 100, null)),
+        1L,
+        null
+    );
+
+    when(humanaRepository.findById(1L)).thenReturn(Optional.of(new PersonaHumana()));
+    when(mapper.toBien(any())).thenReturn(new Bien());
+    when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
+
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
+
+    assertEquals("El bien \"Fideos\" ya está vencido y no puede donarse", exception.getMessage());
+    verify(repository, never()).save(any());
+  }
+
+  @Test
   @DisplayName("Un bien perecedero con fecha de vencimiento se registra")
   void crearPerecederoConVencimiento() {
 

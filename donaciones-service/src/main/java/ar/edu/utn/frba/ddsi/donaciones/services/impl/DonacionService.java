@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -267,6 +268,10 @@ public class DonacionService implements IDonacionService {
 
     if (categoria.isPerecedera() && bien.fechaVencimiento() == null) {
       throw new BusinessException("El bien \"" + bien.descripcion() + "\" debe indicar su fecha de vencimiento");
+    }
+
+    if (bien.fechaVencimiento() != null && bien.fechaVencimiento().isBefore(LocalDate.now())) {
+      throw new BusinessException("El bien \"" + bien.descripcion() + "\" ya está vencido y no puede donarse");
     }
   }
 
