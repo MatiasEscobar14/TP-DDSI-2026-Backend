@@ -51,7 +51,9 @@ public class CamionService implements ICamionService {
                     camion.getCapacidadCarga(),
                     camion.getEstaEnDeposito(),
                     camion.getConductor(),
-                    descripcionDonacion // <-- Se lo pasamos directo al DTO que ya usa la tabla
+                    descripcionDonacion, // <-- Se lo pasamos directo al DTO que ya usa la tabla
+                    camion.getUbicacionActual() != null ? camion.getUbicacionActual().getLatitud() : null,
+                    camion.getUbicacionActual() != null ? camion.getUbicacionActual().getLongitud() : null
             );
         }).toList();
     }

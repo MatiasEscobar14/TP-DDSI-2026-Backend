@@ -18,6 +18,8 @@ public interface ICamionMapper {
 
     @Mapping(target = "idCamion", source = "id")
     @Mapping(target = "chofer", source = "conductor") // <-- Cruza conductor de la entidad a chofer del DTO
+    @Mapping(target = "latitud", source = "ubicacionActual.latitud")
+    @Mapping(target = "longitud", source = "ubicacionActual.longitud")
     CamionDTO toDTO(Camion camion);
 
     @Mapping(target = "id", ignore = true)

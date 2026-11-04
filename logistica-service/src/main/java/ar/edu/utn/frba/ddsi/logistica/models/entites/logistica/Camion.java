@@ -19,9 +19,9 @@ public class Camion {
     private String codigo;
     private String patente;
     private String conductor;
-    private Integer capacidadVolumen; // m^3
-    private Integer altura; // m
-    private Integer capacidadCarga; //Kg
+    private Double capacidadVolumen; // m^3
+    private Double altura; // m
+    private Double capacidadCarga; //Kg
     private Boolean estaEnDeposito;
     private UbicacionCamion ubicacionActual;
 

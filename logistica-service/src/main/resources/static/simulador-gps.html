@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador GPS de camión</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: consola de dispositivo — barra de equipo arriba, mapa esquemático + telemetría a la izquierda, configuración del equipo a la derecha, bitácora de transmisiones abajo. */
+:root {
+  --bg: #eceff2;
+  --surface: #ffffff;
+  --sunken: #f5f7f9;
+  --ink: #15191d;
+  --muted: #5a636d;
+  --line: #d2d8de;
+  --route: #9aa4af;
+  --accent: #d97800;
+  --accent-ink: #965000;
+  --accent-soft: #fdf0dc;
+  --ok: #1d7a4b;
+  --ok-soft: #e1f3e9;
+  --warn: #9a6200;
+  --warn-soft: #fbf0d6;
+  --bad: #bd352b;
+  --bad-soft: #fbe6e3;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111417; --surface: #191d21; --sunken: #14171a; --ink: #e5e8eb; --muted: #98a1ab;
+    --line: #2b3137; --route: #4f5964; --accent: #f2a23a; --accent-ink: #f5b55f; --accent-soft: #34270f;
+    --ok: #4cc38a; --ok-soft: #12291e; --warn: #e9b34f; --warn-soft: #2e2510; --bad: #f06b60; --bad-soft: #321615;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111417; --surface: #191d21; --sunken: #14171a; --ink: #e5e8eb; --muted: #98a1ab;
+  --line: #2b3137; --route: #4f5964; --accent: #f2a23a; --accent-ink: #f5b55f; --accent-soft: #34270f;
+  --ok: #4cc38a; --ok-soft: #12291e; --warn: #e9b34f; --warn-soft: #2e2510; --bad: #f06b60; --bad-soft: #321615;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: 1.9rem; line-height: 1.05; }
+h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 600; }
+
+/* Barra del equipo */
+.device { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.device p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+.endpoint { font-family: var(--f-mono); font-size: .8rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; overflow-wrap: anywhere; }
+.endpoint b { color: var(--accent-ink); font-weight: 500; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+
+/* Mapa */
+.map { position: relative; background: var(--sunken); border-bottom: 1px solid var(--line); }
+.map svg { display: block; width: 100%; height: auto; max-height: 460px; }
+.map-legend { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 12px; font-size: .72rem; color: var(--muted); flex-wrap: wrap; }
+.map-legend i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+
+/* Telemetría */
+.tele { display: grid; grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr)); }
+.tele > div { padding: 12px 14px; border-right: 1px solid var(--line); min-width: 0; display: grid; gap: 2px; align-content: start; }
+.tele > div:last-child { border-right: 0; }
+.tele .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 1rem; overflow-wrap: anywhere; }
+.speed .v { font-family: var(--f-display); font-size: 2.6rem; font-weight: 600; line-height: 1; }
+.speed .v small { font-size: .9rem; color: var(--muted); font-family: var(--f-body); font-weight: 500; margin-left: 4px; }
+@media (max-width: 640px) {
+  .tele { grid-template-columns: 1fr 1fr; }
+  .tele > div { border-bottom: 1px solid var(--line); }
+  .tele > div:nth-child(2n) { border-right: 0; }
+  .tele .speed { grid-column: 1 / -1; border-right: 0; }
+}
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; padding: 3px 9px; border-radius: 999px; background: var(--sunken); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.acc { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+
+/* Controles */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+button { font: inherit; font-weight: 600; font-size: .9rem; border-radius: 7px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #1a1205; }
+button.primary:hover { filter: brightness(1.06); }
+button.danger { color: var(--bad); }
+button[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Configuración */
+.config { padding: 14px; display: grid; gap: 14px; }
+.field { display: grid; gap: 5px; }
+.field label { font-size: .8rem; font-weight: 600; }
+.field .hint { font-size: .76rem; color: var(--muted); }
+input[type=text], input[type=password], input[type=number], select, textarea {
+  font: inherit; font-size: .88rem; width: 100%; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--sunken); color: var(--ink);
+}
+input.mono, textarea.mono { font-family: var(--f-mono); font-size: .8rem; }
+textarea { resize: vertical; min-height: 54px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--sunken); color: var(--muted); font-size: .82rem; padding: 7px 8px; }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--surface); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.check span small { display: block; color: var(--muted); font-size: .76rem; }
+.note { font-size: .8rem; padding: 9px 11px; border-radius: 7px; background: var(--warn-soft); color: var(--ink); border: 1px solid var(--line); }
+.note[hidden] { display: none; }
+
+/* Bitácora */
+.bottom { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 920px) { .bottom { grid-template-columns: minmax(0, 1fr); } }
+.counters { display: flex; gap: 14px; font-size: .8rem; color: var(--muted); flex-wrap: wrap; }
+.counters b { font-family: var(--f-mono); color: var(--ink); font-weight: 500; }
+.table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; padding: 8px 12px; position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+td { padding: 7px 12px; border-bottom: 1px solid var(--line); font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.dir { font-family: var(--f-body); white-space: normal; min-width: 180px; }
+.st { font-weight: 600; padding: 1px 7px; border-radius: 4px; }
+.st.ok { background: var(--ok-soft); color: var(--ok); }
+.st.bad { background: var(--bad-soft); color: var(--bad); }
+.st.warn { background: var(--warn-soft); color: var(--warn); }
+.empty td { font-family: var(--f-body); color: var(--muted); white-space: normal; padding: 18px 12px; }
+pre { margin: 0; padding: 12px 14px; font-family: var(--f-mono); font-size: .78rem; line-height: 1.55; overflow-x: auto; background: var(--sunken); border-bottom: 1px solid var(--line); white-space: pre; }
+pre:last-child { border-bottom: 0; border-radius: 0 0 10px 10px; }
+.pre-label { padding: 8px 14px 0; background: var(--sunken); }
+.contract { padding: 12px 14px; font-size: .82rem; display: grid; gap: 6px; }
+.contract div { display: flex; gap: 10px; }
+.contract code { font-family: var(--f-mono); font-size: .78rem; min-width: 46px; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="device">
+    <div>
+      <span class="label">Servicio de Logística · Alternativa 1 · Dispositivo GPS a bordo</span>
+      <h1>Simulador GPS de camión</h1>
+      <p>Emula el equipo GPS instalado en el camión: recorre la ruta asignada y reporta su posición y velocidad cada pocos segundos al endpoint de <span class="mono">logistica-service</span>, que la guarda en el camión y la publica por WebSocket al dashboard.</p>
+    </div>
+    <div class="endpoint">POST <b id="endpointPreview">/api/logistica/{camionId}/ubicacion</b></div>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Recorrido y telemetría">
+      <div class="panel-head">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <h2 id="rutaTitulo">Ruta</h2>
+          <span class="chip" id="estadoChip">Detenido en depósito</span>
+        </div>
+        <span class="chip" id="senalChip">Señal GPS · OK</span>
+      </div>
+      <div class="map">
+        <svg id="mapa" viewBox="0 0 640 420" role="img" aria-label="Mapa esquemático de la ruta con la posición del camión"></svg>
+        <div class="map-legend">
+          <span><i style="background:var(--route)"></i>Ruta asignada</span>
+          <span><i style="background:var(--accent)"></i>Recorrido</span>
+          <span><i style="background:var(--ok);width:8px;height:8px;border-radius:50%"></i>Entrega completada</span>
+        </div>
+      </div>
+      <div class="tele">
+        <div class="speed"><span class="label">Velocidad</span><span class="v" id="tVel">0<small>km/h</small></span></div>
+        <div><span class="label">Latitud</span><span class="v" id="tLat">—</span></div>
+        <div><span class="label">Longitud</span><span class="v" id="tLon">—</span></div>
+        <div><span class="label">Próxima parada</span><span class="v" id="tProx" style="font-family:var(--f-body);font-size:.88rem">—</span></div>
+        <div><span class="label">Avance</span><span class="v" id="tAvance">0 %</span><div class="progress"><span id="tBar"></span></div></div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="btnStart">Encender equipo e iniciar ruta</button>
+        <button id="btnReset">Reiniciar recorrido</button>
+        <button id="btnSenal">Cortar señal</button>
+        <button class="danger" id="btnInvalida">Enviar lectura inválida</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Configuración del equipo">
+      <div class="panel-head"><h2>Configuración del equipo</h2></div>
+      <form class="config" id="cfg" autocomplete="off">
+        <div class="field">
+          <label>Modo de transmisión</label>
+          <div class="seg" role="group" aria-label="Modo de transmisión">
+            <button type="button" id="modoBackend" aria-pressed="false">Backend real</button>
+            <button type="button" id="modoSim" aria-pressed="true">Sin red (demo)</button>
+          </div>
+          <div class="note" id="notaCsp" hidden>Esta página corre en claude.ai, que bloquea las llamadas a <span class="mono">localhost</span>. Para pegarle al servicio, levantá logistica-service y abrí <span class="mono">http://localhost:8083/simulador-gps.html</span>.</div>
+        </div>
+        <div class="field">
+          <label for="baseUrl">URL de logistica-service</label>
+          <input type="text" class="mono" id="baseUrl" value="http://localhost:8083">
+        </div>
+        <div class="field">
+          <label for="camionId">ID del camión (Mongo)</label>
+          <input type="text" class="mono" id="camionId" value="6650f1a2c3d4e5f601234567">
+          <span class="hint">El <span class="mono">id</span> del documento en la colección <span class="mono">camiones</span>. Si no existe, el servicio responde error.</span>
+        </div>
+        <div class="field">
+          <label for="apiKey">API key del dispositivo</label>
+          <input type="password" class="mono" id="apiKey" value="gps-dev-7f3c9a1e">
+          <span class="hint">Se envía en el header <span class="mono">X-Device-Key</span>. Debe coincidir con <span class="mono">app.dispositivos.api-key</span>; si no, el servicio responde 401.</span>
+        </div>
+        <div class="field">
+          <label for="ruta">Ruta asignada</label>
+          <select id="ruta"></select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="intervalo">Reporte cada</label>
+            <select id="intervalo">
+              <option value="1">1 s</option>
+              <option value="2" selected>2 s</option>
+              <option value="5">5 s</option>
+              <option value="10">10 s</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="factor">Velocidad de simulación</label>
+            <select id="factor">
+              <option value="1">×1 (tiempo real)</option>
+              <option value="5" selected>×5</option>
+              <option value="15">×15</option>
+              <option value="40">×40</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="crucero">Velocidad crucero (km/h)</label>
+          <input type="number" class="mono" id="crucero" value="40" min="10" max="90" step="5">
+        </div>
+        <label class="check"><input type="checkbox" id="extendido"><span>Incluir <span class="mono">velocidad</span> y <span class="mono">fechaHora</span><small>Campos opcionales. <span class="mono">UbicacionInputDTO</span> no los usa y Jackson los ignora.</small></span></label>
+        <label class="check"><input type="checkbox" id="ruido" checked><span>Ruido de GPS (±5 m)<small>Pequeñas variaciones como las de un receptor real.</small></span></label>
+        <label class="check"><input type="checkbox" id="semaforos" checked><span>Semáforos y tránsito<small>Detenciones aleatorias en el trayecto.</small></span></label>
+      </form>
+    </aside>
+  </div>
+
+  <div class="bottom">
+    <section class="panel" aria-label="Bitácora de transmisiones">
+      <div class="panel-head">
+        <h2>Transmisiones</h2>
+        <div class="counters">
+          <span>Aceptadas <b id="cOk">0</b></span>
+          <span>Rechazadas <b id="cRech">0</b></span>
+          <span>Sin respuesta <b id="cErr">0</b></span>
+          <span>En buffer <b id="cBuf">0</b></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Respuesta</th><th>Lat</th><th>Lon</th><th>km/h</th><th>Dirección</th></tr></thead>
+          <tbody id="log"><tr class="empty"><td colspan="6">Todavía no se envió ninguna lectura. Encendé el equipo para que empiece a reportar.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Última lectura enviada">
+      <div class="panel-head"><h2>Última lectura</h2><span class="chip" id="ultimaChip">—</span></div>
+      <div class="pre-label label">Body JSON</div>
+      <pre id="payload">{ }</pre>
+      <div class="pre-label label">Equivalente con curl</div>
+      <pre id="curl"></pre>
+      <div class="contract">
+        <span class="label">Respuestas posibles</span>
+        <div><code>202</code><span>Accepted: posición guardada y publicada en <span class="mono">/topic/camiones/{id}/ubicacion</span>.</span></div>
+        <div><code>422</code><span>Validación: dirección vacía o lat/lon fuera de rango. Se descarta, no se reintenta.</span></div>
+        <div><code>401</code><span>Falta el header <span class="mono">X-Device-Key</span> o la key no es válida.</span></div>
+        <div><code>5xx · red</code><span>Se guarda en el buffer del equipo y se reintenta en el próximo ciclo.</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+
+  // Rutas de ejemplo en CABA. Cada vértice indica la calle por la que sale el camión; los que tienen "parada" son entregas.
+  const RUTAS = {
+    norte: {
+      nombre: "R-014 · Almagro → Palermo → Núñez",
+      puntos: [
+        { lat: -34.59860, lon: -58.42020, via: "Av. Medrano", parada: "Depósito central (Medrano 951)", deposito: true },
+        { lat: -34.59250, lon: -58.41280, via: "Av. Córdoba" },
+        { lat: -34.58620, lon: -58.42180, via: "Av. Córdoba", parada: "Comedor Manos Unidas · Palermo" },
+        { lat: -34.57980, lon: -58.43260, via: "Av. Juan B. Justo" },
+        { lat: -34.57190, lon: -58.44310, via: "Av. Cabildo" },
+        { lat: -34.56260, lon: -58.45640, via: "Av. Cabildo", parada: "Hogar San José · Belgrano" },
+        { lat: -34.55480, lon: -58.46290, via: "Av. Congreso" },
+        { lat: -34.54870, lon: -58.46900, via: "Av. Congreso", parada: "Fundación Abrazo · Núñez" }
+      ]
+    },
+    sur: {
+      nombre: "R-021 · Almagro → Parque Patricios → La Boca",
+      puntos: [
+        { lat: -34.59860, lon: -58.42020, via: "Av. Rivadavia", parada: "Depósito central (Medrano 951)", deposito: true },
+        { lat: -34.61120, lon: -58.41700, via: "Av. Boedo" },
+        { lat: -34.62960, lon: -58.41560, via: "Av. Caseros" },
+        { lat: -34.63520, lon: -58.40180, via: "Av. Caseros", parada: "Comedor Los Pibes · Parque Patricios" },
+        { lat: -34.63830, lon: -58.38320, via: "Av. Montes de Oca" },
+        { lat: -34.64480, lon: -58.37850, via: "Av. Patricios", parada: "Parroquia Santa Felicitas · Barracas" },
+        { lat: -34.63910, lon: -58.36780, via: "Av. Almirante Brown" },
+        { lat: -34.63440, lon: -58.36240, via: "Av. Almirante Brown", parada: "Centro Comunitario · La Boca" }
+      ]
+    }
+  };
+
+  const R_TIERRA = 6371000;
+  const rad = (d) => d * Math.PI / 180;
+  function distancia(a, b) {
+    const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R_TIERRA * Math.asin(Math.sqrt(h));
+  }
+  function rumbo(a, b) {
+    const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));
+    const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  // ---------- Configuración persistida (solo comodidad local) ----------
+  const CAMPOS = ["baseUrl", "camionId", "apiKey", "ruta", "intervalo", "factor", "crucero"];
+  const CHECKS = ["extendido", "ruido", "semaforos"];
+  const KEY = "simulador-gps-camion:v2";
+  function guardar() {
+    try {
+      const data = { modo: S.modo };
+      CAMPOS.forEach((c) => data[c] = $(c).value);
+      CHECKS.forEach((c) => data[c] = $(c).checked);
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) { /* sin almacenamiento disponible */ }
+  }
+  function cargar() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+  }
+
+  const enClaude = !/^(file:|https?:\/\/(localhost|127\.0\.0\.1|\[::1\]))/.test(location.href);
+
+  // ---------- Estado ----------
+  const S = {
+    modo: enClaude ? "sim" : "backend",
+    ruta: null, cum: [], total: 0, paradas: [],
+    s: 0, v: 0, dwell: 0, semaforo: 0, ritmo: 1, ritmoT: 0,
+    corriendo: false, finalizado: false, senal: true,
+    acumReporte: 0, cola: [], enVuelo: false,
+    stats: { ok: 0, rech: 0, err: 0 }, filas: 0, ultimaPos: null
+  };
+
+  function cargarRuta(clave) {
+    const ruta = RUTAS[clave] || RUTAS.norte;
+    S.ruta = ruta;
+    S.cum = [0];
+    for (let i = 1; i < ruta.puntos.length; i++) S.cum.push(S.cum[i - 1] + distancia(ruta.puntos[i - 1], ruta.puntos[i]));
+    S.total = S.cum[S.cum.length - 1];
+    S.paradas = ruta.puntos.map((p, i) => ({ ...p, s: S.cum[i], i, visitada: !!p.deposito })).filter((p) => p.parada);
+    S.s = 0; S.v = 0; S.dwell = 0; S.semaforo = 0; S.finalizado = false; S.acumReporte = 0;
+    $("rutaTitulo").textContent = ruta.nombre;
+    dibujarMapa();
+    actualizarUI();
+  }
+
+  function posicionEn(s) {
+    const p = S.ruta.puntos;
+    let i = 0;
+    while (i < S.cum.length - 2 && S.cum[i + 1] < s) i++;
+    const largo = S.cum[i + 1] - S.cum[i] || 1;
+    const t = Math.min(1, Math.max(0, (s - S.cum[i]) / largo));
+    return {
+      lat: p[i].lat + (p[i + 1].lat - p[i].lat) * t,
+      lon: p[i].lon + (p[i + 1].lon - p[i].lon) * t,
+      seg: i, rumbo: rumbo(p[i], p[i + 1]), via: p[i].via
+    };
+  }
+  const proximaParada = () => S.paradas.find((p) => !p.visitada) || null;
+
+  // ---------- Mapa esquemático (SVG propio, sin tiles externos) ----------
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 640, H = 420, PAD = 48;
+  let proy = null, capaRecorrido = null, camion = null, halo = null, marcasParada = [];
+  function el(tag, attrs, padre) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (padre) padre.appendChild(e);
+    return e;
+  }
+  function dibujarMapa() {
+    const svg = $("mapa");
+    svg.innerHTML = "";
+    const pts = S.ruta.puntos;
+    const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
+    const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLon = Math.min(...lons), maxLon = Math.max(...lons);
+    const kx = Math.cos(rad((minLat + maxLat) / 2));
+    const ancho = (maxLon - minLon) * kx, alto = maxLat - minLat;
+    const k = Math.min((W - 2 * PAD) / ancho, (H - 2 * PAD) / alto);
+    const ox = (W - ancho * k) / 2, oy = (H - alto * k) / 2;
+    proy = (p) => [ox + (p.lon - minLon) * kx * k, oy + (maxLat - p.lat) * k];
+
+    // grilla de cuadras: una línea cada ~500 m
+    const g = el("g", { stroke: "var(--line)", "stroke-width": 1 }, svg);
+    const paso = 500 / 111320 * k;
+    for (let x = ox % paso; x < W; x += paso) el("line", { x1: x, y1: 0, x2: x, y2: H }, g);
+    for (let y = oy % paso; y < H; y += paso) el("line", { x1: 0, y1: y, x2: W, y2: y }, g);
+    el("text", { x: W - 12, y: 20, "text-anchor": "end", fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" }, svg).textContent = "grilla 500 m · N ↑";
+
+    const d = pts.map((p, i) => (i ? "L" : "M") + proy(p).map((n) => n.toFixed(1)).join(" ")).join(" ");
+    el("path", { d, fill: "none", stroke: "var(--route)", "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": "1 9" }, svg);
+    capaRecorrido = el("polyline", { points: "", fill: "none", stroke: "var(--accent)", "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+
+    // calles
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (i > 0 && pts[i].via === pts[i - 1].via) continue;
+      const [x1, y1] = proy(pts[i]), [x2, y2] = proy(pts[i + 1]);
+      let ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      el("text", { x: mx, y: my - 9, transform: `rotate(${ang.toFixed(1)} ${mx} ${my})`, "text-anchor": "middle", fill: "var(--muted)", "font-size": 10.5, "font-family": "var(--f-body)", "font-style": "italic", stroke: "var(--sunken)", "stroke-width": 3, "paint-order": "stroke" }, svg).textContent = pts[i].via;
+    }
+
+    marcasParada = S.paradas.map((p) => {
+      const [x, y] = proy(p);
+      const grupo = el("g", {}, svg);
+      if (p.deposito) el("rect", { x: x - 8, y: y - 8, width: 16, height: 16, rx: 3, fill: "var(--ink)" }, grupo);
+      const c = el("circle", { cx: x, cy: y, r: p.deposito ? 0 : 8, fill: "var(--surface)", stroke: "var(--ink)", "stroke-width": 2.5 }, grupo);
+      const derecha = x < W * 0.62;
+      el("text", { x: derecha ? x + 14 : x - 14, y: y + 4, "text-anchor": derecha ? "start" : "end", fill: "var(--ink)", "font-size": 12, "font-weight": 600, "font-family": "var(--f-body)", stroke: "var(--sunken)", "stroke-width": 4, "paint-order": "stroke" }, grupo).textContent = p.parada;
+      return { p, c };
+    });
+
+    halo = el("circle", { r: 16, fill: "var(--accent)", opacity: .18 }, svg);
+    camion = el("g", {}, svg);
+    el("circle", { r: 11, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 3 }, camion);
+    el("path", { d: "M0 -6 L4.5 4 L0 1.8 L-4.5 4 Z", fill: "#1a1205" }, camion);
+  }
+  function actualizarMapa(pos) {
+    if (!proy) return;
+    const [x, y] = proy(pos);
+    camion.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${pos.rumbo.toFixed(0)})`);
+    halo.setAttribute("cx", x); halo.setAttribute("cy", y);
+    halo.setAttribute("fill", S.senal ? "var(--accent)" : "var(--bad)");
+    const pts = S.ruta.puntos.slice(0, pos.seg + 1).map(proy);
+    pts.push([x, y]);
+    capaRecorrido.setAttribute("points", pts.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" "));
+    marcasParada.forEach(({ p, c }) => { if (!p.deposito) c.setAttribute("fill", p.visitada ? "var(--ok)" : "var(--surface)"); });
+  }
+
+  // ---------- Física del recorrido ----------
+  function paso(dtSim) {
+    if (S.finalizado) return;
+    const crucero = Math.max(10, Math.min(90, +$("crucero").value || 40)) / 3.6;
+    const prox = proximaParada();
+    let objetivo;
+
+    if (S.dwell > 0) {
+      S.dwell -= dtSim; S.v = 0;
+      if (S.dwell <= 0 && prox) {
+        prox.visitada = true;
+        if (!proximaParada()) { S.finalizado = true; S.corriendo = false; reportar(true); }
+      }
+      return;
+    }
+    S.ritmoT -= dtSim;
+    if (S.ritmoT <= 0) { S.ritmo = 0.8 + Math.random() * 0.3; S.ritmoT = 8 + Math.random() * 12; }
+    objetivo = crucero * S.ritmo;
+
+    if (S.semaforo > 0) { S.semaforo -= dtSim; objetivo = 0; }
+    else if ($("semaforos").checked && S.v > 4 && Math.random() < 0.012 * dtSim) {
+      const restante = prox ? prox.s - S.s : Infinity;
+      if (restante > 120) S.semaforo = 12 + Math.random() * 28;
+    }
+
+    if (prox) {
+      const restante = prox.s - S.s;
+      const frenado = (S.v * S.v) / (2 * 1.6) + 2;
+      if (restante <= frenado) objetivo = Math.min(objetivo, Math.max(1.2, Math.sqrt(Math.max(0, 2 * 1.4 * restante))));
+      if (restante <= 1.5) { S.s = prox.s; S.v = 0; S.dwell = 40 + Math.random() * 35; return; }
+    }
+    const acel = objetivo > S.v ? 1.5 : 2.6;
+    const dv = Math.max(-acel * dtSim, Math.min(acel * dtSim, objetivo - S.v));
+    S.v = Math.max(0, S.v + dv);
+    S.s = Math.min(prox ? prox.s : S.total, S.s + S.v * dtSim);
+  }
+
+  function estadoActual() {
+    const prox = proximaParada();
+    if (S.finalizado) return { txt: "Ruta finalizada", cls: "ok" };
+    if (!S.corriendo && S.s === 0) return { txt: "Detenido en depósito", cls: "" };
+    if (!S.corriendo) return { txt: "Equipo en pausa", cls: "" };
+    if (S.dwell > 0 && prox) return { txt: "Descargando", cls: "acc" };
+    if (S.semaforo > 0) return { txt: S.v < 0.3 ? "Detenido · tránsito" : "Frenando", cls: "warn" };
+    return { txt: "En movimiento", cls: "ok" };
+  }
+
+  // ---------- Lecturas y transmisión ----------
+  function ruidoGps() { return $("ruido").checked ? (Math.random() + Math.random() + Math.random() - 1.5) * 5 / 111320 : 0; }
+  function crearLectura() {
+    const pos = posicionEn(S.s);
+    const prox = proximaParada();
+    let direccion;
+    if (S.finalizado) direccion = `${S.paradas[S.paradas.length - 1].parada} · ruta finalizada`;
+    else if (S.dwell > 0 && prox) direccion = `${prox.parada} · descargando`;
+    else if (S.s === 0) direccion = `${S.paradas[0].parada} · en depósito`;
+    else direccion = `${pos.via} · hacia ${prox ? prox.parada : "destino"}`;
+    const lectura = {
+      direccion,
+      latitud: +(pos.lat + ruidoGps()).toFixed(6),
+      longitud: +(pos.lon + ruidoGps()).toFixed(6)
+    };
+    if ($("extendido").checked) {
+      lectura.velocidad = +(S.v * 3.6).toFixed(1);
+      lectura.fechaHora = fechaLocal(new Date());
+    }
+    return lectura;
+  }
+  function fechaLocal(d) {
+    const z = (n, l = 2) => String(n).padStart(l, "0");
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+  }
+  function url() {
+    const base = $("baseUrl").value.trim().replace(/\/+$/, "");
+    return `${base}/api/logistica/${encodeURIComponent($("camionId").value.trim() || "{camionId}")}/ubicacion`;
+  }
+
+  function reportar(forzar) {
+    if (!forzar && !S.corriendo) return;
+    S.cola.push(crearLectura());
+    if (S.cola.length > 300) S.cola.shift();
+    vaciarCola();
+  }
+
+  // Validación espejo de UbicacionInputDTO para el modo demo.
+  function validarComoBackend(l) {
+    const errores = [];
+    if (!l.direccion || !String(l.direccion).trim()) errores.push("La dirección es obligatoria");
+    if (l.latitud == null) errores.push("La latitud es obligatoria");
+    else if (l.latitud < -90 || l.latitud > 90) errores.push(l.latitud < -90 ? "La latitud debe ser mayor o igual a -90" : "La latitud debe ser menor o igual a 90");
+    if (l.longitud == null) errores.push("La longitud es obligatoria");
+    else if (l.longitud < -180 || l.longitud > 180) errores.push(l.longitud < -180 ? "La longitud debe ser mayor o igual a -180" : "La longitud debe ser menor o igual a 180");
+    return errores;
+  }
+
+  async function transmitir(lectura) {
+    if (S.modo === "sim") {
+      await new Promise((r) => setTimeout(r, 60 + Math.random() * 140));
+      const errores = validarComoBackend(lectura);
+      if (!$("apiKey").value.trim()) return { status: 401, detalle: "API key de dispositivo inválida" };
+      return errores.length ? { status: 422, detalle: errores.join("; ") } : { status: 202 };
+    }
+    const headers = { "Content-Type": "application/json" };
+    const key = $("apiKey").value.trim();
+    if (key) headers["X-Device-Key"] = key;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(url(), { method: "POST", headers, body: JSON.stringify(lectura), signal: ctrl.signal });
+      let detalle = "";
+      if (!res.ok) { try { detalle = (await res.text()).slice(0, 160); } catch (e) { /* sin body */ } }
+      return { status: res.status, detalle };
+    } catch (e) {
+      return { status: 0, detalle: e.name === "AbortError" ? "Timeout de 5 s" : "Sin respuesta: servicio caído, CORS o bloqueo del navegador" };
+    } finally { clearTimeout(timer); }
+  }
+
+  async function vaciarCola() {
+    if (S.enVuelo || !S.senal) { contadores(); return; }
+    S.enVuelo = true;
+    try {
+      while (S.cola.length && S.senal) {
+        const lectura = S.cola[0];
+        const r = await transmitir(lectura);
+        if (r.status >= 200 && r.status < 300) { S.stats.ok++; S.cola.shift(); registrar(lectura, r); }
+        else if (r.status >= 400 && r.status < 500) { S.stats.rech++; S.cola.shift(); registrar(lectura, r); }
+        else { S.stats.err++; registrar(lectura, r); break; } // queda en buffer para el próximo ciclo
+      }
+    } finally { S.enVuelo = false; contadores(); }
+  }
+
+  function registrar(lectura, r) {
+    const tbody = $("log");
+    if (!S.filas) tbody.innerHTML = "";
+    S.filas++;
+    const tr = document.createElement("tr");
+    const cls = r.status >= 200 && r.status < 300 ? "ok" : r.status >= 400 && r.status < 500 ? "bad" : "warn";
+    const etiqueta = r.status ? String(r.status) : "ERR";
+    const celdas = [
+      new Date().toLocaleTimeString("es-AR", { hour12: false }),
+      `<span class="st ${cls}" title="${escapar(r.detalle || "")}">${etiqueta}${S.modo === "sim" ? " · demo" : ""}</span>`,
+      lectura.latitud?.toFixed ? lectura.latitud.toFixed(5) : escapar(String(lectura.latitud)),
+      lectura.longitud?.toFixed ? lectura.longitud.toFixed(5) : escapar(String(lectura.longitud)),
+      lectura.velocidad != null ? lectura.velocidad.toFixed(1) : "—",
+      escapar(lectura.direccion || "(vacía)") + (r.detalle && cls !== "ok" ? `<br><small style="color:var(--muted)">${escapar(r.detalle)}</small>` : "")
+    ];
+    tr.innerHTML = celdas.map((c, i) => `<td${i === 5 ? ' class="dir"' : ""}>${c}</td>`).join("");
+    tbody.prepend(tr);
+    while (tbody.children.length > 80) tbody.lastChild.remove();
+
+    $("payload").textContent = JSON.stringify(lectura, null, 2);
+    const key = $("apiKey").value.trim() ? "\n  -H 'X-Device-Key: <api-key>' \\" : "";
+    $("curl").textContent = `curl -X POST '${url()}' \\\n  -H 'Content-Type: application/json' \\${key}\n  -d '${JSON.stringify(lectura)}'`;
+    const chip = $("ultimaChip");
+    chip.className = "chip " + cls;
+    chip.textContent = r.status ? `HTTP ${r.status}` : "Sin respuesta";
+  }
+  const escapar = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function contadores() {
+    $("cOk").textContent = S.stats.ok;
+    $("cRech").textContent = S.stats.rech;
+    $("cErr").textContent = S.stats.err;
+    $("cBuf").textContent = S.cola.length;
+  }
+
+  // ---------- UI ----------
+  function actualizarUI() {
+    const pos = posicionEn(S.s);
+    $("tVel").innerHTML = `${Math.round(S.v * 3.6)}<small>km/h</small>`;
+    $("tLat").textContent = pos.lat.toFixed(5);
+    $("tLon").textContent = pos.lon.toFixed(5);
+    const prox = proximaParada();
+    $("tProx").textContent = prox ? `${prox.parada} · ${((prox.s - S.s) / 1000).toFixed(2)} km` : "Ninguna";
+    const pct = S.total ? Math.round(S.s / S.total * 100) : 0;
+    $("tAvance").textContent = `${pct} % · ${(S.s / 1000).toFixed(1)}/${(S.total / 1000).toFixed(1)} km`;
+    $("tBar").style.width = pct + "%";
+    const est = estadoActual();
+    const chip = $("estadoChip");
+    chip.className = "chip " + est.cls; chip.textContent = est.txt;
+    const sc = $("senalChip");
+    sc.className = "chip " + (S.senal ? "ok" : "bad");
+    sc.textContent = S.senal ? "Señal GPS · OK" : "Sin señal · guardando en buffer";
+    $("btnSenal").textContent = S.senal ? "Cortar señal" : "Restablecer señal";
+    $("btnStart").textContent = S.finalizado ? "Ruta finalizada" : S.corriendo ? "Pausar equipo" : (S.s > 0 ? "Reanudar" : "Encender equipo e iniciar ruta");
+    $("btnStart").disabled = S.finalizado;
+    $("endpointPreview").textContent = url().replace(/^https?:\/\/[^/]+/, "");
+    actualizarMapa(pos);
+  }
+
+  function setModo(m) {
+    S.modo = m;
+    $("modoBackend").setAttribute("aria-pressed", m === "backend");
+    $("modoSim").setAttribute("aria-pressed", m === "sim");
+    $("notaCsp").hidden = !(m === "backend" && enClaude);
+    guardar();
+  }
+
+  // La simulación corre en un setInterval y no en requestAnimationFrame: rAF se pausa
+  // cuando la pestaña no está visible, y el camión dejaría de moverse y de transmitir
+  // mientras se mira el mapa en otra pestaña. rAF queda solo para redibujar.
+  let ultimo = performance.now();
+  function tick() {
+    const ahora = performance.now();
+    const dt = Math.min(5, (ahora - ultimo) / 1000);
+    ultimo = ahora;
+    if (S.corriendo) {
+      const factor = +$("factor").value || 1;
+      let resto = dt * factor;
+      while (resto > 0) { const d = Math.min(0.2, resto); paso(d); resto -= d; if (!S.corriendo) break; }
+      S.acumReporte += dt;
+      const intervalo = +$("intervalo").value || 2;
+      if (S.corriendo && S.acumReporte >= intervalo) { S.acumReporte = 0; reportar(); }
+    }
+  }
+  function render() {
+    actualizarUI();
+    requestAnimationFrame(render);
+  }
+
+  // ---------- Eventos ----------
+  $("btnStart").addEventListener("click", () => {
+    if (S.finalizado) return;
+    S.corriendo = !S.corriendo;
+    if (S.corriendo) { S.acumReporte = 0; reportar(); }
+  });
+  $("btnReset").addEventListener("click", () => {
+    S.corriendo = false; S.cola = [];
+    cargarRuta($("ruta").value);
+    contadores();
+  });
+  $("btnSenal").addEventListener("click", () => {
+    S.senal = !S.senal;
+    if (S.senal) vaciarCola(); else contadores();
+  });
+  $("btnInvalida").addEventListener("click", async () => {
+    const pos = posicionEn(S.s);
+    const lectura = { direccion: "", latitud: 123.456789, longitud: +pos.lon.toFixed(6) };
+    const r = await transmitir(lectura);
+    if (r.status >= 200 && r.status < 300) S.stats.ok++;
+    else if (r.status >= 400 && r.status < 500) S.stats.rech++;
+    else S.stats.err++;
+    registrar(lectura, r);
+    contadores();
+  });
+  $("modoBackend").addEventListener("click", () => setModo("backend"));
+  $("modoSim").addEventListener("click", () => setModo("sim"));
+  $("ruta").addEventListener("change", () => { S.corriendo = false; S.cola = []; cargarRuta($("ruta").value); contadores(); guardar(); });
+  $("cfg").addEventListener("submit", (e) => e.preventDefault());
+  $("cfg").addEventListener("change", guardar);
+  $("cfg").addEventListener("input", guardar);
+
+  // ---------- Inicio ----------
+  const sel = $("ruta");
+  Object.entries(RUTAS).forEach(([k, r]) => { const o = document.createElement("option"); o.value = k; o.textContent = r.nombre; sel.appendChild(o); });
+  // Servido por logistica-service: mismo origen, sin CORS.
+  if (/^https?:/.test(location.protocol) && !enClaude) $("baseUrl").value = location.origin;
+  const prev = cargar();
+  if (prev) {
+    CAMPOS.forEach((c) => { if (prev[c] != null && !(c === "baseUrl" && !enClaude && location.protocol !== "file:")) $(c).value = prev[c]; });
+    CHECKS.forEach((c) => { if (prev[c] != null) $(c).checked = prev[c]; });
+    if (prev.modo && !enClaude) S.modo = prev.modo;
+  }
+  setModo(S.modo);
+  cargarRuta(sel.value);
+  contadores();
+  setInterval(tick, 100);
+  requestAnimationFrame(render);
+})();
+</script>
+
+</html>
