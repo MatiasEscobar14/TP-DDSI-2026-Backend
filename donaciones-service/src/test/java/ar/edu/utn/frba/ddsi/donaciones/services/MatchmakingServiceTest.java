@@ -72,11 +72,12 @@ public class MatchmakingServiceTest {
     when(necesidadRepository.findById(2L)).thenReturn(Optional.of(necesidad));
     when(donacionMapper.toDTO(donacion)).thenReturn(mock(DonacionDTO.class));
 
-    service.confirmarAsignacion(1L, 2L);
+    service.confirmarAsignacion(1L, 2L, "admin@test.com");
 
     assertEquals(EstadoDonacion.ASIGNACION_REALIZADA, donacion.getEstado());
     assertEquals(entidad, donacion.getEntidadAsignada());
     assertEquals(1, donacion.getHistorialEstados().size());
+    assertEquals("admin@test.com", donacion.getHistorialEstados().get(0).getUsuarioResponsable());
 
     assertEquals(20, necesidad.getCantidadSatisfecha());
     assertFalse(necesidad.getCompletada());
@@ -99,7 +100,7 @@ public class MatchmakingServiceTest {
     when(necesidadRepository.findById(2L)).thenReturn(Optional.of(necesidad));
     when(donacionMapper.toDTO(donacion)).thenReturn(mock(DonacionDTO.class));
 
-    service.confirmarAsignacion(1L, 2L);
+    service.confirmarAsignacion(1L, 2L, "admin@test.com");
 
     assertTrue(necesidad.getCompletada());
   }
@@ -109,7 +110,7 @@ public class MatchmakingServiceTest {
   void confirmarAsignacionDonacionInexistente() {
     when(donacionRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThrows(ResourceNotFoundException.class, () -> service.confirmarAsignacion(1L, 2L));
+    assertThrows(ResourceNotFoundException.class, () -> service.confirmarAsignacion(1L, 2L, "admin@test.com"));
   }
 
   @Test
@@ -120,7 +121,7 @@ public class MatchmakingServiceTest {
     when(donacionRepository.findById(1L)).thenReturn(Optional.of(donacion));
     when(necesidadRepository.findById(2L)).thenReturn(Optional.empty());
 
-    assertThrows(ResourceNotFoundException.class, () -> service.confirmarAsignacion(1L, 2L));
+    assertThrows(ResourceNotFoundException.class, () -> service.confirmarAsignacion(1L, 2L, "admin@test.com"));
   }
 
   @Test
@@ -135,7 +136,7 @@ public class MatchmakingServiceTest {
     when(donacionRepository.findById(1L)).thenReturn(Optional.of(donacion));
     when(necesidadRepository.findById(2L)).thenReturn(Optional.of(necesidad));
 
-    assertThrows(BusinessException.class, () -> service.confirmarAsignacion(1L, 2L));
+    assertThrows(BusinessException.class, () -> service.confirmarAsignacion(1L, 2L, "admin@test.com"));
 
     verify(donacionRepository, never()).save(any());
   }
@@ -152,7 +153,7 @@ public class MatchmakingServiceTest {
     when(donacionRepository.findById(1L)).thenReturn(Optional.of(donacion));
     when(necesidadRepository.findById(2L)).thenReturn(Optional.of(necesidad));
 
-    assertThrows(BusinessException.class, () -> service.confirmarAsignacion(1L, 2L));
+    assertThrows(BusinessException.class, () -> service.confirmarAsignacion(1L, 2L, "admin@test.com"));
 
     verify(donacionRepository, never()).save(any());
   }
@@ -166,7 +167,7 @@ public class MatchmakingServiceTest {
     when(donacionRepository.findById(1L)).thenReturn(Optional.of(donacion));
     when(necesidadRepository.findById(2L)).thenReturn(Optional.of(necesidad));
 
-    assertThrows(BusinessException.class, () -> service.confirmarAsignacion(1L, 2L));
+    assertThrows(BusinessException.class, () -> service.confirmarAsignacion(1L, 2L, "admin@test.com"));
 
     verify(donacionRepository, never()).save(any());
   }

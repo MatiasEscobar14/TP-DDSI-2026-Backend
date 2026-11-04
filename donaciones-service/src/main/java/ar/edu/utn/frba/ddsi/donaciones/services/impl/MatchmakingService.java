@@ -78,7 +78,7 @@ public class MatchmakingService implements IMatchmakingService {
     }
 
     @Override
-    public DonacionDTO confirmarAsignacion(Long idDonacion, Long idNecesidad) {
+    public DonacionDTO confirmarAsignacion(Long idDonacion, Long idNecesidad, String usuarioResponsable) {
         LocalDateTime fechaOperacion = LocalDateTime.now();
 
         Donacion donacion = donacionRepository.findById(idDonacion)
@@ -108,7 +108,7 @@ public class MatchmakingService implements IMatchmakingService {
         }
 
         donacion.asignar(entidad);
-        registrarHistorialEstado(donacion, estadoAnterior, EstadoDonacion.ASIGNACION_REALIZADA, fechaOperacion);
+        registrarHistorialEstado(donacion, estadoAnterior, EstadoDonacion.ASIGNACION_REALIZADA, usuarioResponsable, fechaOperacion);
         donacion.setEstado(EstadoDonacion.ASIGNACION_REALIZADA);
         donacion.setFechaUltimaModificacion(fechaOperacion);
 
@@ -123,14 +123,14 @@ public class MatchmakingService implements IMatchmakingService {
         return donacionMapper.toDTO(donacion);
     }
 
-    private void registrarHistorialEstado(Donacion donacion, EstadoDonacion estadoAnterior, EstadoDonacion estadoNuevo, LocalDateTime fechaOperacion) {
+    private void registrarHistorialEstado(Donacion donacion, EstadoDonacion estadoAnterior, EstadoDonacion estadoNuevo, String usuarioResponsable, LocalDateTime fechaOperacion) {
         HistorialEstadoDonacion historial = new HistorialEstadoDonacion();
 
         historial.setEstadoAnterior(estadoAnterior);
         historial.setEstadoNuevo(estadoNuevo);
         historial.setFechaCambio(fechaOperacion);
         historial.setObservacion("Asignacion confirmada por administrador a partir del resultado de matchmaking");
-        historial.setUsuarioResponsable("Administrador");
+        historial.setUsuarioResponsable(usuarioResponsable);
 
         donacion.getHistorialEstados().add(historial);
     }

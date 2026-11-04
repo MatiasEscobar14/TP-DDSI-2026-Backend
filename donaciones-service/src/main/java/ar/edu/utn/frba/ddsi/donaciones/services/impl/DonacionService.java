@@ -96,7 +96,7 @@ public class DonacionService implements IDonacionService {
   }
 
   @Override
-  public RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos) {
+  public RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos, String usuarioResponsable) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
 
     // VALIDACIONES
@@ -159,7 +159,7 @@ public class DonacionService implements IDonacionService {
               null,
               EstadoDonacion.EN_DEPOSITO,
               null,
-              "Administrador",
+              usuarioResponsable,
               fechaOperacion
       );
 
@@ -201,7 +201,7 @@ public class DonacionService implements IDonacionService {
   }
 
   @Override
-  public DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto) {
+  public DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto, String usuarioResponsable) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
 
     validateCambioEstado(id,dto);
@@ -219,7 +219,7 @@ public class DonacionService implements IDonacionService {
 
     validarObservaciones(dto);
 
-    registrarHistorialEstado(donacion, estadoActual, nuevoEstado, dto.observacion(), dto.usuarioResponsable(), fechaOperacion);
+    registrarHistorialEstado(donacion, estadoActual, nuevoEstado, dto.observacion(), usuarioResponsable, fechaOperacion);
 
     donacion.setEstado(nuevoEstado);
     donacion.setFechaUltimaModificacion(fechaOperacion);

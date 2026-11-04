@@ -5,11 +5,13 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.ResultadoMatchmakingDTO;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IMatchmakingMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.ResultadoMatchmaking;
+import ar.edu.utn.frba.ddsi.donaciones.security.UsuarioToken;
 import ar.edu.utn.frba.ddsi.donaciones.services.impl.MatchmakingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -38,8 +40,9 @@ public class MatchmakingController {
     @PostMapping("/donaciones/{id}/confirmar")
     @PreAuthorize("hasRole('ADMIN') and hasAuthority('ASIGNAR_ENTIDAD_A_DONACION')")
     public ResponseEntity<DonacionDTO> confirmarAsignacion(@PathVariable("id") Long idDonacion,
-                                                           @Valid @RequestBody ConfirmarAsignacionDTO dto) {
-        DonacionDTO resultado = matchmakingService.confirmarAsignacion(idDonacion, dto.necesidadId());
+                                                           @Valid @RequestBody ConfirmarAsignacionDTO dto,
+                                                           @AuthenticationPrincipal UsuarioToken usuario) {
+        DonacionDTO resultado = matchmakingService.confirmarAsignacion(idDonacion, dto.necesidadId(), usuario.username());
         return ResponseEntity.ok(resultado);
     }
 }

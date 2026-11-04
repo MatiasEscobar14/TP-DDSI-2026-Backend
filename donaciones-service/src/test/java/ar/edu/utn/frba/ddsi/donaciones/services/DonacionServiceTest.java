@@ -149,7 +149,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    service.crear(dto, List.of());
+    service.crear(dto, List.of(), "admin@test.com");
 
     ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
 
@@ -179,7 +179,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    service.crear(dto, List.of());
+    service.crear(dto, List.of(), "admin@test.com");
 
     ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
     verify(repository).save(captor.capture());
@@ -211,7 +211,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    service.crear(dto, List.of());
+    service.crear(dto, List.of(), "admin@test.com");
 
     verify(repository).save(any(Donacion.class));
   }
@@ -227,7 +227,7 @@ public class DonacionServiceTest {
         null
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
 
     assertEquals("La donación debe tener un donante", exception.getMessage());
   }
@@ -243,7 +243,7 @@ public class DonacionServiceTest {
         2L
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
 
     assertEquals("La donación no puede tener ambos tipos de donante", exception.getMessage());
   }
@@ -256,7 +256,7 @@ public class DonacionServiceTest {
 
     when(humanaRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto, List.of()));
+    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
   }
 
   @Test
@@ -273,7 +273,7 @@ public class DonacionServiceTest {
 
     when(subCategoriaRepository.findById(1L)).thenReturn(Optional.empty());
 
-    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto, List.of()));
+    assertThrows(ResourceNotFoundException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
   }
 
   @Test
@@ -294,7 +294,7 @@ public class DonacionServiceTest {
     when(mapper.toBien(any())).thenReturn(new Bien());
     when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
 
     assertEquals("El bien \"Silla\" debe indicar si es nuevo o usado", exception.getMessage());
     verify(repository, never()).save(any());
@@ -318,7 +318,7 @@ public class DonacionServiceTest {
     when(mapper.toBien(any())).thenReturn(new Bien());
     when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
 
     assertEquals("El bien \"Fideos\" debe indicar su fecha de vencimiento", exception.getMessage());
     verify(repository, never()).save(any());
@@ -344,7 +344,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    assertDoesNotThrow(() -> service.crear(dto, List.of()));
+    assertDoesNotThrow(() -> service.crear(dto, List.of(), "admin@test.com"));
   }
 
   @Test
@@ -358,7 +358,7 @@ public class DonacionServiceTest {
         null
     );
 
-    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of()));
+    BusinessException exception = assertThrows(BusinessException.class, () -> service.crear(dto, List.of(), "admin@test.com"));
 
     assertEquals("No se recibió la foto del bien \"Arroz\"", exception.getMessage());
     verify(fileStorageService, never()).guardar(any(), any());
@@ -386,7 +386,7 @@ public class DonacionServiceTest {
     when(mapper.toDTO(any(RegistroDonacion.class))).thenReturn(mock(RegistroDonacionDTO.class));
     simularPersistenciaDelRegistro();
 
-    service.crear(dto, List.of(archivo));
+    service.crear(dto, List.of(archivo), "admin@test.com");
 
     ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
     verify(repository).save(captor.capture());
@@ -457,15 +457,16 @@ public class DonacionServiceTest {
     CambioEstadoDonacionDTO dto =
         new CambioEstadoDonacionDTO(
             EstadoDonacion.ASIGNACION_REALIZADA,
-            "OK",
-            "admin"
+            "OK"
         );
 
-    service.cambiarEstado(1L, dto);
+    service.cambiarEstado(1L, dto, "admin@test.com");
 
     assertEquals(EstadoDonacion.ASIGNACION_REALIZADA, donacion.getEstado());
 
     assertEquals(1, donacion.getHistorialEstados().size());
+
+    assertEquals("admin@test.com", donacion.getHistorialEstados().get(0).getUsuarioResponsable());
 
     verify(repository).save(donacion);
   }
@@ -482,11 +483,10 @@ public class DonacionServiceTest {
     CambioEstadoDonacionDTO dto =
         new CambioEstadoDonacionDTO(
             EstadoDonacion.EN_DEPOSITO,
-            "volver",
-            "admin"
+            "volver"
         );
 
-    assertThrows(BusinessException.class, () -> service.cambiarEstado(1L, dto));
+    assertThrows(BusinessException.class, () -> service.cambiarEstado(1L, dto, "admin@test.com"));
   }
 
   @Test
@@ -501,11 +501,10 @@ public class DonacionServiceTest {
     CambioEstadoDonacionDTO dto =
         new CambioEstadoDonacionDTO(
             EstadoDonacion.ENTREGA_FALLIDA,
-            "",
-            "admin"
+            ""
         );
 
-    assertThrows(BusinessException.class, () -> service.cambiarEstado(1L, dto));
+    assertThrows(BusinessException.class, () -> service.cambiarEstado(1L, dto, "admin@test.com"));
   }
 
   // HELPERS
