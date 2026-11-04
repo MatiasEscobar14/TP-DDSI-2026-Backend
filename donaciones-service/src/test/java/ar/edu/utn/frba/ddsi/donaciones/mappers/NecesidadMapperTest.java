@@ -39,6 +39,8 @@ public class NecesidadMapperTest {
     assertEquals("Necesidad", necesidad.getDescripcion());
 
     assertFalse(necesidad.getCompletada());
+
+    assertEquals(0, necesidad.getCantidadSatisfecha());
   }
 
   @Test
