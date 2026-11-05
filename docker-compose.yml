@@ -75,6 +75,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       AUTENTICACION_SERVICE_URL: http://autenticacion-service:8085
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8080:8080"
     volumes:
@@ -112,6 +113,7 @@ services:
       TWILIO_PHONE_NUMBER_SMS: ${TWILIO_PHONE_NUMBER_SMS}
       RESEND_API_KEY: ${RESEND_API_KEY}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL}
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8081:8081"
     networks:
@@ -142,6 +144,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-tpa-meta-verify-token}
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8082:8082"
     networks:
@@ -194,6 +197,7 @@ services:
       SPRING_MONGODB_URI: mongodb://mongo:27017/logistica_db
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8083:8083"
     networks:
