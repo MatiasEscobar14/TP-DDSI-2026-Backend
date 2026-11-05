@@ -6,9 +6,10 @@ services:
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: tpa-rabbitmq
+    restart: unless-stopped
     ports:
       - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
@@ -33,7 +34,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-12345678}
       MYSQL_DATABASE: donaciones
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -57,6 +58,7 @@ services:
       args:
         SERVICE_NAME: donaciones-service
     container_name: tpa-donaciones-service
+    restart: unless-stopped
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -73,6 +75,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       AUTENTICACION_SERVICE_URL: http://autenticacion-service:8085
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8080:8080"
     volumes:
@@ -91,6 +94,7 @@ services:
       args:
         SERVICE_NAME: notificaciones-service
     container_name: tpa-notificaciones-service
+    restart: unless-stopped
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -109,6 +113,7 @@ services:
       TWILIO_PHONE_NUMBER_SMS: ${TWILIO_PHONE_NUMBER_SMS}
       RESEND_API_KEY: ${RESEND_API_KEY}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL}
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8081:8081"
     networks:
@@ -125,6 +130,7 @@ services:
       args:
         SERVICE_NAME: incentivos-service
     container_name: tpa-incentivos-service
+    restart: unless-stopped
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -138,6 +144,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-tpa-meta-verify-token}
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8082:8082"
     networks:
@@ -150,8 +157,9 @@ services:
   mongo:
     image: mongo:latest
     container_name: tpa-mongo
+    restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -174,6 +182,7 @@ services:
       args:
         SERVICE_NAME: logistica-service
     container_name: tpa-logistica-service
+    restart: unless-stopped
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -188,6 +197,7 @@ services:
       SPRING_MONGODB_URI: mongodb://mongo:27017/logistica_db
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "8083:8083"
     networks:
@@ -204,6 +214,7 @@ services:
       args:
         SERVICE_NAME: autenticacion-service
     container_name: tpa-autenticacion-service
+    restart: unless-stopped
     depends_on:
       mysql:
         condition: service_healthy
@@ -233,4 +244,5 @@ volumes:
 # ==========================
 networks:
   tpa-network:
+    name: tpa-network
     driver: bridge

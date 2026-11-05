@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.insignias.InsigniasResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.metricas.MetricasResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.misiones.MisionesResponse;
 import ar.edu.utn.frba.ddsi.incentivos.services.incentivos.IIncentivosService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,11 +27,13 @@ public class IncentivosController{
     }
 
     @GetMapping("/donante/{id}/misiones")
+    @PreAuthorize("hasRole('DONANTE_HUMANO')")
     public List<MisionesResponse> obtenerMisiones(@PathVariable long id) {
         return this.incentivosService.obtenerMisiones(id);
     }
 
     @GetMapping("/donante/{id}/insignias")
+    @PreAuthorize("hasRole('DONANTE_HUMANO')")
     public List<InsigniasResponse> obtenerInsignias(@PathVariable long id) {
         return this.incentivosService.obtenerInsignias(id);
     }

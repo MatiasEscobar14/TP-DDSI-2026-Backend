@@ -166,18 +166,28 @@ public class IncentivosService implements IIncentivosService {
 
     @Override
     public void registrarDonacion(RegistroDonacionEvent event) {
+        log.info("Paso 1: iniciando registro. eventId={}, registroDonacionId={}",
+                event.eventId(), event.registroDonacionId());
+
         if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
-            log.info("Evento ya procesado. Ignorando: eventId={}", event.eventId());
+            log.info("Paso 2: evento ya procesado. eventId={}", event.eventId());
             return;
         }
+
+        log.info("Paso 3: consultando registro en Donaciones. id={}",
+                event.registroDonacionId());
 
         RegistroDonacionInputDTO dto =
                 donacionesClient.obtenerRegistroDonacionPorId(event.registroDonacionId());
 
+        log.info("Paso 4: registro recibido. donanteId={}, cantidadDonaciones={}",
+                dto.donanteId(), dto.donaciones().size());
+
         try {
             transactionTemplate.executeWithoutResult(status -> procesar(event, dto));
+            log.info("Paso 5: transacción finalizada. eventId={}", event.eventId());
         } catch (DataIntegrityViolationException e) {
-            log.info("Evento procesado concurrentemente. Ignorando: eventId={}", event.eventId());
+            log.info("Evento procesado concurrentemente. eventId={}", event.eventId());
         }
     }
 
@@ -186,8 +196,14 @@ public class IncentivosService implements IIncentivosService {
                 new EventoProcesado(event.eventId(), LocalDateTime.now(),
                         TipoEventoProcesado.REGISTRO_DONACION_CREADA));
 
+        log.info("Procesando evento: {}", event.eventId());
+
         Donante donante = donanteRepository.findById(dto.donanteId())
-                .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
+                .orElseThrow(() -> new RuntimeException(
+                        "Donante no encontrado: " + dto.donanteId()
+                ));
+
+        log.info("Donante encontrado: id={}", donante.getId());
 
         RegistroDonacion registro = registroDonacionMapper.toDomain(dto);
         registro.setDonante(donante);
@@ -202,6 +218,9 @@ public class IncentivosService implements IIncentivosService {
         Map<Long, Subcategoria> subcategorias = subcategoriasRepository.findAllById(ids).stream()
                 .collect(Collectors.toMap(Subcategoria::getId, Function.identity()));
 
+        log.info("IDs de subcategorías solicitados: {}", ids);
+        log.info("IDs de subcategorías encontrados: {}", subcategorias.keySet());
+
         for (int i = 0; i < dto.donaciones().size(); i++) {
             Long subId = dto.donaciones().get(i).subcategoriaId();
             Subcategoria sub = subcategorias.get(subId);
@@ -213,9 +232,13 @@ public class IncentivosService implements IIncentivosService {
             donacion.setSubcategoria(sub);
         }
 
+        log.info("Guardando registro de donación...");
         registroDonacionesRepository.save(registro);
+
+        log.info("Procesando reglas y progreso del donante...");
         donante.procesarRegistroDonacion(registro);
 
+        log.info("Publicando eventos de dominio...");
         donante.obtenerYLimpiarEventos().forEach(eventPublisher::publishEvent);
     }
 

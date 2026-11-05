@@ -15,8 +15,10 @@ import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.INecesidadReposit
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.INecesidadService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -48,6 +50,10 @@ public class NecesidadService implements INecesidadService {
         .orElseThrow(() -> new ResourceNotFoundException("Subcategoría no encontrada"));
 
     necesidad.setSubCategoria(subCategoria);
+
+    if (necesidad.getTipoNecesidad() == TipoNecesidad.RECURRENTE) {
+      necesidad.setFechaInicioPeriodo(LocalDate.now());
+    }
 
     necesidadRepository.save(necesidad);
 
@@ -162,6 +168,19 @@ public class NecesidadService implements INecesidadService {
     entidadRepository.save(entidad);
 
     necesidadRepository.delete(necesidad);
+  }
+
+  // REINICIO PERIODICO (NECESIDADES RECURRENTES)
+
+  @Override
+  @Scheduled(cron = "0 0 1 * * ?") // 1 AM diariamente, despues de correr el matchmaking
+  public void reiniciarNecesidadesRecurrentesVencidas() {
+    necesidadRepository.findAll().stream()
+        .filter(Necesidad::periodoVencido)
+        .forEach(necesidad -> {
+          necesidad.reiniciarPeriodo();
+          necesidadRepository.save(necesidad);
+        });
   }
 
   // HELPERS

@@ -7,7 +7,5 @@ public record CambioEstadoDonacionDTO(
     @NotNull(message = "El nuevo estado es obligatorio")
     EstadoDonacion nuevoEstado,
 
-    String observacion,
-
-    String usuarioResponsable
+    String observacion
 ){}

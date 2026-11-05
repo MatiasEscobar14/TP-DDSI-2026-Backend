@@ -6,12 +6,14 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.security.UsuarioToken;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -37,8 +39,9 @@ public class DonacionesController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority('REGISTRAR_DONACIONES_EN_DEPOSITO')")
     @ResponseStatus(HttpStatus.CREATED)
-    public RegistroDonacionDTO crear(@Valid @RequestBody DonacionCreateDTO dto) {
-        return service.crear(dto, List.of());
+    public RegistroDonacionDTO crear(@Valid @RequestBody DonacionCreateDTO dto,
+                                     @AuthenticationPrincipal UsuarioToken usuario) {
+        return service.crear(dto, List.of(), usuario.username());
     }
 
     // Alta con fotos: "donacion" lleva el mismo JSON y cada bien referencia su foto en "fotos" por indiceFoto
@@ -46,8 +49,9 @@ public class DonacionesController {
     @PreAuthorize("hasAuthority('REGISTRAR_DONACIONES_EN_DEPOSITO')")
     @ResponseStatus(HttpStatus.CREATED)
     public RegistroDonacionDTO crearConFotos(@Valid @RequestPart("donacion") DonacionCreateDTO dto,
-                                             @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos) {
-        return service.crear(dto, fotos != null ? fotos : List.of());
+                                             @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos,
+                                             @AuthenticationPrincipal UsuarioToken usuario) {
+        return service.crear(dto, fotos != null ? fotos : List.of(), usuario.username());
     }
 
     @PatchMapping("/{id}")
@@ -65,8 +69,9 @@ public class DonacionesController {
 
     @PatchMapping("/{id}/estado")
     @PreAuthorize("hasAuthority('ACTUALIZAR_ESTADO_DONACIONES')")
-    public DonacionDTO cambiarEstado(@PathVariable Long id, @Valid @RequestBody CambioEstadoDonacionDTO dto) {
-        return service.cambiarEstado(id, dto);
+    public DonacionDTO cambiarEstado(@PathVariable Long id, @Valid @RequestBody CambioEstadoDonacionDTO dto,
+                                     @AuthenticationPrincipal UsuarioToken usuario) {
+        return service.cambiarEstado(id, dto, usuario.username());
     }
 
 }

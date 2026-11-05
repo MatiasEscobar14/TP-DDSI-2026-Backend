@@ -16,4 +16,6 @@ public interface INecesidadService {
   NecesidadDTO obtenerPorEntidadYId(Long idEntidad, Long idNecesidad);
   NecesidadDTO actualizarPorEntidad(Long idEntidad, Long idNecesidad, NecesidadUpdateDTO dto);
   void eliminarPorEntidad(Long idEntidad, Long idNecesidad);
+
+  void reiniciarNecesidadesRecurrentesVencidas();
 }

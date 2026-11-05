@@ -12,6 +12,7 @@
   @Mapper(componentModel = "spring", uses = {ISubCategoriaMapper.class}, nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
   public interface INecesidadMapper {
     @Mapping(target = "completada", constant = "false")
+    @Mapping(target = "cantidadSatisfecha", constant = "0")
     @Mapping(target = "subCategoria", ignore = true)
     Necesidad toNecesidad(NecesidadCreateDTO dto);
 

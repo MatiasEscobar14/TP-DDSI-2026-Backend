@@ -1,10 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.clients.autenticacion.IAutenticacionClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.ContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RepresentanteDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.input.autenticacion.RegistroUsuarioClientDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaJuridica.PersonaJuridicaCreateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.personaJuridica.PersonaJuridicaUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.PersonaJuridicaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.autenticacion.UsuarioRegistradoDTO;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteMapper;
@@ -13,8 +17,11 @@ import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoContacto;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaJuridicaRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IPersonaJuridicaService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientResponseException;
+
 import java.util.List;
 
 @Transactional
@@ -24,6 +31,11 @@ public class PersonaJuridicaService implements IPersonaJuridicaService {
 
   private final IPersonaJuridicaRepository personaJuridicaRepository;
   private final IDonanteMapper mapper;
+  private final IAutenticacionClient autenticacionClient;
+  private final DonacionesEventPublisher donacionesEventPublisher;
+
+  @Value("${migracion.usuarios.contrasenia:asd123}")
+  private String contraseniaPorDefecto = "asd123";
 
   @Override
   public List<PersonaJuridicaDTO> obtenerTodas(Long usuarioId) {
@@ -52,6 +64,28 @@ public class PersonaJuridicaService implements IPersonaJuridicaService {
     personaJuridicaRepository.save(persona);
 
     return mapper.juridicaToDTO(persona);
+  }
+
+  @Override
+  public PersonaJuridicaDTO registrarPresencialmente(PersonaJuridicaCreateDTO dto) {
+    validateCreate(dto);
+
+    String nombreDeUsuario = obtenerCorreoElectronico(dto.contactos());
+    PersonaJuridica nuevaPersonaJuridica = mapper.dtoToJuridica(dto);
+    UsuarioRegistradoDTO usuarioRegistrado = registrarUsuarioConContraseniaPorDefecto(nombreDeUsuario, "DONANTE_JURIDICO");
+
+    nuevaPersonaJuridica.setUsuarioId(usuarioRegistrado.usuarioId());
+    personaJuridicaRepository.save(nuevaPersonaJuridica);
+
+    donacionesEventPublisher.publicarBienvenidaDonante(
+        nuevaPersonaJuridica.getRazonSocial(),
+        nuevaPersonaJuridica.getContactos(),
+        nuevaPersonaJuridica.getUsuarioId(),
+        nombreDeUsuario,
+        contraseniaPorDefecto
+    );
+
+    return mapper.juridicaToDTO(nuevaPersonaJuridica);
   }
 
   @Override
@@ -168,6 +202,24 @@ public class PersonaJuridicaService implements IPersonaJuridicaService {
 
     if (distintos != representantes.size()) {
       throw new BusinessException("Existen representantes duplicados");
+    }
+  }
+
+  private String obtenerCorreoElectronico(List<ContactoDTO> contactos) {
+    return contactos.stream()
+        .filter(contacto -> contacto.tipoContacto() == TipoContacto.CORREO)
+        .map(contacto -> contacto.detalle().trim())
+        .findFirst()
+        .orElseThrow(() -> new BusinessException("Debe existir al menos un correo electrónico"));
+  }
+
+  private UsuarioRegistradoDTO registrarUsuarioConContraseniaPorDefecto(String nombreDeUsuario, String rol) {
+    try {
+      return autenticacionClient.registrarUsuario(
+          new RegistroUsuarioClientDTO(nombreDeUsuario, contraseniaPorDefecto, rol)
+      );
+    } catch (RestClientResponseException excepcionAutenticacion) {
+      throw new BusinessException("El correo electrónico ya se encuentra registrado");
     }
   }
 

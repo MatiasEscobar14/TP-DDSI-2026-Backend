@@ -1,18 +1,26 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.impl;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.DonacionAsignadaDomainEvent;
+import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.ResultadoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.procesoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficiariaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.INecesidadRepository;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IResultadoMatchmakingRepository;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IMatchmakingService;
+import ar.edu.utn.frba.ddsi.donaciones.validators.EstadoDonacionValidator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Transactional
@@ -24,6 +32,9 @@ public class MatchmakingService implements IMatchmakingService {
     private final IDonacionRepository donacionRepository; // Uso de la interfaz
     private final IEntidadBeneficiariaRepository entidadRepository;   // Uso de la interfaz
     private final IResultadoMatchmakingRepository resultadoMatchmakingRepository;
+    private final INecesidadRepository necesidadRepository;
+    private final IDonacionMapper donacionMapper;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Scheduled(cron = "0 0 0 * * ?") // 12 de la noche diaria
     public void ejecutarMatchmakingDiario() {
@@ -64,6 +75,64 @@ public class MatchmakingService implements IMatchmakingService {
         ResultadoMatchmaking resultadoActual = new ResultadoMatchmaking(donacion.getId(),necesidadesResultado);
 
         return resultadoMatchmakingRepository.save(resultadoActual);
+    }
+
+    @Override
+    public DonacionDTO confirmarAsignacion(Long idDonacion, Long idNecesidad, String usuarioResponsable) {
+        LocalDateTime fechaOperacion = LocalDateTime.now();
+
+        Donacion donacion = donacionRepository.findById(idDonacion)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro la donacion con ID:" + idDonacion));
+
+        Necesidad necesidad = necesidadRepository.findById(idNecesidad)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro la necesidad con ID:" + idNecesidad));
+
+        if (donacion.getEstado() != EstadoDonacion.EN_DEPOSITO) {
+            throw new BusinessException("La donacion no esta disponible para asignar (estado actual: " + donacion.getEstado() + ")");
+        }
+
+        if (Boolean.TRUE.equals(necesidad.getCompletada())) {
+            throw new BusinessException("La necesidad seleccionada ya fue satisfecha");
+        }
+
+        if (!necesidad.getSubCategoria().getNombre().equalsIgnoreCase(donacion.getSubCategoria().getNombre())) {
+            throw new BusinessException("La necesidad seleccionada no corresponde a la subcategoria de la donacion");
+        }
+
+        EntidadBeneficiaria entidad = necesidad.getEntidadBeneficiaria();
+
+        EstadoDonacion estadoAnterior = donacion.getEstado();
+
+        if (!EstadoDonacionValidator.esTransicionValida(estadoAnterior, EstadoDonacion.ASIGNACION_REALIZADA)) {
+            throw new BusinessException("No es posible pasar de " + estadoAnterior + " a " + EstadoDonacion.ASIGNACION_REALIZADA);
+        }
+
+        donacion.asignar(entidad);
+        registrarHistorialEstado(donacion, estadoAnterior, EstadoDonacion.ASIGNACION_REALIZADA, usuarioResponsable, fechaOperacion);
+        donacion.setEstado(EstadoDonacion.ASIGNACION_REALIZADA);
+        donacion.setFechaUltimaModificacion(fechaOperacion);
+
+        int cantidadDonada = donacion.getBienes().stream().mapToInt(Bien::getCantidad).sum();
+        necesidad.registrarCantidadSatisfecha(cantidadDonada);
+
+        donacionRepository.save(donacion);
+        necesidadRepository.save(necesidad);
+
+        applicationEventPublisher.publishEvent(new DonacionAsignadaDomainEvent(donacion, entidad));
+
+        return donacionMapper.toDTO(donacion);
+    }
+
+    private void registrarHistorialEstado(Donacion donacion, EstadoDonacion estadoAnterior, EstadoDonacion estadoNuevo, String usuarioResponsable, LocalDateTime fechaOperacion) {
+        HistorialEstadoDonacion historial = new HistorialEstadoDonacion();
+
+        historial.setEstadoAnterior(estadoAnterior);
+        historial.setEstadoNuevo(estadoNuevo);
+        historial.setFechaCambio(fechaOperacion);
+        historial.setObservacion("Asignacion confirmada por administrador a partir del resultado de matchmaking");
+        historial.setUsuarioResponsable(usuarioResponsable);
+
+        donacion.getHistorialEstados().add(historial);
     }
 
 }

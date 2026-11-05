@@ -60,6 +60,13 @@ public class PersonaHumanaController {
     return service.crear(dto, usuario.usuarioId());
   }
 
+  @PostMapping("/registro-presencial")
+  @PreAuthorize("hasRole('ADMIN') and hasAuthority('REGISTRAR_DONANTES_EN_DEPOSITO')")
+  @ResponseStatus(HttpStatus.CREATED)
+  public PersonaHumanaDTO registrarPresencialmente(@Valid @RequestBody PersonaHumanaCreateDTO dto) {
+    return service.registrarPresencialmente(dto);
+  }
+
   @PatchMapping("/{id}")
   @PreAuthorize("hasRole('ADMIN') or @propietario.esPersonaHumana(#id, authentication)")
   public PersonaHumanaDTO actualizar(@PathVariable Long id, @Valid @RequestBody PersonaHumanaUpdateDTO dto) {

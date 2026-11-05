@@ -12,7 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface IDonacionService {
-  RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos);
+  RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos, String usuarioResponsable);
   DonacionDTO obtenerPorId(Long id);
   List<DonacionDTO> obtener(DonacionFiltroDTO filtro);
   List<DonacionDTO> obtenerDePersonaHumana(Long idPersona, DonacionFiltroDTO filtro);
@@ -20,5 +20,5 @@ public interface IDonacionService {
   List<DonacionDTO> obtenerDeEntidad(Long idEntidad, DonacionFiltroDTO filtro);
   DonacionDTO actualizar(Long id, DonacionUpdateDTO dto);
   void eliminar(Long id);
-  DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto);
+  DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto, String usuarioResponsable);
 }

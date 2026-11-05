@@ -120,6 +120,34 @@ public class LoginService {
         usuariosRepository.delete(usuario);
     }
 
+    public void cambiarContrasenia(String nombreDeUsuario, String contraseniaActual, String nuevaContrasenia) {
+        if (nombreDeUsuario == null || nombreDeUsuario.trim().isEmpty()) {
+            throw new CredencialesInvalidasException("Usuario no autenticado");
+        }
+        if (contraseniaActual == null || contraseniaActual.trim().isEmpty() ||
+            nuevaContrasenia == null || nuevaContrasenia.trim().isEmpty()) {
+            throw new IllegalArgumentException("La contrasenia actual y la nueva contrasenia son obligatorias");
+        }
+
+        Usuario usuario = usuariosRepository.findByNombreDeUsuario(nombreDeUsuario.trim())
+                .orElseThrow(() -> new NotFoundException("Usuario", nombreDeUsuario));
+
+        if (Boolean.FALSE.equals(usuario.getActivo())) {
+            throw new CredencialesInvalidasException("El usuario se encuentra inactivo");
+        }
+
+        if (!codificadorContrasenia.matches(contraseniaActual, usuario.getContrasenia())) {
+            throw new CredencialesInvalidasException("La contrasenia actual es incorrecta");
+        }
+
+        if (codificadorContrasenia.matches(nuevaContrasenia, usuario.getContrasenia())) {
+            throw new IllegalArgumentException("La nueva contrasenia debe ser distinta a la actual");
+        }
+
+        usuario.setContrasenia(codificadorContrasenia.encode(nuevaContrasenia));
+        usuariosRepository.save(usuario);
+    }
+
     public String generarAccessToken(Usuario usuario) {
         return jwtUtil.generarAccessToken(usuario);
     }

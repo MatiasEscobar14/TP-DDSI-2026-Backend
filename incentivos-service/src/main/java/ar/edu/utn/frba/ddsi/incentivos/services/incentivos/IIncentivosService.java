@@ -12,6 +12,6 @@ public interface IIncentivosService {
     MetricasResponse obtenerMetricas(long id);
     List<MisionesResponse> obtenerMisiones(long id);
     List<InsigniasResponse> obtenerInsignias(long id);
-        void registrarDonacion(RegistroDonacionEvent event);
+    void registrarDonacion(RegistroDonacionEvent event);
     DonanteResponse obtenerDonantePorId(long id);
 }

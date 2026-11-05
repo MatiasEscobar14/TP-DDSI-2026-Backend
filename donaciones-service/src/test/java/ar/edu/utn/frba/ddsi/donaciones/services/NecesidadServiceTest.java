@@ -95,6 +95,57 @@ public class NecesidadServiceTest {
   }
 
   @Test
+  @DisplayName("Crear necesidad recurrente establece la fecha de inicio del periodo")
+  void crearNecesidadRecurrenteEstableceFechaInicioPeriodo() {
+
+    NecesidadCreateDTO dto = createDTO();
+
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+    Necesidad necesidad = new Necesidad();
+    necesidad.setTipoNecesidad(TipoNecesidad.RECURRENTE);
+    SubCategoria subCategoria = new SubCategoria();
+
+    when(entidadRepository.findById(1L)).thenReturn(Optional.of(entidad));
+    when(subCategoriaRepository.findById(1L)).thenReturn(Optional.of(subCategoria));
+    when(mapper.toNecesidad(dto)).thenReturn(necesidad);
+    when(mapper.toDTO(any())).thenReturn(mock(NecesidadDTO.class));
+
+    service.crearNecesidad(1L, dto);
+
+    assertEquals(java.time.LocalDate.now(), necesidad.getFechaInicioPeriodo());
+  }
+
+  @Test
+  @DisplayName("Reiniciar necesidades recurrentes vencidas resetea solo las que vencieron")
+  void reiniciarNecesidadesRecurrentesVencidas() {
+
+    Necesidad vencida = new Necesidad();
+    vencida.setTipoNecesidad(TipoNecesidad.RECURRENTE);
+    vencida.setFrecuenciaEnDias(7);
+    vencida.setFechaInicioPeriodo(java.time.LocalDate.now().minusDays(10));
+    vencida.setCantidadRequerida(100);
+    vencida.registrarCantidadSatisfecha(100);
+
+    Necesidad vigente = new Necesidad();
+    vigente.setTipoNecesidad(TipoNecesidad.RECURRENTE);
+    vigente.setFrecuenciaEnDias(7);
+    vigente.setFechaInicioPeriodo(java.time.LocalDate.now().minusDays(2));
+    vigente.setCantidadRequerida(100);
+    vigente.registrarCantidadSatisfecha(50);
+
+    when(necesidadRepository.findAll()).thenReturn(List.of(vencida, vigente));
+
+    service.reiniciarNecesidadesRecurrentesVencidas();
+
+    assertEquals(0, vencida.getCantidadSatisfecha());
+    assertFalse(vencida.getCompletada());
+    assertEquals(50, vigente.getCantidadSatisfecha());
+
+    verify(necesidadRepository).save(vencida);
+    verify(necesidadRepository, never()).save(vigente);
+  }
+
+  @Test
   @DisplayName("Crear necesidad recurrente sin frecuencia")
   void crearNecesidadRecurrenteSinFrecuencia() {
 

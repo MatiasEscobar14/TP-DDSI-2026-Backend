@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.autenticacion_service.controllers;
 
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.AuthResponseDTO;
+import ar.edu.utn.frba.ddsi.autenticacion_service.dto.CambioContraseniaDTO;
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.LoginRequest;
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.RefreshRequest;
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.RegistroUsuarioDTO;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -86,6 +88,22 @@ public class AuthController {
     @DeleteMapping("/usuarios/{id}")
     public ResponseEntity<Void> eliminarUsuario(@PathVariable Long id, Authentication authentication) {
         loginService.eliminarUsuario(id, authentication);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/contrasenia")
+    public ResponseEntity<Void> cambiarContrasenia(@RequestBody CambioContraseniaDTO cambioContraseniaDTO,
+                                                   Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        loginService.cambiarContrasenia(
+                authentication.getName(),
+                cambioContraseniaDTO.getContraseniaActual(),
+                cambioContraseniaDTO.getNuevaContrasenia()
+        );
+
         return ResponseEntity.noContent().build();
     }
 
