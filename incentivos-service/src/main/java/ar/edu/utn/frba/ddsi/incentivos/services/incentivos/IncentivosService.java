@@ -203,7 +203,7 @@ public class IncentivosService implements IIncentivosService {
                         "Donante no encontrado: " + dto.donanteId()
                 ));
 
-        log.info("Donante encontrado: id={}", donante.getId());
+        log.info("Donante encontrado: id={}", dto.donanteId());
 
         RegistroDonacion registro = registroDonacionMapper.toDomain(dto);
         registro.setDonante(donante);
