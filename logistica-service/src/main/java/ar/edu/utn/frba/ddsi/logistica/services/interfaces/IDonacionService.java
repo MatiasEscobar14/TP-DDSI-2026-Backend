@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.services.interfaces;
 
-import ar.edu.utn.frba.ddsi.logistica.events.dto.RegistroDonacionEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent;
 
 public interface IDonacionService {
-    void registrarDonacion(RegistroDonacionEvent registroDonacionEvent);
+    void registrarDonacion(CambioEstadoDonacionEvent cambioEstadoDonacionEvent);
 }

@@ -42,7 +42,7 @@ public class EventPublisher {
         eventoPublicadoRepository.save(
                 new EventoPublicado(
                         eventId,
-                        TipoEventoPublicado.REGISTRO_DONACION_CREADA,
+                        eventType,
                         LocalDateTime.now()
                 )
         );

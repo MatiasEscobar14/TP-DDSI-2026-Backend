@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.events;
 
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.CumplimientoMisionDomainEvent;
 import ar.edu.utn.frba.ddsi.incentivos.events.dto.CambioCategoriaDomainEvent;
-import ar.edu.utn.frba.ddsi.incentivos.events.dto.RegistroDonacionEvent;
+import ar.edu.utn.frba.ddsi.incentivos.events.dto.CambioEstadoDonacionEvent;
 import ar.edu.utn.frba.ddsi.incentivos.services.incentivos.IIncentivosService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,26 +35,15 @@ public class IncentivosEventListener {
     }
 
 
-    @RabbitListener(queues = "${incentivos.queues.donacion-registrada}")
-    public void handleDonacionRegistrada(RegistroDonacionEvent event) {
-        log.info(
-                ">>> EVENTO RECIBIDO | eventId={} | registroDonacionId={}",
-                event.eventId(),
-                event.registroDonacionId()
-        );
+    @RabbitListener(queues = "${incentivos.queues.donacion-cambio-estado}")
+    public void handleCambioEstadoDonacion(CambioEstadoDonacionEvent event) {
 
         try {
-            incentivosService.registrarDonacion(event);
-
-            log.info(
-                    "<<< EVENTO PROCESADO | eventId={}",
-                    event.eventId()
-            );
+            incentivosService.registrarCambioEstadoDonacion(event);
         } catch (Exception e) {
             log.error(
-                    "!!! ERROR PROCESANDO EVENTO | eventId={} | registroDonacionId={}",
+                    "!!! ERROR PROCESANDO EVENTO | eventId={}",
                     event.eventId(),
-                    event.registroDonacionId(),
                     e
             );
 

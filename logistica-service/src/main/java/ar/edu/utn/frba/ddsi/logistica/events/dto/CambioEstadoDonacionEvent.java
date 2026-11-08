@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.ddsi.logistica.events.dto;
 
-import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Bien;
-
-import java.util.List;
 import java.util.UUID;
 
 
-public record RegistroDonacionEvent(
+public record CambioEstadoDonacionEvent(
         UUID eventId,
-        Long registroDonacionId
-){}
+        Long registroDonacionId,
+        Long donacionId,
+        String estadoDonacion
+) {}

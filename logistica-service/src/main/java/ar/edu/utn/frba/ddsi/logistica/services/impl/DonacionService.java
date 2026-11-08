@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
 import ar.edu.utn.frba.ddsi.logistica.client.IDonacionesClient;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.RegistroDonacionInputDTO;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.RegistroDonacionEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.EventoProcesado;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
@@ -16,7 +16,6 @@ import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IDonacionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,7 +44,7 @@ public class DonacionService implements IDonacionService {
         this.donacionesMapper = donacionesMapper;
     }
 
-    public void registrarDonacion(RegistroDonacionEvent event){
+    public void registrarDonacion(CambioEstadoDonacionEvent event){
         log.info("Paso 1: iniciando registro. eventId={}, registroDonacionId={}",
                 event.eventId(), event.registroDonacionId());
 
@@ -64,7 +63,7 @@ public class DonacionService implements IDonacionService {
         marcarComoProcesado(event);
     }
 
-    private void marcarComoProcesado(RegistroDonacionEvent event) {
+    private void marcarComoProcesado(CambioEstadoDonacionEvent event) {
         try {
             eventosProcesadosRepository.insert(
                     new EventoProcesado(event.eventId(), LocalDateTime.now(),

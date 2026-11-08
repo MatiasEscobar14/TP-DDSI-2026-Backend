@@ -24,7 +24,7 @@ public class DonacionesEventPublisher {
     private final String routingKeyInactividadDonante;
     private final String routingKeyAsignacionEntidad;
     private final String routingKeyAsignacionDonante;
-    private final String routingKeyDonacionRegistrada;
+    private final String routingKeyCambioEstadoDonacion;
     private final String routingKeyBienvenidaDonante;
     private final EventPublisher eventsPublisher;
 
@@ -34,7 +34,7 @@ public class DonacionesEventPublisher {
             @Value("${donaciones.routing-keys.inactividad-donante}") String routingKeyInactividadDonante,
             @Value("${donaciones.routing-keys.asignacion-entidad}") String routingKeyAsignacionEntidad,
             @Value("${donaciones.routing-keys.asignacion-donante}") String routingKeyAsignacionDonante,
-            @Value("${donaciones.routing-keys.donacion-registrada}") String routingKeyDonacionRegistrada,
+            @Value("${donaciones.routing-keys.donacion-cambio-estado}") String routingKeyCambioEstadoDonacion,
             @Value("${donaciones.routing-keys.bienvenida-donante}") String routingKeyBienvenidaDonante,
             EventPublisher eventsPublisher
     ) {
@@ -43,7 +43,7 @@ public class DonacionesEventPublisher {
         this.routingKeyInactividadDonante = routingKeyInactividadDonante;
         this.routingKeyAsignacionEntidad = routingKeyAsignacionEntidad;
         this.routingKeyAsignacionDonante = routingKeyAsignacionDonante;
-        this.routingKeyDonacionRegistrada = routingKeyDonacionRegistrada;
+        this.routingKeyCambioEstadoDonacion = routingKeyCambioEstadoDonacion;
         this.routingKeyBienvenidaDonante = routingKeyBienvenidaDonante;
         this.eventsPublisher = eventsPublisher;
     }
@@ -125,13 +125,13 @@ public class DonacionesEventPublisher {
         }
     }
 
-    public void publicarDonacionCreada(RegistroDonacionCreadoEvent event) {
+    public void publicarCambioEstadoDonacion(CambioEstadoDonacionEvent event) {
         eventsPublisher.publicar(
                 event,
                 exchange,
-                routingKeyDonacionRegistrada,
+                routingKeyCambioEstadoDonacion,
                 event.eventId(),
-                TipoEventoPublicado.REGISTRO_DONACION_CREADA);
+                TipoEventoPublicado.CAMBIO_ESTADO_DONACION);
     }
 
     private Long obtenerDonanteId(Donacion donacion) {
@@ -173,7 +173,7 @@ public class DonacionesEventPublisher {
     @Recover
     public void recuperarPublicacion(
             AmqpException ex,
-            RegistroDonacionCreadoEvent event) {
+            CambioEstadoDonacionEvent event) {
 
         log.error(
                 "No se pudo publicar el evento RegistroDonacionCreado " +

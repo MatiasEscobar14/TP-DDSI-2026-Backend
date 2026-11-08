@@ -20,17 +20,18 @@ import java.time.LocalDateTime;
 public class ProgresoDonacionesExitosas extends ProgresoMision {
 
     @Override
-    public void procesarRegistroDonacion(
-            RegistroDonacion registroDonacion) {
-    }
+    public void procesarDonacion(
+            RegistroDonacion registroDonacion,
+            Donacion donacionEntregada) {
 
-    @Override
-    public void registrarDonacionExitosa(Donacion donacion) {
-        if (isCompletada()) {
+        if (isCompletada()
+                || donacionEntregada == null
+                || !Boolean.TRUE.equals(donacionEntregada.getEntregadaExitosamente())) {
             return;
         }
 
         actualizarProgreso(getProgresoActual() + 1);
     }
+
 }
 

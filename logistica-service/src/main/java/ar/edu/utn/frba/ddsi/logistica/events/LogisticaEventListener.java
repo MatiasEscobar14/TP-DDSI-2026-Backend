@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.events;
 
-import ar.edu.utn.frba.ddsi.logistica.events.dto.RegistroDonacionEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaExitosaEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaFallidaEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.InicioRutaEvent;
@@ -38,30 +38,9 @@ public class LogisticaEventListener {
         this.eventPublisher.publicarEntregaFallida(entregaFallidaEvent);
     }
 
-    @RabbitListener(queues = "${logistica.queues.donacion-registrada}")
-    public void handleDonacionRegistrada(RegistroDonacionEvent event){
-        log.info(
-                ">>> EVENTO RECIBIDO | eventId={} | registroDonacionId={}",
-                event.eventId(),
-                event.registroDonacionId()
-        );
-
-        try {
-            donacionService.registrarDonacion(event);
-
-            log.info(
-                    "<<< EVENTO PROCESADO | eventId={}",
-                    event.eventId()
-            );
-        } catch (Exception e) {
-            log.error(
-                    "!!! ERROR PROCESANDO EVENTO | eventId={} | registroDonacionId={}",
-                    event.eventId(),
-                    event.registroDonacionId(),
-                    e
-            );
-
-            throw e;
-        }
+    @EventListener
+    public void handleCambioEstado(CambioEstadoDonacionEvent event) {
+        this.eventPublisher.publicarCambioEstado(event);
     }
+
 }

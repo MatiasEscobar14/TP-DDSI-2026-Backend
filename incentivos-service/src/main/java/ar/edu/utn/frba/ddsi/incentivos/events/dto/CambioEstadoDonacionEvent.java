@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.events.dto;
 
 import java.util.UUID;
 
-public record RegistroDonacionEvent(
+public record CambioEstadoDonacionEvent(
         UUID eventId,
         Long registroDonacionId,
         Long donacionId,

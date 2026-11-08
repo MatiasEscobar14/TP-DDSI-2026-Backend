@@ -20,20 +20,6 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Queue donacionRegistradaQueue(@Value("${logistica.queues.donacion-registrada}") String name) {
-        return new Queue(name, true);
-    }
-
-    @Bean
-    public Binding donacionRegistradaBinding(Queue donacionRegistradaQueue, DirectExchange eventosExchange,
-                                             @Value("${logistica.routing-keys.donacion-registrada}") String routingKey) {
-        return BindingBuilder
-                .bind(donacionRegistradaQueue)
-                .to(eventosExchange)
-                .with(routingKey);
-    }
-
-    @Bean
     public MessageConverter jsonMessageConverter() {
         return new JacksonJsonMessageConverter();
     }

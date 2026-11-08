@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.progreso;
 
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.RegistroDonacion;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
@@ -22,8 +23,7 @@ public class ProgresoHabilDonador extends ProgresoMision {
     private int cantidadDeBienesUltimaDonacion = 0;
 
     @Override
-    public void procesarRegistroDonacion(
-            RegistroDonacion registroDonacion) {
+    public void procesarDonacion(RegistroDonacion registroDonacion, Donacion donacionEntregada){
 
         if (isCompletada() || registroDonacion.getDonaciones() == null) {
             return;

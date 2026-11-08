@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.logistica.models.entites.logistica;
 
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.validators.EstadoEntregaValidator;
 import lombok.Data;
@@ -32,6 +33,10 @@ public class Entrega {
         this.estado = EstadoEntrega.EN_TRASLADO;
         this.camionResponsable = camion;
         this.fechaInicioTraslado = LocalDateTime.now();
+
+        if (this.donacion != null) {
+            this.donacion.setEstado(EstadoDonacion.EN_TRASLADO);
+        }
 
         registrarCambioEstado(estadoAnterior,EstadoEntrega.EN_TRASLADO,null,usuarioResponsable,camion);
     }

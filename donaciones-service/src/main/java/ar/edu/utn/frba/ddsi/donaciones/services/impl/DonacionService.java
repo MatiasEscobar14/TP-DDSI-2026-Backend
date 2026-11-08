@@ -7,21 +7,26 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.events.dto.RegistroDonacionCreadoEvent;
+import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventListener;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.CambioEstadoDonacionEvent;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoEventoProcesado;
 import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IDonacionService;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.IFileStorageService;
 import ar.edu.utn.frba.ddsi.donaciones.validators.EstadoDonacionValidator;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
@@ -34,6 +39,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DonacionService implements IDonacionService {
 
+  private static final Logger log =
+          LoggerFactory.getLogger(DonacionService.class);
+
   private final IDonacionRepository donacionRepository;
   private final IDonacionMapper mapper;
   private final IPersonaHumanaRepository humanaRepository;
@@ -44,6 +52,8 @@ public class DonacionService implements IDonacionService {
   private final SeparadorDonacion separadorDonacion;
   private final ApplicationEventPublisher applicationEventPublisher;
   private final IFileStorageService fileStorageService;
+  private final IEventoProcesadoRepository eventoProcesadoRepository;
+  private final TransactionTemplate transactionTemplate;
 
   @Override
   public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
@@ -202,6 +212,77 @@ public class DonacionService implements IDonacionService {
   }
 
   @Override
+  public void nuevoEstado(CambioEstadoDonacionEvent event) {
+
+    if (eventoProcesadoRepository.existsByEventId(event.eventId())) {
+      log.info("Evento ya procesado. eventId={}", event.eventId());
+      return;
+    }
+
+    transactionTemplate.executeWithoutResult(status -> {
+
+      Donacion donacion = getDonacionOrThrow(event.donacionId());
+
+      EstadoDonacion estadoActual = donacion.getEstado();
+
+      EstadoDonacion nuevoEstado = event.estadoDonacion();
+
+      if (estadoActual == nuevoEstado) {
+        log.info(
+                "La donación {} ya se encuentra en estado {}",
+                donacion.getId(),
+                nuevoEstado
+        );
+      } else {
+
+        boolean transicionValida =
+                EstadoDonacionValidator.esTransicionValida(
+                        estadoActual,
+                        nuevoEstado
+                );
+
+        if (!transicionValida) {
+          throw new BusinessException(
+                  "No es posible pasar de " + estadoActual
+                          + " a " + nuevoEstado
+          );
+        }
+
+        LocalDateTime fechaOperacion = LocalDateTime.now();
+
+        registrarHistorialEstado(
+                donacion,
+                estadoActual,
+                nuevoEstado,
+                null,
+                "LOGISTICA_SERVICE",
+                fechaOperacion
+        );
+
+        donacion.setEstado(nuevoEstado);
+        donacion.setFechaUltimaModificacion(fechaOperacion);
+
+        donacionRepository.save(donacion);
+      }
+
+      eventoProcesadoRepository.saveAndFlush(
+              new EventoProcesado(
+                      event.eventId(),
+                      LocalDateTime.now(),
+                      TipoEventoProcesado.NUEVO_ESTADO_DONACION
+              )
+      );
+
+      log.info(
+              "Evento procesado correctamente. eventId={}, donacionId={}, estado={}",
+              event.eventId(),
+              event.donacionId(),
+              nuevoEstado
+      );
+    });
+  }
+
+  @Override
   public DonacionDTO cambiarEstado(Long id, CambioEstadoDonacionDTO dto, String usuarioResponsable) {
     LocalDateTime fechaOperacion = LocalDateTime.now();
 
@@ -350,10 +431,24 @@ public class DonacionService implements IDonacionService {
   }
 
   private void registrarDonacionCreada(RegistroDonacion registroDonacion) {
-    RegistroDonacionCreadoEvent event =
-            new RegistroDonacionCreadoEvent(
+    CambioEstadoDonacionEvent event =
+            new CambioEstadoDonacionEvent(
                     UUID.randomUUID(),
-                    registroDonacion.getId()
+                    registroDonacion.getId(),
+                    null,
+                    EstadoDonacion.EN_DEPOSITO
+            );
+
+    applicationEventPublisher.publishEvent(event);
+  }
+
+  private void registrarCambioDeEstado(Donacion donacion){
+    CambioEstadoDonacionEvent event =
+            new CambioEstadoDonacionEvent(
+                    UUID.randomUUID(),
+                    null,
+                    donacion.getId(),
+                    donacion.getEstado()
             );
 
     applicationEventPublisher.publishEvent(event);

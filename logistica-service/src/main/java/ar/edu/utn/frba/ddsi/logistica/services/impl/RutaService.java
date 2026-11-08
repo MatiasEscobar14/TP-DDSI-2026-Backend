@@ -4,10 +4,7 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.input.*;
 
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
 
-import ar.edu.utn.frba.ddsi.logistica.events.dto.ContactoDTO;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.DonanteEvent;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.EntidadEvent;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.InicioRutaEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.*;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IRutaMapper;
@@ -34,6 +31,8 @@ import java.security.MessageDigest;
 
 import java.util.HexFormat;
 import java.util.List;
+import java.util.UUID;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -64,6 +63,19 @@ public class RutaService implements IRutaService {
     rutaRepository.save(ruta);
 
     ruta.getEntregas().forEach(entregaRepository::save);
+
+    ruta.getEntregas().forEach(entrega -> {
+      Long donacionId = entrega.getDonacion().getIdDonacion();
+
+      this.eventPublisher.publishEvent(
+              new CambioEstadoDonacionEvent(
+                      UUID.randomUUID(),
+                      null,
+                      donacionId,
+                      "EN_TRASLADO"
+              )
+      );
+    });
 
     this.eventPublisher.publishEvent(toInicioRutaEvent(ruta));
 

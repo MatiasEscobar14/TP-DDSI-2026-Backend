@@ -3,13 +3,7 @@ package ar.edu.utn.frba.ddsi.logistica.services.impl;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.NoRecibidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.VolverPendienteDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.CamionDTO;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.ComprobanteEntregaDTO;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.ContactoDTO;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.DonanteEvent;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.EntidadEvent;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaExitosaEvent;
-import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaFallidaEvent;
+import ar.edu.utn.frba.ddsi.logistica.events.dto.*;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IEntregaMapper;
@@ -26,14 +20,18 @@ import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IEntregaService;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IFileStorageService;
 import ar.edu.utn.frba.ddsi.logistica.validators.EstadoEntregaValidator;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class EntregaService implements IEntregaService {
 
+  private static final org.slf4j.Logger log = LoggerFactory.getLogger(EntregaService.class);
   private final IEntregaRepository repository;
   private final IEntregaMapper mapper;
   private final IFileStorageService fileStorageService;
@@ -68,6 +66,15 @@ public class EntregaService implements IEntregaService {
     repository.save(entrega);
 
     this.eventPublisher.publishEvent(toEntregaExitosaEvent(entrega));
+
+    this.eventPublisher.publishEvent(
+            new CambioEstadoDonacionEvent(
+                    UUID.randomUUID(),
+                    null,
+                    entrega.getDonacion().getIdDonacion(),
+                    "ENTREGADA"
+            )
+    );
 
     return mapper.toDTO(entrega);
   }

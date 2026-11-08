@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.events;
 
 public enum TipoEventoPublicado {
-    REGISTRO_DONACION_CREADA
+    CAMBIO_ESTADO_DONACION
 }

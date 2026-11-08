@@ -8,12 +8,13 @@ import ar.edu.utn.frba.ddsi.incentivos.dto.insignias.InsigniasResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.metricas.MetricasResponse;
 import ar.edu.utn.frba.ddsi.incentivos.dto.misiones.EstadoMision;
 import ar.edu.utn.frba.ddsi.incentivos.dto.misiones.MisionesResponse;
-import ar.edu.utn.frba.ddsi.incentivos.events.dto.RegistroDonacionEvent;
+import ar.edu.utn.frba.ddsi.incentivos.events.dto.CambioEstadoDonacionEvent;
 import ar.edu.utn.frba.ddsi.incentivos.mappers.RegistroDonacionMapper;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.progreso.ProgresoMision;
 import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoEventoProcesado;
+import ar.edu.utn.frba.ddsi.incentivos.repositories.donaciones.IDonacionesRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.donaciones.IRegistroDonacionesRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.donante.IDonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.eventos.IEventosProcesadosRepository;
@@ -48,6 +49,7 @@ public class IncentivosService implements IIncentivosService {
     private final IDonacionesClient donacionesClient;
     private final RegistroDonacionMapper registroDonacionMapper;
     private final TransactionTemplate transactionTemplate;
+    private final IDonacionesRepository donacionesRepository;
 
     public IncentivosService(IDonanteRepository donanteRepository,
                              IRegistroDonacionesRepository registroDonacionesRepository,
@@ -56,7 +58,7 @@ public class IncentivosService implements IIncentivosService {
                              IEventosProcesadosRepository eventosProcesadosRepository,
                              IDonacionesClient donacionesClient,
                              RegistroDonacionMapper registroDonacionMapper,
-                             TransactionTemplate transactionTemplate) {
+                             TransactionTemplate transactionTemplate, IDonacionesRepository donacionesRepository) {
         this.donanteRepository = donanteRepository;
         this.registroDonacionesRepository = registroDonacionesRepository;
         this.subcategoriasRepository = subcategoriasRepository;
@@ -65,6 +67,7 @@ public class IncentivosService implements IIncentivosService {
         this.donacionesClient = donacionesClient;
         this.registroDonacionMapper = registroDonacionMapper;
         this.transactionTemplate = transactionTemplate;
+        this.donacionesRepository = donacionesRepository;
     }
 
     @Override
@@ -141,7 +144,6 @@ public class IncentivosService implements IIncentivosService {
         );
     }
 
-
     @Transactional(readOnly = true)
     @Override
     public List<InsigniasResponse> obtenerInsignias(long donanteId) {
@@ -164,10 +166,85 @@ public class IncentivosService implements IIncentivosService {
         );
     }
 
-    @Override
-    public void registrarDonacion(RegistroDonacionEvent event) {
-        log.info("Paso 1: iniciando registro. eventId={}, registroDonacionId={}",
-                event.eventId(), event.registroDonacionId());
+    public void registrarCambioEstadoDonacion(CambioEstadoDonacionEvent event) {
+
+        switch (event.estadoDonacion()) {
+
+            case "EN_DEPOSITO" ->
+                    registrarDonacion(event);
+
+            case "ENTREGADA" ->
+                    registrarEntrega(event);
+
+            default ->
+                    ignorarEvento(event);
+        }
+    }
+
+    private void ignorarEvento(CambioEstadoDonacionEvent event) {
+
+        if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
+            log.info("Evento ya procesado. eventId={}", event.eventId());
+            return;
+        }
+
+        eventosProcesadosRepository.save(
+                new EventoProcesado(
+                        event.eventId(),
+                        LocalDateTime.now(),
+                        TipoEventoProcesado.CAMBIO_ESTADO_DONACION_IGNORADO
+                )
+        );
+
+        log.info(
+                "Evento ignorado por Incentivos: estado={}, eventId={}",
+                event.estadoDonacion(),
+                event.eventId()
+        );
+    }
+
+    private void registrarEntrega(CambioEstadoDonacionEvent event) {
+
+        if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
+            log.info("Evento ya procesado. eventId={}", event.eventId());
+            return;
+        }
+
+        transactionTemplate.executeWithoutResult(status -> {
+
+            eventosProcesadosRepository.saveAndFlush(
+                    new EventoProcesado(
+                            event.eventId(),
+                            LocalDateTime.now(),
+                            TipoEventoProcesado.DONACION_ENTREGADA_EXITOSAMENTE
+                    )
+            );
+
+            Donacion donacion = donacionesRepository
+                    .findById(event.donacionId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Donación no encontrada: " + event.donacionId()
+                    ));
+
+            donacion.setEntregadaExitosamente(true);
+
+            donacionesRepository.save(donacion);
+
+            Donante donante = donacion.getDonante();
+
+            donante.procesarDonacionEntregada(donacion);
+
+            donante.obtenerYLimpiarEventos()
+                    .forEach(eventPublisher::publishEvent);
+        });
+
+        log.info(
+                "Donación entregada correctamente. donacionId={}",
+                event.donacionId()
+        );
+    }
+
+    private void registrarDonacion(CambioEstadoDonacionEvent event) {
 
         if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
             log.info("Paso 2: evento ya procesado. eventId={}", event.eventId());
@@ -191,7 +268,7 @@ public class IncentivosService implements IIncentivosService {
         }
     }
 
-    private void procesar(RegistroDonacionEvent event, RegistroDonacionInputDTO dto) {
+    private void procesar(CambioEstadoDonacionEvent event, RegistroDonacionInputDTO dto) {
         eventosProcesadosRepository.saveAndFlush(
                 new EventoProcesado(event.eventId(), LocalDateTime.now(),
                         TipoEventoProcesado.REGISTRO_DONACION_CREADA));

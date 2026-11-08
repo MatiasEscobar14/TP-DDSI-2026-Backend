@@ -67,7 +67,17 @@ public class Donante {
             return;
         }
 
-        progresoMision.procesarRegistroDonacion(registroDonacion);
+        progresoMision.procesarDonacion(registroDonacion, null);
+    }
+
+    public void procesarDonacionEntregada(Donacion donacion) {
+        ProgresoMision progresoMision = obtenerProgresoMisionActual();
+
+        if (progresoMision == null) {
+            return;
+        }
+
+        progresoMision.procesarDonacion(null, donacion);
     }
 
     public ProgresoMision obtenerProgresoMisionActual() {

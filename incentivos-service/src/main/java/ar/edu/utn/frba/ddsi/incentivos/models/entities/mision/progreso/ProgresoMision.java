@@ -51,12 +51,7 @@ public abstract class ProgresoMision {
     @JoinColumn(name = "insigna_id")
     private Insignia insignia;
 
-    public abstract void procesarRegistroDonacion(RegistroDonacion registroDonacion);
-
-    public void registrarDonacionExitosa(Donacion donacion) {
-        // Por defecto, los progresos no reaccionan
-        // a este tipo de evento.
-    }
+    public abstract void procesarDonacion(RegistroDonacion registroDonacion, Donacion donacionEntregada);
 
     protected void actualizarProgreso(int nuevoProgreso) {
         this.progresoActual = nuevoProgreso;

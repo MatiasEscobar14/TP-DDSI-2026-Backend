@@ -31,8 +31,7 @@ public class ProgresoRacha extends ProgresoMision {
     private int rachaActual = 0;
 
     @Override
-    public void procesarRegistroDonacion(
-            RegistroDonacion registroDonacion) {
+    public void procesarDonacion(RegistroDonacion registroDonacion, Donacion donacionEntregada) {
 
         if (isCompletada() || registroDonacion.getDonaciones() == null
                 || registroDonacion.getDonaciones().isEmpty()) {

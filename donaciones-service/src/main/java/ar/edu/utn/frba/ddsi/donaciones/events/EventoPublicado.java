@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -18,7 +20,8 @@ public class EventoPublicado {
     @Column(name = "event_id", nullable = false, unique = true)
     private UUID eventoId;
     @Enumerated(EnumType.STRING)
-    @Column(name = "event_type", nullable = false)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "event_type", nullable = false, length = 100)
     private TipoEventoPublicado TipoEvento;
     @Column(name = "fecha_publicacion", nullable = false)
     private LocalDateTime fechaPublicacion;

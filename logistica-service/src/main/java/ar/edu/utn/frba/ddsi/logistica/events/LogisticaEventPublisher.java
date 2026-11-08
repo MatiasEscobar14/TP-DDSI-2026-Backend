@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.events;
 
+import ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaExitosaEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.EntregaFallidaEvent;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.InicioRutaEvent;
@@ -20,19 +21,22 @@ public class LogisticaEventPublisher {
     private final String routingKeyInicioRuta;
     private final String routingKeyEntregaExitosa;
     private final String routingKeyEntregaFallida;
+    private final String routingKeyCambioEstado;
 
     public LogisticaEventPublisher(
             RabbitTemplate rabbitTemplate,
             @Value("${logistica.exchange.eventos}") String exchange,
             @Value("${logistica.routing-keys.inicio-ruta}") String routingKeyInicioRuta,
             @Value("${logistica.routing-keys.entrega-exitosa}") String routingKeyEntregaExitosa,
-            @Value("${logistica.routing-keys.entrega-fallida}") String routingKeyEntregaFallida
+            @Value("${logistica.routing-keys.entrega-fallida}") String routingKeyEntregaFallida,
+            @Value("${logistica.routing-keys.logistica-cambio-estado}") String routingKeyCambioEstado
     ) {
         this.rabbitTemplate = rabbitTemplate;
         this.exchange = exchange;
         this.routingKeyInicioRuta = routingKeyInicioRuta;
         this.routingKeyEntregaExitosa = routingKeyEntregaExitosa;
         this.routingKeyEntregaFallida = routingKeyEntregaFallida;
+        this.routingKeyCambioEstado = routingKeyCambioEstado;
     }
 
     public void publicarInicioRuta(InicioRutaEvent inicioRutaEvent) {
@@ -41,6 +45,15 @@ public class LogisticaEventPublisher {
             log.info("Evento InicioRuta publicado con éxito.");
         } catch (AmqpException ex) {
             log.error("Error al publicar evento InicioRuta: {}", ex.getMessage(), ex);
+        }
+    }
+
+    public void publicarCambioEstado(CambioEstadoDonacionEvent cambioEstadoDonacionEvent) {
+        try {
+            rabbitTemplate.convertAndSend(exchange, routingKeyCambioEstado, cambioEstadoDonacionEvent);
+            log.info("Evento Cambio Estado publicado con éxito.");
+        } catch (AmqpException ex) {
+            log.error("Error al publicar evento EntregaExitosa: {}", ex.getMessage(), ex);
         }
     }
 

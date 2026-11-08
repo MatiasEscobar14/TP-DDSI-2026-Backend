@@ -21,15 +21,24 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Queue donacionRegistradaQueue(@Value("${incentivos.queues.donacion-registrada}") String name) {
+    public Queue cambioEstadoDonacionQueue(@Value("${incentivos.queues.donacion-cambio-estado}") String name) {
         return new Queue(name, true);
     }
 
     @Bean
-    public Binding donacionRegistradaBinding(Queue donacionRegistradaQueue, DirectExchange eventosExchange,
-                                             @Value("${incentivos.routing-keys.donacion-registrada}") String routingKey) {
+    public Binding cambioEstadoDonacionBinding(Queue cambioEstadoDonacionQueue, DirectExchange eventosExchange,
+                                             @Value("${incentivos.routing-keys.donacion-cambio-estado}") String routingKey) {
         return BindingBuilder
-                .bind(donacionRegistradaQueue)
+                .bind(cambioEstadoDonacionQueue)
+                .to(eventosExchange)
+                .with(routingKey);
+    }
+
+    @Bean
+    public Binding cambioEstadoLogisticaBinding(Queue cambioEstadoDonacionQueue, DirectExchange eventosExchange,
+                                               @Value("${incentivos.routing-keys.logistica-cambio-estado}") String routingKey) {
+        return BindingBuilder
+                .bind(cambioEstadoDonacionQueue)
                 .to(eventosExchange)
                 .with(routingKey);
     }

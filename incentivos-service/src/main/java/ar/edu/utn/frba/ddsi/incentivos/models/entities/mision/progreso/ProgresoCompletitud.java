@@ -27,8 +27,7 @@ public class ProgresoCompletitud extends ProgresoMision {
     private Set<Categoria> categoriasDonadas = new HashSet<>();
 
     @Override
-    public void procesarRegistroDonacion(
-            RegistroDonacion registroDonacion) {
+    public void procesarDonacion(RegistroDonacion registroDonacion, Donacion donacionEntregada) {
 
         if (isCompletada() || registroDonacion.getDonaciones() == null) {
             return;
