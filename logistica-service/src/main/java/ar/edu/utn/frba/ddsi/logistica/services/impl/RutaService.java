@@ -68,7 +68,7 @@ public class RutaService implements IRutaService {
 
     rutaRepository.save(ruta);
 
-    // 🚚 Al iniciar la ruta, el camión sale formalmente del depósito y guarda su conductor
+    // Al iniciar la ruta, el camión sale formalmente del depósito y guarda su conductor
     Camion camion = ruta.getCamionAsignado();
     if (camion != null) {
       camion.setEstaEnDeposito(false);
@@ -127,7 +127,6 @@ public class RutaService implements IRutaService {
             ))
             .toList();
 
-    // TODO
     String linkMapa = "";
 
     return new InicioRutaEvent(donantes, entidades, linkMapa);
