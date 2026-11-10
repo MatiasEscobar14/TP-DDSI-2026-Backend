@@ -58,6 +58,11 @@ public class Ruta {
     public void iniciarRuta(String usuarioResponsable) {
         validarInicioRuta();
 
+        this.enCurso = true;
+        if (this.camionAsignado != null) {
+            this.camionAsignado.setConductor(usuarioResponsable);
+        }
+
         entregas.forEach(entrega -> entrega.iniciarTraslado(camionAsignado, usuarioResponsable));
         camionAsignado.iniciarRecorrido(id);
         this.enCurso = true;

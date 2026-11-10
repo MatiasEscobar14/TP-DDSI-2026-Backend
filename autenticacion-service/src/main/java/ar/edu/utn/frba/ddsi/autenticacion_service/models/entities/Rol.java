@@ -5,5 +5,6 @@ public enum Rol {
     DONANTE_HUMANO,
     DONANTE_JURIDICO,
     ENTIDAD_BENEFICIARIA,
-    ADMIN
+    ADMIN,
+    CHOFER
 }

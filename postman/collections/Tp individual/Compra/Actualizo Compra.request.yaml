@@ -1,0 +1,11 @@
+$kind: http-request
+url: http://localhost:8000/api/Compra/1
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"estado\": \"confirmada\"\r
+
+    }"
+order: 2000

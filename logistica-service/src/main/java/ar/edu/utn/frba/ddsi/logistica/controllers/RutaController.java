@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.IniciarRutaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
+import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IRutaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,26 +23,20 @@ public class RutaController {
   private final IRutaService service;
 
   @GetMapping
-  @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
+  @PreAuthorize("hasAuthority('SEGUIR_ENTREGAS_MAPA') or hasAuthority('INICIAR_RUTA')")
   public List<RutaDTO> obtenerTodas() {
     return service.obtenerTodas();
   }
 
   @GetMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
-  public RutaDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
+  @PreAuthorize("hasAuthority('SEGUIR_ENTREGAS_MAPA') or hasAuthority('INICIAR_RUTA')")
+  public RutaDTO obtenerPorId(@PathVariable String id) {
     return service.obtenerPorId(id);
   }
 
   @PostMapping("/{id}/iniciar")
-  @PreAuthorize("hasRole('ADMIN')")
-  public RutaDTO iniciarRuta(@PathVariable String id, @RequestBody @Valid IniciarRutaDTO dto) { // Cambiado a String
+  @PreAuthorize("hasAuthority('INICIAR_RUTA')")
+  public RutaDTO iniciarRuta(@PathVariable String id, @RequestBody @Valid IniciarRutaDTO dto) {
     return service.iniciarRuta(id, dto);
-  }
-
-  @GetMapping("/api/logistica/rutas")
-  @PreAuthorize("hasRole('ADMIN')")
-  public List<RutaDTO> obtenerRutas() {
-    return service.obtenerTodas();
   }
 }

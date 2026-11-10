@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.ddsi.logistica.config;
 
+import ar.edu.utn.frba.ddsi.logistica.filters.DispositivoApiKeyFilter;
 import ar.edu.utn.frba.ddsi.logistica.filters.JwtAuthenticationFilter;
 import ar.edu.utn.frba.ddsi.common.utils.JwtUtil; // ¡Importado desde la common-lib!
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -17,15 +20,24 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, JwtUtil jwtUtil) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, JwtUtil jwtUtil,
+                                                   @Value("${app.dispositivos.api-key}") String apiKeyDispositivos) throws Exception {
         httpSecurity
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizaciones -> {
                     autorizaciones.requestMatchers("/error").permitAll();
-                    autorizaciones.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/logistica/callback").permitAll();
-                    autorizaciones.anyRequest().authenticated(); // Exige token para todo
+                    autorizaciones.requestMatchers("/api/logistica/callback").permitAll();
+                    // Simulador del GPS servido desde static/: mismo origen que la API, sin CORS.
+                    autorizaciones.requestMatchers(HttpMethod.GET, "/simulador-gps.html").permitAll();
+                    // Reportes de los dispositivos GPS: los autentica DispositivoApiKeyFilter (header X-Device-Key), no JWT.
+                    autorizaciones.requestMatchers(HttpMethod.POST, "/api/logistica/*/ubicacion").permitAll();
+                    // Handshake SockJS/STOMP del seguimiento en vivo: el navegador no puede mandar el JWT en el header.
+                    autorizaciones.requestMatchers("/ws/**").permitAll();
+
+                    autorizaciones.anyRequest().authenticated();
                 })
+                .addFilterBefore(new DispositivoApiKeyFilter(apiKeyDispositivos), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         return httpSecurity.build();

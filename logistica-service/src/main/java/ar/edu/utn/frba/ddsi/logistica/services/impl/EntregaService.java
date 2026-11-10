@@ -89,7 +89,7 @@ public class EntregaService implements IEntregaService {
     ComprobanteEntregaDTO comprobante = new ComprobanteEntregaDTO(
             entrega.getFechaEntrega(),
             entrega.getCamionResponsable() == null ? null : new CamionDTO(
-                    entrega.getCamionResponsable().getId(),
+                    entrega.getCamionResponsable().getId() != null ? entrega.getCamionResponsable().getId().toString() : null,
                     entrega.getCamionResponsable().getPatente()
             )
     );

@@ -44,7 +44,7 @@ public class CamionController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMINISTRAR_CAMIONES')")
-    public void eliminar(@PathVariable String id) {
-        camionService.eliminar(id);
+    public void eliminarPost(@PathVariable String patente) {
+        camionService.eliminarPorPatente(patente);
     }
 }

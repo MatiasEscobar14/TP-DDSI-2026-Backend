@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: http://localhost:8000/api/Categoria/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Música en vivo\",\r
+
+    \  \"descripcion\": \"Recitales y conciertos\"\r
+
+    }"
+order: 4000

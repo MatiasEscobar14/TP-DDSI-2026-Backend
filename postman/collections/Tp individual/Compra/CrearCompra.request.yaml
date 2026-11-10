@@ -1,0 +1,21 @@
+$kind: http-request
+url: http://localhost:8000/api/Compra
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"comprador\": \"1\",\r
+
+    \  \"evento\": \"1\",\r
+
+    \  \"tipoEntrada\": \"1\",\r
+
+    \  \"cantidad\": 2,\r
+
+    \  \"total\": 5000,\r
+
+    \  \"estado\": \"pendiente\"\r
+
+    }"
+order: 1000
