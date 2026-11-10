@@ -23,6 +23,7 @@ public class SecurityConfig {
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizaciones -> {
                     autorizaciones.requestMatchers("/error").permitAll();
+                    autorizaciones.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/logistica/callback").permitAll();
                     autorizaciones.anyRequest().authenticated(); // Exige token para todo
                 })
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);

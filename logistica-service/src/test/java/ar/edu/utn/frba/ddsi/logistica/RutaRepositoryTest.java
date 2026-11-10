@@ -45,7 +45,6 @@ class RutaRepositoryTest {
     @DisplayName("Debe persistir una Ruta con Entregas embebidas y recuperar correctamente")
     void debePersistirYBuscarRutaPorId() {
         Entrega entrega1 = new Entrega();
-        entrega1.setEstado(EstadoEntrega.PENDIENTE);
 
         Ruta nuevaRuta = new Ruta(camionDePrueba);
         nuevaRuta.setEntregas(new ArrayList<>(List.of(entrega1)));
@@ -67,7 +66,6 @@ class RutaRepositoryTest {
     @DisplayName("Debe actualizar el estado embebido de las entregas al iniciar la ruta")
     void debeActualizarEstadoEmbebidoEnMongo() {
         Entrega entrega = new Entrega();
-        entrega.setEstado(EstadoEntrega.PENDIENTE);
 
         Ruta ruta = new Ruta(camionDePrueba);
         ruta.setEntregas(new ArrayList<>(List.of(entrega)));

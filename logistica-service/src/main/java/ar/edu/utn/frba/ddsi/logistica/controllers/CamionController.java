@@ -36,6 +36,12 @@ public class CamionController {
         return camionService.crear(input);
     }
 
+    @PostMapping("/{id}/regreso-deposito")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMINISTRAR_CAMIONES')")
+    public CamionDTO registrarRegresoAlDeposito(@PathVariable String id) {
+        return camionService.registrarRegresoAlDeposito(id);
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMINISTRAR_CAMIONES')")
     public void eliminar(@PathVariable String id) {

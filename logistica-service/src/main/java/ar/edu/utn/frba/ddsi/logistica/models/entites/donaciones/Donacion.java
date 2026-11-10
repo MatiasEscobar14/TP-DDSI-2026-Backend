@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Bien;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import ar.edu.utn.frba.ddsi.logistica.validators.EstadoDonacionValidator;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
@@ -15,6 +16,19 @@ public class Donacion {
     private EntidadBeneficiaria entidadDestino;
     private EstadoDonacion estado;
     private Donante donante;
+
+    // Al leer una donación externa se carga su estado inicial; los cambios posteriores se validan.
+    public void setEstado(EstadoDonacion nuevoEstado) {
+        if (nuevoEstado == null) throw new IllegalArgumentException("El estado de la donación es obligatorio");
+        if (estado != null) validarCambioEstado(nuevoEstado);
+        estado = nuevoEstado;
+    }
+
+    public void validarCambioEstado(EstadoDonacion nuevoEstado) {
+        if (!EstadoDonacionValidator.esTransicionValida(estado, nuevoEstado)) {
+            throw new IllegalStateException("No es posible pasar la donación de " + estado + " a " + nuevoEstado);
+        }
+    }
 
     public double calcularPesoTotalKg() {
         if (this.bienes == null) {

@@ -43,6 +43,7 @@ public class RutaService implements IRutaService {
   private final ICamionRepository camionRepository;
   private final IRutaMapper mapper;
   private final ObjectMapper objectMapper;
+  private final ResultadoPlanificacionService resultadoPlanificacionService;
 
   @Value("${app.webhook.client-secret}")
   private String secret;
@@ -58,7 +59,9 @@ public class RutaService implements IRutaService {
       throw new BusinessException("La ruta ya fue iniciada");
     }
 
+    cargarDatosActuales(ruta);
     ruta.iniciarRuta(dto.usuarioResponsable());
+    camionRepository.save(ruta.getCamionAsignado());
 
     rutaRepository.save(ruta);
 
@@ -72,7 +75,7 @@ public class RutaService implements IRutaService {
                       UUID.randomUUID(),
                       null,
                       donacionId,
-                      "EN_TRASLADO"
+                      entrega.getDonacion().getEstado().name()
               )
       );
     });
@@ -115,15 +118,30 @@ public class RutaService implements IRutaService {
 
   @Override
   public RutaDTO obtenerPorId(String id) {
-    return mapper.toDTO(getRutaOrThrow(id));
+    return mapper.toDTO(cargarDatosActuales(getRutaOrThrow(id)));
   }
 
   @Override
   public List<RutaDTO> obtenerTodas() {
     return rutaRepository.findAll()
             .stream()
+            .map(this::cargarDatosActuales)
             .map(mapper::toDTO)
             .toList();
+  }
+
+  // Entrega es la fuente de sus estados. La lista de IDs conserva el orden del recorrido.
+  private Ruta cargarDatosActuales(Ruta ruta) {
+    ruta.setEntregas(ruta.getEntregaIds().stream()
+            .map(id -> entregaRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("No existe la entrega " + id)))
+            .toList());
+    if (ruta.getCamionAsignado() != null) {
+      Camion camion = camionRepository.findById(ruta.getCamionAsignado().getId())
+              .orElseThrow(() -> new ResourceNotFoundException("No existe el camión de la ruta"));
+      ruta.setCamionAsignado(camion);
+    }
+    return ruta;
   }
 
   private Ruta getRutaOrThrow(String id) {
@@ -141,10 +159,14 @@ public class RutaService implements IRutaService {
   public void procesarEventoAsincrono(String rawBody) {
     try {
       RespuestaRutaDTO evento = objectMapper.readValue(rawBody, RespuestaRutaDTO.class);
-
-      if ("routing.completed".equals(evento.event_type())) {
-        guardarRutas(evento.data());
+      if (evento.request_id() == null || evento.event_type() == null) {
+        throw new IllegalArgumentException("El callback no tiene request_id o event_type");
       }
+      if (resultadoPlanificacionService.procesar(evento)) {
+        return;
+      }
+
+      log.warn("Callback ignorado: no existe la planificación {}", evento.request_id());
     } catch (Exception e) {
       log.error("Error al procesar el evento asíncrono de rutas: {}", e.getMessage(), e);
     }
@@ -157,7 +179,7 @@ public class RutaService implements IRutaService {
       Mac sha256_HMAC = Mac.getInstance(algorithm);
       sha256_HMAC.init(secretKey);
 
-      byte[] hash = sha256_HMAC.doFinal(rawBody.trim().getBytes(StandardCharsets.UTF_8));
+      byte[] hash = sha256_HMAC.doFinal(rawBody.getBytes(StandardCharsets.UTF_8));
       String expectedSignature = "sha256=" + HexFormat.of().formatHex(hash);
 
       return MessageDigest.isEqual(expectedSignature.getBytes(StandardCharsets.UTF_8),

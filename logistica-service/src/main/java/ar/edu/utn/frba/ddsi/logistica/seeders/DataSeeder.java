@@ -77,7 +77,7 @@ public class DataSeeder implements CommandLineRunner {
 
     Donacion donacion = new Donacion();
     donacion.setIdDonacion(1L);
-    donacion.setEstado(EstadoDonacion.LISTA_PARA_ENTREGAR);
+    donacion.setEstado(EstadoDonacion.ASIGNACION_REALIZADA);
     donacion.setDonante(donante);
     donacion.setEntidadDestino(entidad);
 
@@ -94,6 +94,12 @@ public class DataSeeder implements CommandLineRunner {
     ruta.setFechaPlanificacion(LocalDateTime.now());
     ruta.setEnCurso(false);
 
+    rutaRepository.save(ruta);
+    camion.reservar("seed", java.time.LocalDate.now());
+    camion.confirmarAsignacion("seed", ruta.getId());
+    ruta.asignarEntregas(List.of(entrega), "Seeder");
+    camionRepository.save(camion);
+    entregaRepository.save(entrega);
     rutaRepository.save(ruta);
   }
 }

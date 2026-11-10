@@ -10,11 +10,17 @@ import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mapstruct.factory.Mappers;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
+import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion;
 import java.util.List;
+@SpringJUnitConfig(classes = {IRutaMapperImpl.class, IEntregaMapperImpl.class})
 public class RutaMapperTest {
 
-  private final IRutaMapper mapper = Mappers.getMapper(IRutaMapper.class);
+  @Autowired
+  private IRutaMapper mapper;
 
   @Test
   @DisplayName("Mapear Ruta a RutaDTO")
@@ -43,12 +49,33 @@ public class RutaMapperTest {
   @DisplayName("Mapear RutaCreateDTO a Ruta")
   void toRuta() {
     RutaCreateDTO dto = new RutaCreateDTO(
-            1L,
-            List.of(2L, 3L)
+            "camion-1",
+            List.of("DON-2", "DON-3")
     );
 
     Ruta ruta = mapper.toRuta(dto);
 
     assertNotNull(ruta);
+    assertEquals(List.of("DON-2", "DON-3"), ruta.getEntregaIds());
+  }
+
+  @Test
+  void rutaUsaElMismoMapeoDeEntregaEHistorial() {
+    Camion camion = new Camion();
+    camion.setId("camion-abc");
+    Donacion donacion = new Donacion();
+    donacion.setIdDonacion(99L);
+    donacion.setEstado(EstadoDonacion.ASIGNACION_REALIZADA);
+    Entrega entrega = new Entrega();
+    entrega.setId("DON-99");
+    entrega.setDonacion(donacion);
+    entrega.asignarARuta("ruta", camion, 1, "Planificador");
+    Ruta ruta = new Ruta(camion);
+    ruta.setEntregas(List.of(entrega));
+    var dto = mapper.toDTO(ruta).entregas().getFirst();
+    assertEquals("DON-99", dto.idEntrega());
+    assertEquals("camion-abc", dto.idCamion());
+    assertEquals(99L, dto.idDonacion());
+    assertEquals("camion-abc", dto.historialEstados().getFirst().idCamion());
   }
 }

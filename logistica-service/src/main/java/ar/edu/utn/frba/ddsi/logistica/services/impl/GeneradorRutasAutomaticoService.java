@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -35,7 +34,6 @@ public class GeneradorRutasAutomaticoService implements IGeneradorRutasAutomatic
     @Value("${app.webhook.api-key}")
     private String apiKey;
 
-    @Scheduled(cron = "0 0 2 * * *") // A las 2:00 AM (horario de baja carga)
     public void planificarRutasProximaJornada() {
         System.out.println("Cron activado (02:00 AM) - Generando planes de rutas para la próxima jornada...");
 

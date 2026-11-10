@@ -13,7 +13,6 @@ import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.EntidadBeneficia
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.HistorialEstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Foto;
-import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion;
 import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IEntregaService;
@@ -61,20 +60,11 @@ public class EntregaService implements IEntregaService {
 
     entrega.confirmarRecepcion(fotosGuardadas, usuarioResponsable);
 
-    sincronizarEstadoDonacion(entrega);
-
     repository.save(entrega);
 
     this.eventPublisher.publishEvent(toEntregaExitosaEvent(entrega));
 
-    this.eventPublisher.publishEvent(
-            new CambioEstadoDonacionEvent(
-                    UUID.randomUUID(),
-                    null,
-                    entrega.getDonacion().getIdDonacion(),
-                    "ENTREGADA"
-            )
-    );
+    publicarCambioEstadoDonacion(entrega);
 
     return mapper.toDTO(entrega);
   }
@@ -115,9 +105,8 @@ public class EntregaService implements IEntregaService {
 
     entrega.marcarNoRecibida(dto.observacion(), dto.usuarioResponsable());
 
-    sincronizarEstadoDonacion(entrega);
-
     repository.save(entrega);
+    publicarCambioEstadoDonacion(entrega);
 
     this.eventPublisher.publishEvent(toEntregaFallidaEvent(entrega));
 
@@ -158,11 +147,20 @@ public class EntregaService implements IEntregaService {
 
     entrega.volverAPendiente(dto.observacion(), dto.usuarioResponsable());
 
-    sincronizarEstadoDonacion(entrega);
-
     repository.save(entrega);
+    publicarCambioEstadoDonacion(entrega);
 
     return mapper.toDTO(entrega);
+  }
+
+  private void publicarCambioEstadoDonacion(Entrega entrega) {
+    CambioEstadoDonacionEvent evento = new CambioEstadoDonacionEvent(
+            UUID.randomUUID(),
+            null,
+            entrega.getDonacion().getIdDonacion(),
+            entrega.getDonacion().getEstado().name()
+    );
+    eventPublisher.publishEvent(evento);
   }
 
   private Entrega getEntregaOrThrow(String id) {
@@ -179,15 +177,4 @@ public class EntregaService implements IEntregaService {
     }
   }
 
-  private void sincronizarEstadoDonacion(Entrega entrega) {
-    Donacion donacion = entrega.getDonacion();
-    if (donacion == null) return;
-
-    switch (entrega.getEstado()) {
-      case EN_TRASLADO -> donacion.setEstado(EstadoDonacion.EN_TRASLADO);
-      case ENTREGADA -> donacion.setEstado(EstadoDonacion.ENTREGADA);
-      case NO_RECIBIDA -> donacion.setEstado(EstadoDonacion.ENTREGA_FALLIDA);
-      case PENDIENTE -> donacion.setEstado(EstadoDonacion.EN_DEPOSITO);
-    }
-  }
 }

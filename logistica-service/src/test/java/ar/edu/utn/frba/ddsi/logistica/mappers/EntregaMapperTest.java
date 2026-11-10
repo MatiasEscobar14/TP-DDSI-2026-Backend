@@ -26,26 +26,28 @@ public class EntregaMapperTest {
 
     Donacion donacion = new Donacion();
     donacion.setIdDonacion(10L);
-    donacion.setEstado(EstadoDonacion.EN_TRASLADO);
+    donacion.setEstado(EstadoDonacion.ASIGNACION_REALIZADA);
 
     Camion camion = new Camion();
-    camion.setIdCamion(5L);
+    camion.setId("camion-5");
 
     Foto foto = new Foto();
     foto.setDescripcion("Foto");
 
     Entrega entrega = new Entrega();
-    entrega.setIdEntrega(1L);
+    entrega.setId("DON-1");
     entrega.setDonacion(donacion);
     entrega.setCamionResponsable(camion);
-    entrega.setEstado(EstadoEntrega.EN_TRASLADO);
+    entrega.asignarARuta("ruta", camion, 1, "Planificador");
+    entrega.iniciarTraslado(camion, "Chofer");
     entrega.setFotos(List.of(foto));
 
     EntregaDTO dto = mapper.toDTO(entrega);
 
-    assertEquals(1L, dto.idEntrega());
+    assertEquals("DON-1", dto.idEntrega());
     assertEquals(10L, dto.idDonacion());
-    assertEquals(5L, dto.idCamion());
+    assertEquals("camion-5", dto.idCamion());
+    assertEquals("camion-5", dto.historialEstados().getLast().idCamion());
     assertEquals(EstadoEntrega.EN_TRASLADO, dto.estado());
     assertEquals(1, dto.fotos().size());
   }
@@ -77,7 +79,7 @@ public class EntregaMapperTest {
     donacion.setIdDonacion(1L);
 
     Camion camion = new Camion();
-    camion.setIdCamion(7L);
+    camion.setId("7");
 
     Foto foto = new Foto();
     foto.setPath("/foto.png");

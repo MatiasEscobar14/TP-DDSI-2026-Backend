@@ -47,7 +47,7 @@ public class CamionServiceTest {
     Camion camion = new Camion();
 
     CamionDTO salida = new CamionDTO(
-            1L, // Podés dejarlo si tu DTO sigue exponiendo un número o ajustarlo si también lo pasaste a String
+            "1", // Podés dejarlo si tu DTO sigue exponiendo un número o ajustarlo si también lo pasaste a String
             "AAA111",
             20,
             3,
@@ -73,7 +73,7 @@ public class CamionServiceTest {
     camion.setId("1"); // Seteamos el ID como String
 
     CamionDTO dto = new CamionDTO(
-            1L,
+            "1",
             "AAA111",
             20,
             3,
@@ -95,7 +95,7 @@ public class CamionServiceTest {
 
     when(repository.findAll()).thenReturn(List.of(camion));
     when(mapper.toDTO(camion)).thenReturn(new CamionDTO(
-            1L,
+            "1",
             "AAA111",
             20,
             3,

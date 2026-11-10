@@ -170,8 +170,14 @@ public class IncentivosService implements IIncentivosService {
 
         switch (event.estadoDonacion()) {
 
-            case "EN_DEPOSITO" ->
+            case "EN_DEPOSITO" -> {
+                // Donaciones informa el alta del registro. Logística informa el regreso de una donación.
+                if (event.registroDonacionId() != null) {
                     registrarDonacion(event);
+                } else {
+                    ignorarEvento(event);
+                }
+            }
 
             case "ENTREGADA" ->
                     registrarEntrega(event);

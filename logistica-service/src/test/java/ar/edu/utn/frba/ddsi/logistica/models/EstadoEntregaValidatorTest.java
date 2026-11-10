@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 public class EstadoEntregaValidatorTest {
 
     @Test
-    void pendienteAEnTrasladoEsValido() {
-      assertTrue(EstadoEntregaValidator.esTransicionValida(EstadoEntrega.PENDIENTE, EstadoEntrega.EN_TRASLADO));
+    void pendienteAEnTrasladoEsInvalido() {
+      assertFalse(EstadoEntregaValidator.esTransicionValida(EstadoEntrega.PENDIENTE, EstadoEntrega.EN_TRASLADO));
     }
 
     @Test
@@ -38,6 +38,14 @@ public class EstadoEntregaValidatorTest {
     void entregadaAPendienteEsInvalido() {
       assertFalse(EstadoEntregaValidator.esTransicionValida(EstadoEntrega.ENTREGADA, EstadoEntrega.PENDIENTE));
     }
+
+    @Test void pendienteAAsignadaYAsignadaATrasladoSonValidas() {
+      assertTrue(EstadoEntregaValidator.esTransicionValida(EstadoEntrega.PENDIENTE, EstadoEntrega.ASIGNADA));
+      assertTrue(EstadoEntregaValidator.esTransicionValida(EstadoEntrega.ASIGNADA, EstadoEntrega.EN_TRASLADO));
+    }
+
+    @Test void estadosNulosSonInvalidos() {
+      assertFalse(EstadoEntregaValidator.esTransicionValida(null, EstadoEntrega.PENDIENTE));
+      assertFalse(EstadoEntregaValidator.esTransicionValida(EstadoEntrega.PENDIENTE, null));
+    }
 }
-
-

@@ -48,6 +48,12 @@ public class CamionService implements ICamionService {
         return mapper.toDTO(camionGuardado);
     }
 
+    public CamionDTO registrarRegresoAlDeposito(String id) {
+        Camion camion = getCamionOrThrow(id);
+        camion.registrarRegresoAlDeposito();
+        return mapper.toDTO(camionRepo.save(camion));
+    }
+
     @Override
     public void eliminar(String id) { // Cambiado a String
         Camion camion = getCamionOrThrow(id);

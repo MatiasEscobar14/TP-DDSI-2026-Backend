@@ -2,8 +2,6 @@ package ar.edu.utn.frba.ddsi.logistica.controllers;
 
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.IniciarRutaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.RutaDTO;
-import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
-import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IRutaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +19,6 @@ import java.util.List;
 public class RutaController {
 
   private final IRutaService service;
-  private final IRutaRepository rutaRepository;
 
   @GetMapping
   @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
@@ -43,7 +40,7 @@ public class RutaController {
 
   @GetMapping("/api/logistica/rutas")
   @PreAuthorize("hasRole('ADMIN')")
-  public List<Ruta> obtenerRutas() {
-    return rutaRepository.findAll();
+  public List<RutaDTO> obtenerRutas() {
+    return service.obtenerTodas();
   }
 }

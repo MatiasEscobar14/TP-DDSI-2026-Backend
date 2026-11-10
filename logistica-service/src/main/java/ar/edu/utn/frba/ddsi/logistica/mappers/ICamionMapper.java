@@ -10,10 +10,12 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface ICamionMapper {
 
+    @Mapping(target = "estado", ignore = true)
     @Mapping(target = "id", ignore = true)
     Camion toEntityFromCreate(CamionCreateDTO dto);
 
 
+    @Mapping(target = "estado", ignore = true)
     @Mapping(target = "id", source = "idCamion")
     Camion toEntity(CamionDTO dto);
 
@@ -21,6 +23,7 @@ public interface ICamionMapper {
     @Mapping(target = "idCamion", source = "id")
     CamionDTO toDTO(Camion camion);
 
+    @Mapping(target = "estado", ignore = true)
     @Mapping(target = "id", ignore = true)
     void updateCamion(CamionDTO dto, @MappingTarget Camion camion);
 }

@@ -40,6 +40,12 @@ public class RutaTest {
     ruta.setEntregas(List.of(entrega));
     ruta.setEnCurso(false);
 
+    ruta.setId("ruta-1");
+    for (int i = 0; i < ruta.getEntregas().size(); i++) {
+      ruta.getEntregas().get(i).asignarARuta("ruta-1", ruta.getCamionAsignado(), i + 1, "Planificador");
+    }
+    ruta.getCamionAsignado().reservar("plan", java.time.LocalDate.now());
+    ruta.getCamionAsignado().confirmarAsignacion("plan", "ruta-1");
     ruta.iniciarRuta("Chofer");
 
     assertTrue(ruta.getEnCurso());
@@ -52,6 +58,12 @@ public class RutaTest {
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega1,entrega2));
 
+    ruta.setId("ruta-1");
+    for (int i = 0; i < ruta.getEntregas().size(); i++) {
+      ruta.getEntregas().get(i).asignarARuta("ruta-1", ruta.getCamionAsignado(), i + 1, "Planificador");
+    }
+    ruta.getCamionAsignado().reservar("plan", java.time.LocalDate.now());
+    ruta.getCamionAsignado().confirmarAsignacion("plan", "ruta-1");
     ruta.iniciarRuta("Chofer");
 
     assertEquals(EstadoEntrega.EN_TRASLADO,entrega1.getEstado());
@@ -66,6 +78,12 @@ public class RutaTest {
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega1,entrega2));
 
+    ruta.setId("ruta-1");
+    for (int i = 0; i < ruta.getEntregas().size(); i++) {
+      ruta.getEntregas().get(i).asignarARuta("ruta-1", ruta.getCamionAsignado(), i + 1, "Planificador");
+    }
+    ruta.getCamionAsignado().reservar("plan", java.time.LocalDate.now());
+    ruta.getCamionAsignado().confirmarAsignacion("plan", "ruta-1");
     ruta.iniciarRuta("Chofer");
 
     assertEquals(camion,entrega1.getCamionResponsable());
@@ -79,13 +97,19 @@ public class RutaTest {
     ruta.setCamionAsignado(camion);
     ruta.setEntregas(List.of(entrega1, entrega2));
 
+    ruta.setId("ruta-1");
+    for (int i = 0; i < ruta.getEntregas().size(); i++) {
+      ruta.getEntregas().get(i).asignarARuta("ruta-1", ruta.getCamionAsignado(), i + 1, "Planificador");
+    }
+    ruta.getCamionAsignado().reservar("plan", java.time.LocalDate.now());
+    ruta.getCamionAsignado().confirmarAsignacion("plan", "ruta-1");
     ruta.iniciarRuta("Chofer");
 
-    assertEquals(1, entrega1.getHistorialEstados().size());
-    assertEquals(1, entrega2.getHistorialEstados().size());
+    assertEquals(2, entrega1.getHistorialEstados().size());
+    assertEquals(2, entrega2.getHistorialEstados().size());
 
-    assertEquals(EstadoEntrega.EN_TRASLADO, entrega1.getHistorialEstados().getFirst().getEstadoNuevo());
+    assertEquals(EstadoEntrega.EN_TRASLADO, entrega1.getHistorialEstados().getLast().getEstadoNuevo());
 
-    assertEquals("Chofer", entrega1.getHistorialEstados().getFirst().getUsuarioResponsable());
+    assertEquals("Chofer", entrega1.getHistorialEstados().getLast().getUsuarioResponsable());
   }
 }

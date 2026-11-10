@@ -30,6 +30,7 @@ public class EntregaTest {
   @DisplayName("Iniciar traslado cambia estado entrega")
   void iniciarTraslado() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     assertEquals(EstadoEntrega.EN_TRASLADO, entrega.getEstado());
@@ -39,6 +40,7 @@ public class EntregaTest {
   @DisplayName("Iniciar traslado asigna camion")
   void iniciarTrasladoAsignaCamion() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     assertEquals(camion, entrega.getCamionResponsable());
@@ -48,6 +50,7 @@ public class EntregaTest {
   @DisplayName("Iniciar traslado registra su fecha inicio")
   void iniciarTrasladoRegistraInicio() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     assertNotNull(entrega.getFechaInicioTraslado());
@@ -57,13 +60,14 @@ public class EntregaTest {
   @DisplayName("Iniciar traslado registra en su historial")
   void iniciarTrasladoDebeAgregarHistorial() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
-    assertEquals(1, entrega.getHistorialEstados().size());
+    assertEquals(2, entrega.getHistorialEstados().size());
 
-    HistorialEstadoEntrega historial = entrega.getHistorialEstados().getFirst();
+    HistorialEstadoEntrega historial = entrega.getHistorialEstados().getLast();
 
-    assertEquals(EstadoEntrega.PENDIENTE, historial.getEstadoAnterior());
+    assertEquals(EstadoEntrega.ASIGNADA, historial.getEstadoAnterior());
     assertEquals(EstadoEntrega.EN_TRASLADO, historial.getEstadoNuevo());
     assertEquals("Chofer", historial.getUsuarioResponsable());
   }
@@ -72,6 +76,7 @@ public class EntregaTest {
   @DisplayName("Confirmar recepción cambia estado entrega")
   void confirmarRecepcionCambiaEstado() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     Foto foto = new Foto();
@@ -85,6 +90,7 @@ public class EntregaTest {
   @DisplayName("Confirmar recepción debe persistir foto de confirmación")
   void confirmarRecepcionGuardaFotos() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     Foto foto = new Foto();
@@ -98,6 +104,7 @@ public class EntregaTest {
   @DisplayName("Confirmar recepción debe registrar fecha entrega")
   void confirmarRecepcionDebeRegistrarFechaEntrega() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     entrega.confirmarRecepcion(List.of(new Foto()),"Entidad");
@@ -109,6 +116,7 @@ public class EntregaTest {
   @DisplayName("Marca como no recibida cambia estado entrega")
   void marcarNoRecibidaDebeCambiarEstado() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     entrega.marcarNoRecibida("No estaba abierta","Entidad");
@@ -120,6 +128,7 @@ public class EntregaTest {
   @DisplayName("Volve a pendiente cambia estado entrega")
   void volverAPendienteDebeCambiarEstado() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     entrega.marcarNoRecibida("No estaba","Entidad");
@@ -140,6 +149,7 @@ public class EntregaTest {
   @DisplayName("Confirmar recepción entrega pide obligatoriamente foto")
   void confirmarRecepcionFotosObligatorias() {
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion,"Chofer");
 
     assertThrows(IllegalArgumentException.class, () -> entrega.confirmarRecepcion(null,"Entidad"));

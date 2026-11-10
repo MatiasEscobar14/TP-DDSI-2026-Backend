@@ -55,6 +55,7 @@ public class EntregaServiceTest {
   private Entrega crearEntregaEnTraslado() {
 
     Donacion donacion = new Donacion();
+    donacion.setIdDonacion(15L);
     donacion.setEstado(EstadoDonacion.EN_TRASLADO);
 
     Donante donante = new Donante();
@@ -74,6 +75,7 @@ public class EntregaServiceTest {
     Entrega entrega = new Entrega();
     entrega.setId("1");
 
+    entrega.asignarARuta("ruta-1", camion, 1, "Planificador");
     entrega.iniciarTraslado(camion, "Chofer");
 
     entrega.setDonacion(donacion);
@@ -130,6 +132,7 @@ public class EntregaServiceTest {
     verify(fileStorageService).guardarFotos(List.of(archivo));
 
     verify(repository).save(entrega);
+    verificarCambioPublicado("ENTREGADA", 1);
   }
 
   @Test
@@ -148,6 +151,7 @@ public class EntregaServiceTest {
     assertEquals(EstadoEntrega.NO_RECIBIDA, entrega.getEstado());
 
     assertEquals(EstadoDonacion.ENTREGA_FALLIDA, entrega.getDonacion().getEstado());
+    verificarCambioPublicado("ENTREGA_FALLIDA", 1);
   }
 
   @Test
@@ -170,6 +174,7 @@ public class EntregaServiceTest {
     assertEquals(EstadoEntrega.PENDIENTE, entrega.getEstado());
 
     assertEquals(EstadoDonacion.EN_DEPOSITO, entrega.getDonacion().getEstado());
+    verificarCambioPublicado("EN_DEPOSITO", 2);
   }
 
   @Test
@@ -191,5 +196,15 @@ public class EntregaServiceTest {
     when(repository.findById("1")).thenReturn(Optional.of(entrega)); // Cambiado a String
 
     assertThrows(BusinessException.class, () -> service.confirmarRecepcion("1", List.of(archivo), "Entidad")); // Cambiado a String
+  }
+
+  private void verificarCambioPublicado(String estadoFinal, int cantidad) {
+    var eventos = org.mockito.ArgumentCaptor.forClass(ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent.class);
+    org.mockito.Mockito.verify(eventPublisher, org.mockito.Mockito.times(cantidad)).publishEvent(eventos.capture());
+    var ultimo = eventos.getAllValues().getLast();
+    assertEquals(estadoFinal, ultimo.estadoDonacion());
+    assertEquals(15L, ultimo.donacionId());
+    org.junit.jupiter.api.Assertions.assertNull(ultimo.registroDonacionId());
+    assertNotNull(ultimo.eventId());
   }
 }

@@ -54,6 +54,12 @@ public class RutaServiceTest {
   @Mock
   private ApplicationEventPublisher eventPublisher;
 
+  @Mock
+  private tools.jackson.databind.ObjectMapper objectMapper;
+
+  @Mock
+  private ar.edu.utn.frba.ddsi.logistica.services.impl.ResultadoPlanificacionService resultadoPlanificacionService;
+
   @InjectMocks
   private RutaService service;
 
@@ -63,8 +69,13 @@ public class RutaServiceTest {
   void setUp() {
     Camion camion = new Camion();
     camion.setPatente("ABC123");
+    camion.setId("c1");
+    camion.reservar("plan", java.time.LocalDate.now());
+    camion.confirmarAsignacion("plan", "1");
 
     Donacion donacion = new Donacion();
+    donacion.setIdDonacion(15L);
+    donacion.setEstado(ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoDonacion.ASIGNACION_REALIZADA);
 
     Donante donante = new Donante();
     donante.setNombre("Juan Perez");
@@ -76,13 +87,18 @@ public class RutaServiceTest {
 
     Entrega entrega = new Entrega();
     entrega.setDonacion(donacion);
+    entrega.setId("e1");
 
     ruta = new Ruta(camion);
 
     ruta.setId("1"); // El ID de la entidad Ruta sigue siendo String (por MongoDB)
     ruta.setCamionAsignado(camion);
+    entrega.asignarARuta("1", camion, 1, "Planificador");
     ruta.setEntregas(List.of(entrega));
     ruta.setEnCurso(false);
+    ruta.setEntregaIds(List.of("e1"));
+    org.mockito.Mockito.lenient().when(camionRepository.findById("c1")).thenReturn(Optional.of(camion));
+    org.mockito.Mockito.lenient().when(entregaRepository.findById("e1")).thenReturn(Optional.of(entrega));
   }
 
   @Test
@@ -90,7 +106,7 @@ public class RutaServiceTest {
     IniciarRutaDTO input = new IniciarRutaDTO("Chofer");
 
     RutaDTO output = new RutaDTO(
-            1L, // <-- Ajustado a Long para coincidir con el constructor de RutaDTO
+            "1", // Identificador de MongoDB
             "ABC123",
             List.of(),
             true
@@ -134,8 +150,63 @@ public class RutaServiceTest {
     service.iniciarRuta("1", input);
 
     assertEquals(EstadoEntrega.EN_TRASLADO, ruta.getEntregas().getFirst().getEstado());
+    var eventos = org.mockito.ArgumentCaptor.forClass(ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent.class);
+    verify(eventPublisher).publishEvent(eventos.capture());
+    assertEquals("EN_TRASLADO", eventos.getValue().estadoDonacion());
+    assertEquals(15L, eventos.getValue().donacionId());
+    org.junit.jupiter.api.Assertions.assertNull(eventos.getValue().registroDonacionId());
+    assertNotNull(eventos.getValue().eventId());
 
     verify(repository).save(ruta);
     verify(entregaRepository).save(ruta.getEntregas().getFirst());
+  }
+
+  @Test
+  void consultarRutaMuestraLaRecepcionActualEnLugarDeLaCopiaAnterior() {
+    Entrega actual = ruta.getEntregas().getFirst();
+    actual.iniciarTraslado(ruta.getCamionAsignado(), "Chofer");
+    actual.confirmarRecepcion(List.of(new ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Foto()), "Entidad");
+    Entrega copiaAnterior = new Entrega();
+    copiaAnterior.setId("e1");
+    ruta.setEntregas(List.of(copiaAnterior));
+    when(repository.findById("1")).thenReturn(Optional.of(ruta));
+    when(mapper.toDTO(ruta)).thenReturn(mock(RutaDTO.class));
+
+    service.obtenerPorId("1");
+
+    assertEquals(EstadoEntrega.ENTREGADA, ruta.getEntregas().getFirst().getEstado());
+    org.junit.jupiter.api.Assertions.assertSame(actual, ruta.getEntregas().getFirst());
+    verify(repository, never()).save(any());
+    verify(mapper).toDTO(ruta);
+  }
+
+  @Test
+  void listarRutasCargaLasEntregasEnElOrdenDeLosIds() {
+    Entrega segunda = new Entrega();
+    segunda.setId("e2");
+    ruta.setEntregaIds(List.of("e2", "e1"));
+    when(entregaRepository.findById("e2")).thenReturn(Optional.of(segunda));
+    when(repository.findAll()).thenReturn(List.of(ruta));
+    when(mapper.toDTO(ruta)).thenReturn(mock(RutaDTO.class));
+
+    service.obtenerTodas();
+
+    assertEquals(List.of("e2", "e1"), ruta.getEntregas().stream().map(Entrega::getId).toList());
+    verify(repository, never()).save(any());
+  }
+
+  @Test
+  void callbackDesconocidoNoCreaRutasVacias() {
+    String body = "callback";
+    var evento = new ar.edu.utn.frba.ddsi.logistica.dtos.input.RespuestaRutaDTO(
+            "evento", "routing.completed", "desconocida", null,
+            new ar.edu.utn.frba.ddsi.logistica.dtos.input.PlanningResultDto(List.of(), List.of()), null);
+    when(objectMapper.readValue(body, ar.edu.utn.frba.ddsi.logistica.dtos.input.RespuestaRutaDTO.class)).thenReturn(evento);
+    when(resultadoPlanificacionService.procesar(evento)).thenReturn(false);
+
+    service.procesarEventoAsincrono(body);
+
+    verify(repository, never()).save(any());
+    org.mockito.Mockito.verifyNoInteractions(camionRepository);
   }
 }

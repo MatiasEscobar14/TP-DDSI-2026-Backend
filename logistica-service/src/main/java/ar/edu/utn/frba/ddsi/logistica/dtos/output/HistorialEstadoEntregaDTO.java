@@ -9,5 +9,5 @@ public record HistorialEstadoEntregaDTO(
     LocalDateTime fechaCambio,
     String observacion,
     String usuarioResponsable,
-    Long idCamion
+    String idCamion
 ){}
