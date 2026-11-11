@@ -37,9 +37,9 @@ public class DataSeeder implements CommandLineRunner {
     Camion camion = new Camion();
 
     camion.setPatente("AA123BB");
-    camion.setCapacidadCarga(5000);
-    camion.setCapacidadVolumen(25);
-    camion.setAltura(3);
+    camion.setCapacidadCarga(5000.0);
+    camion.setCapacidadVolumen(25.0);
+    camion.setAltura(3.0);
     camion.setEstaEnDeposito(true);
 
     camionRepository.save(camion);

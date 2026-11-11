@@ -47,7 +47,7 @@ class GeneradorRutasV2Test {
         deposito.setUbicacion(ubicacion);
         when(depositos.findAll()).thenReturn(List.of(deposito));
         flota = IntStream.range(0, 20).mapToObj(i -> {
-            Camion c = new Camion(); c.setId("C" + i); c.setCapacidadCarga(1000); c.setCapacidadVolumen(10); return c;
+            Camion c = new Camion(); c.setId("C" + i); c.setCapacidadCarga(1000.0); c.setCapacidadVolumen(10.0); return c;
         }).toList();
         when(camiones.findAll()).thenReturn(flota);
         when(camiones.findById(anyString())).thenAnswer(inv -> flota.stream().filter(c -> c.getId().equals(inv.getArgument(0))).findFirst());

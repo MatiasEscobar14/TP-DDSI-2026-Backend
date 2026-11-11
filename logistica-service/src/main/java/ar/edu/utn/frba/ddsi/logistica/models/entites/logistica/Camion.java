@@ -25,7 +25,7 @@ public class Camion {
     private Double capacidadVolumen; // m^3
     private Double altura; // m
     private Double capacidadCarga; //Kg
-    private Boolean estaEnDeposito;
+    private Boolean estaEnDeposito = true;
     private UbicacionCamion ubicacionActual;
     private EstadoCamion estado = EstadoCamion.DISPONIBLE;
     private String planificacionId;

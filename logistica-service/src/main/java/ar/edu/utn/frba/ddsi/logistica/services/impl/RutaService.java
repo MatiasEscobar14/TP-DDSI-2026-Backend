@@ -12,7 +12,6 @@ import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
-import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.ICamionRepository;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IEntregaRepository;
 import ar.edu.utn.frba.ddsi.logistica.repositories.interfaces.IRutaRepository;
@@ -79,7 +78,6 @@ public class RutaService implements IRutaService {
 
     // Las entregas asociadas pasan a estado EN_TRASLADO
     ruta.getEntregas().forEach(entrega -> {
-      entrega.setEstado(EstadoEntrega.EN_TRASLADO);
       entregaRepository.save(entrega);
     });
 
@@ -134,7 +132,7 @@ public class RutaService implements IRutaService {
 
   @Override
   public RutaDTO obtenerPorId(String id) {
-    return mapper.toDTO(getRutaOrThrow(id));
+    return mapper.toDTO(cargarDatosActuales(getRutaOrThrow(id)));
   }
 
   @Override
@@ -182,9 +180,7 @@ public class RutaService implements IRutaService {
         return;
       }
 
-      if ("routing.completed".equals(evento.event_type())) {
-        guardarRutas(evento.data());
-      }
+      log.warn("Callback ignorado: no existe la planificación {}", evento.request_id());
     } catch (Exception e) {
       log.error("Error al procesar el evento asíncrono de rutas: {}", e.getMessage(), e);
     }
@@ -197,7 +193,7 @@ public class RutaService implements IRutaService {
       Mac sha256_HMAC = Mac.getInstance(algorithm);
       sha256_HMAC.init(secretKey);
 
-      byte[] hash = sha256_HMAC.doFinal(rawBody.trim().getBytes(StandardCharsets.UTF_8));
+      byte[] hash = sha256_HMAC.doFinal(rawBody.getBytes(StandardCharsets.UTF_8));
       String expectedSignature = "sha256=" + HexFormat.of().formatHex(hash);
 
       return MessageDigest.isEqual(expectedSignature.getBytes(StandardCharsets.UTF_8),

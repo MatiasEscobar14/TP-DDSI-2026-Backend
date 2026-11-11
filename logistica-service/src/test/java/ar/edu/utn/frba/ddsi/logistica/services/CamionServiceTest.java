@@ -39,9 +39,9 @@ public class CamionServiceTest {
     CamionCreateDTO dto = new CamionCreateDTO(
             "CAM-01",
             "AA111VV",
-            20,
-            20,
-            5000
+            20.0,
+            20.0,
+            5000.0
     );
 
     Camion camion = new Camion();
@@ -49,10 +49,10 @@ public class CamionServiceTest {
     CamionDTO salida = new CamionDTO(
             "1", // Podés dejarlo si tu DTO sigue exponiendo un número o ajustarlo si también lo pasaste a String
             "AAA111",
-            20,
-            3,
-            5000,
-            true
+            20.0,
+            3.0,
+            5000.0,
+            true, null, null, null, null
     );
 
     when(mapper.toEntityFromCreate(dto)).thenReturn(camion);
@@ -75,10 +75,10 @@ public class CamionServiceTest {
     CamionDTO dto = new CamionDTO(
             "1",
             "AAA111",
-            20,
-            3,
-            5000,
-            true
+            20.0,
+            3.0,
+            5000.0,
+            true, null, null, null, null
     );
 
     when(repository.findById("1")).thenReturn(Optional.of(camion)); // Pasamos String
@@ -97,10 +97,10 @@ public class CamionServiceTest {
     when(mapper.toDTO(camion)).thenReturn(new CamionDTO(
             "1",
             "AAA111",
-            20,
-            3,
-            5000,
-            true
+            20.0,
+            3.0,
+            5000.0,
+            true, null, null, null, null
     ));
 
     assertEquals(1, service.obtenerTodos().size());

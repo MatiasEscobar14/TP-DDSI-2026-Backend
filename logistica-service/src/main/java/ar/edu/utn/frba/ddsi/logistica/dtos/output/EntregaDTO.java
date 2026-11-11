@@ -6,11 +6,11 @@ import java.util.List;
 
 public record EntregaDTO(
     String idEntrega,
-    String idDonacion,
+    Long idDonacion,
     String descripcionDonacion,
     String camionPatente,
     EstadoEntrega estado,
-    Long idCamion,
+    String idCamion,
     LocalDateTime fechaInicioTraslado,
     LocalDateTime fechaEntrega,
     List<FotoDTO> fotos,

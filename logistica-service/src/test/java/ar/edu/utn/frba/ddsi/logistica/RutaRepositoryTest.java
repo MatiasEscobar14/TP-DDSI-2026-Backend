@@ -37,7 +37,7 @@ class RutaRepositoryTest {
         camionDePrueba = new Camion();
         camionDePrueba.setPatente("AA123BB");
         camionDePrueba.setCodigo("CAM-001");
-        camionDePrueba.setCapacidadCarga(5000);
+        camionDePrueba.setCapacidadCarga(5000.0);
         camionRepository.save(camionDePrueba);
     }
 

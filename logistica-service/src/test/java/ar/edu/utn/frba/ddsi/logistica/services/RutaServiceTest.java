@@ -200,13 +200,26 @@ public class RutaServiceTest {
     String body = "callback";
     var evento = new ar.edu.utn.frba.ddsi.logistica.dtos.input.RespuestaRutaDTO(
             "evento", "routing.completed", "desconocida", null,
-            new ar.edu.utn.frba.ddsi.logistica.dtos.input.PlanningResultDto(List.of(), List.of()), null);
+            new ar.edu.utn.frba.ddsi.logistica.dtos.input.PlanningResultDto(List.of(mock(ar.edu.utn.frba.ddsi.logistica.dtos.input.RouteResultDto.class)), List.of()), null);
     when(objectMapper.readValue(body, ar.edu.utn.frba.ddsi.logistica.dtos.input.RespuestaRutaDTO.class)).thenReturn(evento);
     when(resultadoPlanificacionService.procesar(evento)).thenReturn(false);
 
     service.procesarEventoAsincrono(body);
 
     verify(repository, never()).save(any());
-    org.mockito.Mockito.verifyNoInteractions(camionRepository);
+    org.mockito.Mockito.verifyNoInteractions(camionRepository, entregaRepository);
+  }
+
+  @Test
+  void firmaValidaConservaLosEspaciosDelBodyOriginal() throws Exception {
+    String secreto = "secreto-de-prueba";
+    org.springframework.test.util.ReflectionTestUtils.setField(service, "secret", secreto);
+    String body = " \n{\"request_id\":\"plan-1\"}\n ";
+    javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+    mac.init(new javax.crypto.spec.SecretKeySpec(secreto.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+    String firma = "sha256=" + java.util.HexFormat.of().formatHex(mac.doFinal(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+
+    assertTrue(service.esFirmaValida(body, firma));
+    org.junit.jupiter.api.Assertions.assertFalse(service.esFirmaValida(body.trim(), firma));
   }
 }
