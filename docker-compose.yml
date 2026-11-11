@@ -6,7 +6,7 @@ services:
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: tpa-rabbitmq
-    restart: unless-stopped
+    restart: always
     ports:
       - "5672:5672"
       - "127.0.0.1:15673:15672"
@@ -58,7 +58,7 @@ services:
       args:
         SERVICE_NAME: donaciones-service
     container_name: tpa-donaciones-service
-    restart: unless-stopped
+    restart: always
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -94,7 +94,7 @@ services:
       args:
         SERVICE_NAME: notificaciones-service
     container_name: tpa-notificaciones-service
-    restart: unless-stopped
+    restart: always
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -130,7 +130,7 @@ services:
       args:
         SERVICE_NAME: incentivos-service
     container_name: tpa-incentivos-service
-    restart: unless-stopped
+    restart: always
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -157,7 +157,7 @@ services:
   mongo:
     image: mongo:latest
     container_name: tpa-mongo
-    restart: unless-stopped
+    restart: always
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
@@ -182,7 +182,7 @@ services:
       args:
         SERVICE_NAME: logistica-service
     container_name: tpa-logistica-service
-    restart: unless-stopped
+    restart: always
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -215,7 +215,7 @@ services:
       args:
         SERVICE_NAME: autenticacion-service
     container_name: tpa-autenticacion-service
-    restart: unless-stopped
+    restart: always
     depends_on:
       mysql:
         condition: service_healthy
