@@ -34,7 +34,7 @@ public class SecurityConfig {
                     autorizaciones.requestMatchers(HttpMethod.POST, "/api/logistica/*/ubicacion").permitAll();
                     // Handshake SockJS/STOMP del seguimiento en vivo: el navegador no puede mandar el JWT en el header.
                     autorizaciones.requestMatchers("/ws/**").permitAll();
-
+                    autorizaciones.requestMatchers("/graphql", "/graphiql", "/graphiql/**").permitAll();
                     autorizaciones.anyRequest().authenticated();
                 })
                 .addFilterBefore(new DispositivoApiKeyFilter(apiKeyDispositivos), UsernamePasswordAuthenticationFilter.class)
