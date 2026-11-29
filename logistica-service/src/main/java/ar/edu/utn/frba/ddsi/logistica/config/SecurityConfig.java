@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.logistica.config;
 import ar.edu.utn.frba.ddsi.logistica.filters.DispositivoApiKeyFilter;
 import ar.edu.utn.frba.ddsi.logistica.filters.JwtAuthenticationFilter;
 import ar.edu.utn.frba.ddsi.common.utils.JwtUtil; // ¡Importado desde la common-lib!
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -37,6 +38,9 @@ public class SecurityConfig {
 
                     autorizaciones.anyRequest().authenticated();
                 })
+                .exceptionHandling(excepciones -> excepciones
+                        .authenticationEntryPoint((request, response, ex) ->
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Se requiere autenticación")))
                 .addFilterBefore(new DispositivoApiKeyFilter(apiKeyDispositivos), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 

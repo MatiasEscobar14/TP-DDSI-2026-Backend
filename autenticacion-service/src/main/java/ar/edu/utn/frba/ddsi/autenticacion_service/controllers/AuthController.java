@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.autenticacion_service.dto.RefreshRequest;
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.RegistroUsuarioDTO;
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.TokenResponse;
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.UserRolesPermissionsDTO;
+import ar.edu.utn.frba.ddsi.autenticacion_service.dto.UsuarioRegistradoMasivoDTO;
 import ar.edu.utn.frba.ddsi.autenticacion_service.exceptions.CredencialesInvalidasException;
 import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion_service.services.LoginService;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -83,6 +85,17 @@ public class AuthController {
                 .build();
 
         return ResponseEntity.status(HttpStatus.CREATED).body(respuestaAutenticacion);
+    }
+
+    @PostMapping("/registro-masivo")
+    public ResponseEntity<List<UsuarioRegistradoMasivoDTO>> registrarUsuariosMasivo(
+            @RequestBody List<RegistroUsuarioDTO> solicitudes) {
+        if (solicitudes == null) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        List<UsuarioRegistradoMasivoDTO> usuariosCreados = loginService.registrarUsuariosMasivo(solicitudes);
+        return ResponseEntity.status(HttpStatus.CREATED).body(usuariosCreados);
     }
 
     @DeleteMapping("/usuarios/{id}")

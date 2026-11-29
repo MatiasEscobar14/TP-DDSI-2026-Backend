@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.notificaciones.config;
 
 import ar.edu.utn.frba.ddsi.common.utils.JwtUtil;
 import ar.edu.utn.frba.ddsi.notificaciones.filters.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -26,6 +27,9 @@ public class SecurityConfig {
                     autorizaciones.requestMatchers("/error").permitAll();
                     autorizaciones.anyRequest().authenticated();
                 })
+                .exceptionHandling(excepciones -> excepciones
+                        .authenticationEntryPoint((request, response, ex) ->
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Se requiere autenticación")))
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         return httpSecurity.build();

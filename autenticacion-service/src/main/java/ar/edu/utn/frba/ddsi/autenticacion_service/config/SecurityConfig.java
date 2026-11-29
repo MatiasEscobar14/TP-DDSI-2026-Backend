@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.autenticacion_service.config;
 
 import ar.edu.utn.frba.ddsi.autenticacion_service.filters.JwtAuthenticationFilter;
 import ar.edu.utn.frba.ddsi.autenticacion_service.utils.JwtUtil;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -26,11 +27,15 @@ public class SecurityConfig {
                     autorizaciones.requestMatchers(
                             "/api/auth/login",
                             "/api/auth/registro",
+                            "/api/auth/registro-masivo",
                             "/api/auth/refresh",
                             "/error"
                     ).permitAll();
                     autorizaciones.anyRequest().authenticated();
                 })
+                .exceptionHandling(excepciones -> excepciones
+                        .authenticationEntryPoint((request, response, ex) ->
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Se requiere autenticación")))
                 .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         return httpSecurity.build();

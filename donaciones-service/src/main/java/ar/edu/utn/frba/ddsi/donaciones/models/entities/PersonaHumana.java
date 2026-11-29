@@ -17,7 +17,10 @@ import jakarta.persistence.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "persona_humana")
+@Table(
+        name = "persona_humana",
+        indexes = @Index(name = "idx_persona_humana_nro_documento", columnList = "nro_documento")
+)
 public class PersonaHumana {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
