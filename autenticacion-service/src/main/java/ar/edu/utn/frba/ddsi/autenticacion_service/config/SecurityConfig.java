@@ -29,6 +29,8 @@ public class SecurityConfig {
                             "/api/auth/registro",
                             "/api/auth/registro-masivo",
                             "/api/auth/refresh",
+                            "/actuator/health",
+                            "/actuator/health/**",
                             "/error"
                     ).permitAll();
                     autorizaciones.anyRequest().authenticated();

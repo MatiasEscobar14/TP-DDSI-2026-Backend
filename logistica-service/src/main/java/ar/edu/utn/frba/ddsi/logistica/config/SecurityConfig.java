@@ -27,7 +27,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizaciones -> {
-                    autorizaciones.requestMatchers("/error").permitAll();
+                    autorizaciones.requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll();
                     autorizaciones.requestMatchers("/api/logistica/callback").permitAll();
                     // Simulador del GPS servido desde static/: mismo origen que la API, sin CORS.
                     autorizaciones.requestMatchers(HttpMethod.GET, "/simulador-gps.html").permitAll();

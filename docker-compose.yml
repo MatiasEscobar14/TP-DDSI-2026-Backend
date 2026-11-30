@@ -78,6 +78,14 @@ services:
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8080:8080"
+    labels:
+      reinicio-automatico: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     volumes:
       - donaciones-images:/app/uploads/images
     networks:
@@ -117,6 +125,14 @@ services:
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8081:8081"
+    labels:
+      reinicio-automatico: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks:
       - tpa-network
 
@@ -148,6 +164,14 @@ services:
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8082:8082"
+    labels:
+      reinicio-automatico: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks:
       - tpa-network
 
@@ -202,6 +226,14 @@ services:
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8083:8083"
+    labels:
+      reinicio-automatico: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8083/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks:
       - tpa-network
 
@@ -228,6 +260,39 @@ services:
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8085:8085"
+    labels:
+      reinicio-automatico: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8085/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - tpa-network
+
+
+  autoreinicio-servicios:
+    image: willfarrell/autoheal:1.2.0
+    container_name: tpa-autoreinicio-servicios
+    restart: always
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: reinicio-automatico
+      AUTOHEAL_INTERVAL: "10"
+      AUTOHEAL_START_PERIOD: "60"
+      AUTOHEAL_DEFAULT_STOP_TIMEOUT: "10"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+
+  monitoreo-salud:
+    image: louislam/uptime-kuma:2
+    container_name: tpa-monitoreo-salud
+    restart: always
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - monitoreo-salud-datos:/app/data
     networks:
       - tpa-network
 
@@ -239,6 +304,7 @@ volumes:
   mysql-data:
   mongo-data:
   donaciones-images:
+  monitoreo-salud-datos:
 
 
 # ==========================

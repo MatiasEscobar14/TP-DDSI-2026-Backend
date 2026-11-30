@@ -24,7 +24,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizaciones -> {
-                    autorizaciones.requestMatchers("/error").permitAll();
+                    autorizaciones.requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll();
                     autorizaciones.anyRequest().authenticated();
                 })
                 .exceptionHandling(excepciones -> excepciones
