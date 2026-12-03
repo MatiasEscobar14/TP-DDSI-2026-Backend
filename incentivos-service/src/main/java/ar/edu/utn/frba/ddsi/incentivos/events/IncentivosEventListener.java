@@ -38,12 +38,14 @@ public class IncentivosEventListener {
     @RabbitListener(queues = "${incentivos.queues.donacion-cambio-estado}")
     public void handleCambioEstadoDonacion(CambioEstadoDonacionEvent event) {
 
+        log.info("flujo=incentivos_donacion resultado=recibido eventId={} registroDonacionId={} donacionId={} estado={}",
+                event.eventId(), event.registroDonacionId(), event.donacionId(), event.estadoDonacion());
         try {
             incentivosService.registrarCambioEstadoDonacion(event);
         } catch (Exception e) {
             log.error(
-                    "!!! ERROR PROCESANDO EVENTO | eventId={}",
-                    event.eventId(),
+                    "flujo=incentivos_donacion resultado=fallido eventId={} registroDonacionId={} donacionId={} estado={}",
+                    event.eventId(), event.registroDonacionId(), event.donacionId(), event.estadoDonacion(),
                     e
             );
 

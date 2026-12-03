@@ -7,7 +7,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionFiltroDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.donacion.DonacionUpdateDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventListener;
+import ar.edu.utn.frba.ddsi.donaciones.events.dto.RecepcionDonacionConfirmada;
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.CambioEstadoDonacionEvent;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
@@ -179,7 +179,10 @@ public class DonacionService implements IDonacionService {
     }
     registroDonacionRepository.save(registroDonacion);
 
-    registrarDonacionCreada(registroDonacion);
+    UUID eventId = registrarDonacionCreada(registroDonacion);
+    applicationEventPublisher.publishEvent(new RecepcionDonacionConfirmada(
+        registroDonacion.getId(), donaciones.stream().map(Donacion::getId).toList(),
+        bienes.size(), fotos.size(), eventId));
 
     return mapper.toDTO(registroDonacion);
   }
@@ -352,7 +355,7 @@ public class DonacionService implements IDonacionService {
     }
 
     if (bien.fechaVencimiento() != null && bien.fechaVencimiento().isBefore(LocalDate.now())) {
-      throw new BusinessException("El bien \"" + bien.descripcion() + "\" ya está vencido y no puede donarse");
+      throw new BusinessException("BIEN_VENCIDO", "El bien \"" + bien.descripcion() + "\" ya está vencido y no puede donarse");
     }
   }
 
@@ -430,7 +433,7 @@ public class DonacionService implements IDonacionService {
     }
   }
 
-  private void registrarDonacionCreada(RegistroDonacion registroDonacion) {
+  private UUID registrarDonacionCreada(RegistroDonacion registroDonacion) {
     CambioEstadoDonacionEvent event =
             new CambioEstadoDonacionEvent(
                     UUID.randomUUID(),
@@ -440,6 +443,7 @@ public class DonacionService implements IDonacionService {
             );
 
     applicationEventPublisher.publishEvent(event);
+    return event.eventId();
   }
 
   private void registrarCambioDeEstado(Donacion donacion){

@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.services.interfaces.ICategoriaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,12 +23,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/donaciones-service/categorias")
 @RequiredArgsConstructor
+@Slf4j
 public class CategoriaController{
 
   private final ICategoriaService service;
 
   @GetMapping
   public List<CategoriaDTO> obtenerTodas() {
+    log.debug("Consulta de categorias recibida");
     return service.obtenerTodas();
   }
 
