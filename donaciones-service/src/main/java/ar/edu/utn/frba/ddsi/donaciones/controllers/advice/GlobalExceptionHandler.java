@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.error.ErrorResponse;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,7 +25,8 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
   @ExceptionHandler(ResourceNotFoundException.class)
-  public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
+  public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
+    registrarRechazoRecepcion(request, "RECURSO_NO_ENCONTRADO");
     return build(HttpStatus.NOT_FOUND, "not_found", ex.getMessage());
   }
 
@@ -34,13 +36,16 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler({BusinessException.class, IllegalArgumentException.class})
-  public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex) {
+  public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex, HttpServletRequest request) {
+    registrarRechazoRecepcion(request,
+        ex instanceof BusinessException negocio ? negocio.getCodigo() : "ARGUMENTO_INVALIDO");
     return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
   }
 
   // Validaciones de los DTOs de entrada (@NotBlank, @NotNull, etc.) y parametros que no se pudieron convertir
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+  public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+    registrarRechazoRecepcion(request, "CAMPOS_INVALIDOS");
     String mensaje = ex.getBindingResult().getFieldErrors().stream()
         .map(error -> error.getField() + ": " + (error.isBindingFailure() ? "valor inválido" : error.getDefaultMessage()))
         .collect(Collectors.joining("; "));
@@ -49,13 +54,15 @@ public class GlobalExceptionHandler {
 
   // Body con JSON mal formado o parametros con un tipo invalido (ej. ?estado=OTRO)
   @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
-  public ResponseEntity<ErrorResponse> handleRequestInvalida() {
+  public ResponseEntity<ErrorResponse> handleRequestInvalida(HttpServletRequest request) {
+    registrarRechazoRecepcion(request, "FORMATO_INVALIDO");
     return build(HttpStatus.BAD_REQUEST, "bad_request", "La solicitud tiene datos con un formato inválido");
   }
 
   // Fotos que superan los limites configurados en el .properties
   @ExceptionHandler(MaxUploadSizeExceededException.class)
-  public ResponseEntity<ErrorResponse> handleArchivoDemasiadoGrande() {
+  public ResponseEntity<ErrorResponse> handleArchivoDemasiadoGrande(HttpServletRequest request) {
+    registrarRechazoRecepcion(request, "ARCHIVO_DEMASIADO_GRANDE");
     return build(HttpStatus.BAD_REQUEST, "bad_request", "Cada imagen puede pesar hasta 5 MB");
   }
 
@@ -71,9 +78,24 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(Exception.class)
-  public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
-    log.error("Error no controlado", ex);
+  public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request) {
+    if (esRecepcion(request)) {
+      log.error("flujo=recepcion_donacion resultado=fallida causa=ERROR_INTERNO", ex);
+    } else {
+      log.error("Error no controlado", ex);
+    }
     return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_error", "Ocurrió un error interno");
+  }
+
+  private boolean esRecepcion(HttpServletRequest request) {
+    return "POST".equals(request.getMethod())
+        && (request.getContextPath() + "/donaciones-service/donaciones").equals(request.getRequestURI());
+  }
+
+  private void registrarRechazoRecepcion(HttpServletRequest request, String causa) {
+    if (esRecepcion(request)) {
+      log.warn("flujo=recepcion_donacion resultado=rechazada causa={}", causa);
+    }
   }
 
   private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message) {

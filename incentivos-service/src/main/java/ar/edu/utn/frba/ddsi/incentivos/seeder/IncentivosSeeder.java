@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.incentivos.repositories.donante.IDonanteRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.misiones.IMisionesRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.subcategorias.ISubcategoriasRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class IncentivosSeeder implements CommandLineRunner {
 
     private final ICategoriasRepository categoriasRepository;
@@ -33,7 +35,14 @@ public class IncentivosSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (donanteRepository.count() > 0) {
+        // Datos de demostracion: cargar solo sobre una base vacia.
+        // Ante una carga parcial, conservar los datos y no recrear misiones ni progresos.
+        if (donanteRepository.count() > 0
+                || categoriasRepository.count() > 0
+                || subcategoriasRepository.count() > 0
+                || misionRepository.count() > 0
+                || registroDonacionesRepository.count() > 0) {
+            log.info("Seeder de Incentivos omitido: existen datos previos");
             return;
         }
 
@@ -239,7 +248,7 @@ public class IncentivosSeeder implements CommandLineRunner {
         registroCarlos.setDonaciones(donacionesCarlos);
         registroDonacionesRepository.save(registroCarlos);
 
-        System.out.println("Seeder de Incentivos cargado correctamente");
+        log.info("Carga inicial de Incentivos preparada; pendiente de confirmar la transaccion");
     }
 
     private Donante crearDonante(Long id, String nombre, List<Mision> misiones) {

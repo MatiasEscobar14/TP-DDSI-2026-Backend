@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.TransactionStatus;
+import org.springframework.dao.DataIntegrityViolationException;
 import java.util.*;
 import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,6 +25,30 @@ class CambiosEstadoDonacionTest {
     private final TransactionTemplate transaction = mock(TransactionTemplate.class);
     private final IncentivosService servicio = new IncentivosService(null, null, null, mock(org.springframework.context.ApplicationEventPublisher.class),
             eventos, client, null, transaction, donaciones);
+
+    @Test void eventoDuplicadoNoConsultaNiActualizaProgreso() {
+        var evento = new CambioEstadoDonacionEvent(UUID.randomUUID(), 20L, null, "EN_DEPOSITO");
+        when(eventos.existsByEventId(evento.eventId())).thenReturn(true);
+        servicio.registrarCambioEstadoDonacion(evento);
+        verifyNoInteractions(client, transaction);
+    }
+
+    @Test void falloDeIntegridadSinEventoPersistidoSePropaga() {
+        var evento = new CambioEstadoDonacionEvent(UUID.randomUUID(), 20L, null, "EN_DEPOSITO");
+        when(client.obtenerRegistroDonacionPorId(20L)).thenReturn(new RegistroDonacionInputDTO(20L, 1L, List.of()));
+        var fallo = new DataIntegrityViolationException("fallo de persistencia");
+        doThrow(fallo).when(transaction).executeWithoutResult(any());
+        assertSame(fallo, assertThrows(DataIntegrityViolationException.class,
+                () -> servicio.registrarCambioEstadoDonacion(evento)));
+    }
+
+    @Test void duplicadoConcurrenteConfirmadoNoSePropagaComoError() {
+        var evento = new CambioEstadoDonacionEvent(UUID.randomUUID(), 20L, null, "EN_DEPOSITO");
+        when(eventos.existsByEventId(evento.eventId())).thenReturn(false, true);
+        when(client.obtenerRegistroDonacionPorId(20L)).thenReturn(new RegistroDonacionInputDTO(20L, 1L, List.of()));
+        doThrow(new DataIntegrityViolationException("duplicado")).when(transaction).executeWithoutResult(any());
+        assertDoesNotThrow(() -> servicio.registrarCambioEstadoDonacion(evento));
+    }
 
     @Test void regresoAlDepositoSeIgnoraSinRegistrarOtraDonacion() {
         var evento = new CambioEstadoDonacionEvent(UUID.randomUUID(), null, 15L, "EN_DEPOSITO");

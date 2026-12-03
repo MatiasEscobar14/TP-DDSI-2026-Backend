@@ -75,6 +75,13 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       AUTENTICACION_SERVICE_URL: http://autenticacion-service:8085
+      # New Relic: la clave se inyecta en ejecucion desde el entorno o .env.
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
+      NEW_RELIC_APP_NAME: ${NEW_RELIC_APP_NAME:-DonaTrack-Donaciones-local}
+      NEW_RELIC_DISTRIBUTED_TRACING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED: "true"
+      NEW_RELIC_LOG_FILE_NAME: STDOUT
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8080:8080"
@@ -113,6 +120,12 @@ services:
       TWILIO_PHONE_NUMBER_SMS: ${TWILIO_PHONE_NUMBER_SMS}
       RESEND_API_KEY: ${RESEND_API_KEY}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL}
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
+      NEW_RELIC_APP_NAME: ${NEW_RELIC_NOTIFICACIONES_APP_NAME:-DonaTrack-Notificaciones-local}
+      NEW_RELIC_DISTRIBUTED_TRACING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED: "true"
+      NEW_RELIC_LOG_FILE_NAME: STDOUT
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8081:8081"
@@ -144,6 +157,13 @@ services:
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-12345678}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-tpa-meta-verify-token}
+      # Comparte la clave de ingesta, pero aparece como una aplicacion APM distinta.
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
+      NEW_RELIC_APP_NAME: ${NEW_RELIC_INCENTIVOS_APP_NAME:-DonaTrack-Incentivos-local}
+      NEW_RELIC_DISTRIBUTED_TRACING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED: "true"
+      NEW_RELIC_LOG_FILE_NAME: STDOUT
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
     ports:
       - "127.0.0.1:8082:8082"
@@ -190,6 +210,12 @@ services:
         condition: service_healthy
     environment:
       APP_DISPOSITIVOS_API_KEY: ${APP_DISPOSITIVOS_API_KEY:-gps-dev-7f3c9a1e}
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
+      NEW_RELIC_APP_NAME: ${NEW_RELIC_LOGISTICA_APP_NAME:-DonaTrack-Logistica-local}
+      NEW_RELIC_DISTRIBUTED_TRACING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED: "true"
+      NEW_RELIC_LOG_FILE_NAME: STDOUT
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: guest
@@ -220,6 +246,12 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
+      NEW_RELIC_APP_NAME: ${NEW_RELIC_AUTENTICACION_APP_NAME:-DonaTrack-Autenticacion-local}
+      NEW_RELIC_DISTRIBUTED_TRACING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_ENABLED: "true"
+      NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED: "true"
+      NEW_RELIC_LOG_FILE_NAME: STDOUT
       DB_HOST: mysql
       DB_PORT: "3306"
       DB_USERNAME: ${DB_USERNAME:-root}
