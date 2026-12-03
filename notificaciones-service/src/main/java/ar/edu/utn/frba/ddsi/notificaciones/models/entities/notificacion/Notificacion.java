@@ -15,7 +15,13 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "notificacion")
+@Table(
+        name = "notificacion",
+        indexes = {
+                @Index(name = "idx_notificacion_usuario_id", columnList = "destinatario_usuario_id"),
+                @Index(name = "idx_notificacion_estado_actual", columnList = "estado_actual")
+        }
+)
 public class Notificacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,6 +47,13 @@ public class Notificacion {
     @CollectionTable(name = "notificacion_historial_estado", joinColumns = @JoinColumn(name = "notificacion_id"))
     private List<EstadoNotificacion> historialEstados;
 
+    @Enumerated(value = EnumType.STRING)
+    @Column(name = "estado_actual")
+    private TipoEstadoNotificacion estadoActual;
+
+    @Column(name = "cantidad_fallos")
+    private Integer cantidadFallos = 0;
+
     @Setter
     @Column(name = "intentado_alternativo")
     private Boolean intentadoAlternativo;
@@ -52,6 +65,7 @@ public class Notificacion {
         this.mensaje = mensaje;
         this.medioNotificacion = medioNotificacion;
         this.historialEstados = new ArrayList<>();
+        this.cantidadFallos = 0;
         this.intentadoAlternativo = false;
 
         this.cambiarEstado(TipoEstadoNotificacion.PENDIENTE, "Estado inicial");
@@ -64,6 +78,10 @@ public class Notificacion {
     public void cambiarEstado(TipoEstadoNotificacion tipo, String descripcion) {
         EstadoNotificacion nuevoEstado = new EstadoNotificacion(tipo, descripcion);
         this.historialEstados.add(nuevoEstado);
+        this.estadoActual = tipo;
+        if (tipo == TipoEstadoNotificacion.FALLIDA) {
+            this.cantidadFallos = (this.cantidadFallos == null ? 0 : this.cantidadFallos) + 1;
+        }
     }
 
     public Integer cantidadReintentos() {

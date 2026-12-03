@@ -1,13 +1,15 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.autenticacion.IAutenticacionClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.input.RegistroDonanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.dto.input.autenticacion.RegistroUsuarioClientDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.autenticacion.UsuarioRegistradoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.events.DonacionesEventPublisher;
 import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonanteMapper;
@@ -26,7 +28,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.ByteArrayInputStream;
 import java.util.List;
-import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 public class ImportacionDonanteServiceTest {
@@ -57,18 +58,18 @@ public class ImportacionDonanteServiceTest {
   void importarDonanteHumano() {
 
     RegistroDonanteDTO dto = dtoHumanoValido();
-    PersonaHumana humana = new PersonaHumana("Juan Perez", null, "123");
+    PersonaHumana humana = new PersonaHumana("Juan Perez", null, "12345678");
     UsuarioRegistradoDTO usuarioRegistrado = new UsuarioRegistradoDTO(10L, "juan@mail.com", "DONANTE_HUMANO");
 
     when(dataReader.leerDatos(any())).thenReturn(List.of(dto));
-    when(humanaRepository.findByNroDocumento("12345678")).thenReturn(Optional.empty());
+    when(humanaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of());
     when(mapper.toHumana(dto)).thenReturn(humana);
-    when(autenticacionClient.registrarUsuario(any(RegistroUsuarioClientDTO.class))).thenReturn(usuarioRegistrado);
+    when(autenticacionClient.registrarUsuariosMasivo(anyList())).thenReturn(List.of(usuarioRegistrado));
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
     assertEquals(10L, humana.getUsuarioId());
-    verify(humanaRepository).save(humana);
+    verify(humanaRepository).saveAllAndFlush(List.of(humana));
     verify(donacionesEventPublisher).publicarBienvenidaDonante(
         eq("Juan Perez"),
         any(),
@@ -76,7 +77,7 @@ public class ImportacionDonanteServiceTest {
         eq("juan@mail.com"),
         eq("asd123")
     );
-    verify(juridicaRepository, never()).save(any());
+    verify(juridicaRepository, never()).saveAllAndFlush(anyList());
   }
 
   @Test
@@ -84,18 +85,18 @@ public class ImportacionDonanteServiceTest {
   void importarDonanteJuridico() {
 
     RegistroDonanteDTO dto = dtoJuridicoValido();
-    PersonaJuridica juridica = new PersonaJuridica("Empresa", null, "123");
+    PersonaJuridica juridica = new PersonaJuridica("Empresa", null, "30233456789");
     UsuarioRegistradoDTO usuarioRegistrado = new UsuarioRegistradoDTO(20L, "empresa@mail.com", "DONANTE_JURIDICO");
 
     when(dataReader.leerDatos(any())).thenReturn(List.of(dto));
-    when(juridicaRepository.findByNroDocumento("30233456789")).thenReturn(Optional.empty());
+    when(juridicaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of());
     when(mapper.toJuridica(dto)).thenReturn(juridica);
-    when(autenticacionClient.registrarUsuario(any(RegistroUsuarioClientDTO.class))).thenReturn(usuarioRegistrado);
+    when(autenticacionClient.registrarUsuariosMasivo(anyList())).thenReturn(List.of(usuarioRegistrado));
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
     assertEquals(20L, juridica.getUsuarioId());
-    verify(juridicaRepository).save(juridica);
+    verify(juridicaRepository).saveAllAndFlush(List.of(juridica));
     verify(donacionesEventPublisher).publicarBienvenidaDonante(
         eq("Empresa"),
         any(),
@@ -103,7 +104,7 @@ public class ImportacionDonanteServiceTest {
         eq("empresa@mail.com"),
         eq("asd123")
     );
-    verify(humanaRepository, never()).save(any());
+    verify(humanaRepository, never()).saveAllAndFlush(anyList());
   }
 
   @Test
@@ -112,40 +113,66 @@ public class ImportacionDonanteServiceTest {
 
     RegistroDonanteDTO dto = dtoHumanoValido();
     PersonaHumana personaExistente = new PersonaHumana("Nombre Anterior", null, "12345678");
+    personaExistente.setApellido("Apellido Viejo");
     personaExistente.setUsuarioId(55L);
 
     when(dataReader.leerDatos(any())).thenReturn(List.of(dto));
-    when(humanaRepository.findByNroDocumento("12345678")).thenReturn(Optional.of(personaExistente));
+    when(humanaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of(personaExistente));
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
     assertEquals("Juan Perez", personaExistente.getNombre());
+    assertNull(personaExistente.getApellido());
     assertEquals(55L, personaExistente.getUsuarioId());
-    verify(humanaRepository).save(personaExistente);
-    verify(autenticacionClient, never()).registrarUsuario(any());
+    verify(humanaRepository).saveAllAndFlush(List.of(personaExistente));
+    verify(autenticacionClient, never()).registrarUsuariosMasivo(anyList());
     verify(donacionesEventPublisher, never()).publicarBienvenidaDonante(any(), any(), any(), any(), any());
   }
 
   @Test
-  @DisplayName("Importar múltiples donantess de distinto tipo")
+  @DisplayName("Importar múltiples donantes de distinto tipo en un solo llamado masivo a auth")
   void importarMultiplesDonantes() {
 
     RegistroDonanteDTO humano = dtoHumanoValido();
     RegistroDonanteDTO juridico = dtoJuridicoValido();
 
     when(dataReader.leerDatos(any())).thenReturn(List.of(humano, juridico));
-    when(humanaRepository.findByNroDocumento(any())).thenReturn(Optional.empty());
-    when(juridicaRepository.findByNroDocumento(any())).thenReturn(Optional.empty());
-    when(mapper.toHumana(humano)).thenReturn(new PersonaHumana("Juan", null, "1"));
-    when(mapper.toJuridica(juridico)).thenReturn(new PersonaJuridica("Empresa", null, "2"));
-    when(autenticacionClient.registrarUsuario(any(RegistroUsuarioClientDTO.class)))
-        .thenReturn(new UsuarioRegistradoDTO(1L, "juan@mail.com", "DONANTE_HUMANO"))
-        .thenReturn(new UsuarioRegistradoDTO(2L, "empresa@mail.com", "DONANTE_JURIDICO"));
+    when(humanaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of());
+    when(juridicaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of());
+    when(mapper.toHumana(humano)).thenReturn(new PersonaHumana("Juan", null, "12345678"));
+    when(mapper.toJuridica(juridico)).thenReturn(new PersonaJuridica("Empresa", null, "30233456789"));
+    when(autenticacionClient.registrarUsuariosMasivo(anyList()))
+        .thenReturn(List.of(
+            new UsuarioRegistradoDTO(1L, "juan@mail.com", "DONANTE_HUMANO"),
+            new UsuarioRegistradoDTO(2L, "empresa@mail.com", "DONANTE_JURIDICO")
+        ));
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
-    verify(humanaRepository, times(1)).save(any());
-    verify(juridicaRepository, times(1)).save(any());
+    verify(autenticacionClient, times(1)).registrarUsuariosMasivo(anyList());
+    verify(humanaRepository, times(1)).saveAllAndFlush(anyList());
+    verify(juridicaRepository, times(1)).saveAllAndFlush(anyList());
+  }
+
+  @Test
+  @DisplayName("Omite correos duplicados en el mismo lote sin fallar el resto")
+  void omiteCorreosDuplicadosEnLote() {
+    RegistroDonanteDTO dto1 = dtoHumanoValido();
+    RegistroDonanteDTO dto2 = dtoHumanoValido();
+    dto2.setDocumento("99999999");
+
+    PersonaHumana humana1 = new PersonaHumana("Juan Perez", null, "12345678");
+
+    when(dataReader.leerDatos(any())).thenReturn(List.of(dto1, dto2));
+    when(humanaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of());
+    when(mapper.toHumana(dto1)).thenReturn(humana1);
+    when(autenticacionClient.registrarUsuariosMasivo(anyList()))
+        .thenReturn(List.of(new UsuarioRegistradoDTO(10L, "juan@mail.com", "DONANTE_HUMANO")));
+
+    service.importarDonantes(new ByteArrayInputStream(new byte[0]));
+
+    verify(humanaRepository).saveAllAndFlush(List.of(humana1));
+    verify(donacionesEventPublisher, times(1)).publicarBienvenidaDonante(any(), any(), eq(10L), eq("juan@mail.com"), eq("asd123"));
   }
 
   @Test
@@ -158,8 +185,8 @@ public class ImportacionDonanteServiceTest {
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
-    verify(humanaRepository, never()).save(any());
-    verify(juridicaRepository, never()).save(any());
+    verify(humanaRepository, never()).saveAllAndFlush(anyList());
+    verify(juridicaRepository, never()).saveAllAndFlush(anyList());
   }
 
   @Test
@@ -170,7 +197,7 @@ public class ImportacionDonanteServiceTest {
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
-    verifyNoInteractions(humanaRepository, juridicaRepository);
+    verifyNoInteractions(humanaRepository, juridicaRepository, autenticacionClient);
   }
 
   @Test
@@ -185,19 +212,20 @@ public class ImportacionDonanteServiceTest {
     dto2.setDocumento("456");
     dto2.setNombreORazonSocial("Pedro");
     dto2.setEmail("b@b.com");
-    dto2.setTelefono("456");
+    dto2.setTelefono("1123456789");
+
+    PersonaHumana pedro = new PersonaHumana("Pedro", null, "456");
 
     when(dataReader.leerDatos(any())).thenReturn(List.of(dto1, dto2));
-    when(humanaRepository.findByNroDocumento(any())).thenReturn(Optional.empty());
-    when(mapper.toHumana(any(RegistroDonanteDTO.class)))
-        .thenThrow(new RuntimeException("error"))
-        .thenReturn(new PersonaHumana("Pedro", null, "456"));
-    when(autenticacionClient.registrarUsuario(any(RegistroUsuarioClientDTO.class)))
-        .thenReturn(new UsuarioRegistradoDTO(30L, "b@b.com", "DONANTE_HUMANO"));
+    when(humanaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of());
+    when(mapper.toHumana(dto1)).thenThrow(new RuntimeException("error"));
+    when(mapper.toHumana(dto2)).thenReturn(pedro);
+    when(autenticacionClient.registrarUsuariosMasivo(anyList()))
+        .thenReturn(List.of(new UsuarioRegistradoDTO(30L, "b@b.com", "DONANTE_HUMANO")));
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
-    verify(humanaRepository, times(1)).save(any());
+    verify(humanaRepository, times(1)).saveAllAndFlush(List.of(pedro));
   }
 
   @Test
@@ -206,22 +234,25 @@ public class ImportacionDonanteServiceTest {
 
     RegistroDonanteDTO invalido = dtoBase();
     invalido.setTipoPersona("ALIEN");
+    invalido.setTipoDocumento("DNI");
+    invalido.setDocumento("111");
+    invalido.setNombreORazonSocial("ET");
+    invalido.setEmail("et@mail.com");
+    invalido.setTelefono("1123456789");
 
     RegistroDonanteDTO valido = dtoHumanoValido();
+    PersonaHumana ok = new PersonaHumana("OK", null, "12345678");
 
     when(dataReader.leerDatos(any())).thenReturn(List.of(invalido, valido));
-    when(humanaRepository.findByNroDocumento(any())).thenReturn(Optional.empty());
-    when(mapper.toHumana(valido)).thenReturn(new PersonaHumana("OK", null, "1"));
-    when(autenticacionClient.registrarUsuario(any(RegistroUsuarioClientDTO.class)))
-        .thenReturn(new UsuarioRegistradoDTO(40L, "juan@mail.com", "DONANTE_HUMANO"));
+    when(humanaRepository.findByNroDocumentoIn(anyCollection())).thenReturn(List.of());
+    when(mapper.toHumana(valido)).thenReturn(ok);
+    when(autenticacionClient.registrarUsuariosMasivo(anyList()))
+        .thenReturn(List.of(new UsuarioRegistradoDTO(40L, "juan@mail.com", "DONANTE_HUMANO")));
 
     service.importarDonantes(new ByteArrayInputStream(new byte[0]));
 
-    verify(humanaRepository, times(1)).save(any());
+    verify(humanaRepository, times(1)).saveAllAndFlush(List.of(ok));
   }
-
-
-  // DTO HELPERS
 
   private RegistroDonanteDTO dtoHumanoValido() {
     RegistroDonanteDTO dto = dtoBase();

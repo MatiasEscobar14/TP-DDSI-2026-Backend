@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.autenticacion_service.services;
 
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.RegistroUsuarioDTO;
 import ar.edu.utn.frba.ddsi.autenticacion_service.dto.UserRolesPermissionsDTO;
+import ar.edu.utn.frba.ddsi.autenticacion_service.dto.UsuarioRegistradoMasivoDTO;
 import ar.edu.utn.frba.ddsi.autenticacion_service.exceptions.CredencialesInvalidasException;
 import ar.edu.utn.frba.ddsi.autenticacion_service.exceptions.NotFoundException;
 import ar.edu.utn.frba.ddsi.autenticacion_service.exceptions.UsuarioExistenteException;
@@ -10,19 +11,27 @@ import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Rol;
 import ar.edu.utn.frba.ddsi.autenticacion_service.models.entities.Usuario;
 import ar.edu.utn.frba.ddsi.autenticacion_service.models.repositories.UsuariosRepository;
 import ar.edu.utn.frba.ddsi.autenticacion_service.utils.JwtUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+@Slf4j
 @Service
 public class LoginService {
 
@@ -104,6 +113,92 @@ public class LoginService {
                 .build();
 
         return usuariosRepository.save(nuevoUsuario);
+    }
+
+    public List<UsuarioRegistradoMasivoDTO> registrarUsuariosMasivo(List<RegistroUsuarioDTO> solicitudes) {
+        if (solicitudes == null || solicitudes.isEmpty()) {
+            return List.of();
+        }
+
+        Map<String, RegistroUsuarioDTO> solicitudesUnicas = new LinkedHashMap<>();
+        List<String> nombresCandidatos = new ArrayList<>();
+
+        for (RegistroUsuarioDTO solicitud : solicitudes) {
+            if (solicitud == null
+                    || solicitud.getNombreDeUsuario() == null || solicitud.getNombreDeUsuario().trim().isEmpty()
+                    || solicitud.getContrasenia() == null || solicitud.getContrasenia().trim().isEmpty()
+                    || solicitud.getRol() == null || !ROLES_REGISTRO_PUBLICO.contains(solicitud.getRol())) {
+                continue;
+            }
+            String nombreNormalizado = solicitud.getNombreDeUsuario().trim();
+            String claveComparacion = normalizarClaveUsuario(nombreNormalizado);
+            if (!solicitudesUnicas.containsKey(claveComparacion)) {
+                solicitudesUnicas.put(claveComparacion, solicitud);
+                nombresCandidatos.add(nombreNormalizado);
+            }
+        }
+
+        if (solicitudesUnicas.isEmpty()) {
+            return List.of();
+        }
+
+        Set<String> clavesExistentes = new HashSet<>();
+        for (String existente : usuariosRepository.findNombresDeUsuarioExistentes(nombresCandidatos)) {
+            clavesExistentes.add(normalizarClaveUsuario(existente));
+        }
+
+        List<Usuario> usuariosAGuardar = new ArrayList<>();
+        for (Map.Entry<String, RegistroUsuarioDTO> entrada : solicitudesUnicas.entrySet()) {
+            if (clavesExistentes.contains(entrada.getKey())) {
+                continue;
+            }
+            RegistroUsuarioDTO solicitudActual = entrada.getValue();
+            String contraseniaRecibida = solicitudActual.getContrasenia();
+            String contraseniaHasheada = contraseniaRecibida.equals(this.contraseniaMigracionPorDefecto)
+                    ? this.hashContraseniaMigracionPorDefecto
+                    : codificadorContrasenia.encode(contraseniaRecibida);
+            Rol rolAsignado = solicitudActual.getRol();
+            usuariosAGuardar.add(Usuario.builder()
+                    .nombreDeUsuario(solicitudActual.getNombreDeUsuario().trim())
+                    .contrasenia(contraseniaHasheada)
+                    .rol(rolAsignado)
+                    .permisos(asignarPermisosPorRol(rolAsignado))
+                    .activo(true)
+                    .build());
+        }
+
+        if (usuariosAGuardar.isEmpty()) {
+            return List.of();
+        }
+
+        List<Usuario> usuariosGuardados;
+        try {
+            usuariosGuardados = usuariosRepository.saveAllAndFlush(usuariosAGuardar);
+        } catch (DataIntegrityViolationException excepcionIntegridad) {
+            log.warn("Colision de integridad en registro masivo ({} usuarios), aplicando guardado individual", usuariosAGuardar.size());
+            usuariosGuardados = new ArrayList<>();
+            for (Usuario usuarioPendiente : usuariosAGuardar) {
+                try {
+                    usuariosGuardados.add(usuariosRepository.saveAndFlush(usuarioPendiente));
+                } catch (DataIntegrityViolationException usuarioDuplicado) {
+                    log.debug("Usuario duplicado omitido en registro masivo: {}", usuarioPendiente.getNombreDeUsuario());
+                }
+            }
+        }
+
+        return usuariosGuardados.stream()
+                .map(usuarioGuardado -> new UsuarioRegistradoMasivoDTO(
+                        usuarioGuardado.getId(),
+                        usuarioGuardado.getNombreDeUsuario(),
+                        usuarioGuardado.getRol()
+                ))
+                .toList();
+    }
+
+    private String normalizarClaveUsuario(String nombreDeUsuario) {
+        String sinAcentos = Normalizer.normalize(nombreDeUsuario.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return sinAcentos;
     }
 
     // Puede eliminarlo un ADMIN o el propio usuario (el front lo usa para deshacer un registro incompleto)

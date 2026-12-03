@@ -36,7 +36,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(autorizaciones ->
                         autorizaciones
-                                .requestMatchers("/error").permitAll()
+                                .requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll()
                                 .anyRequest().authenticated()
                 )
 

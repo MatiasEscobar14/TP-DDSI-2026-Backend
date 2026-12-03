@@ -67,7 +67,7 @@ public class DonacionesEventPublisher {
         );
         try {
             rabbitTemplate.convertAndSend(exchange, routingKeyBienvenidaDonante, eventoBienvenida);
-            log.info("Evento BienvenidaDonante publicado: donante={}", nombreDonante);
+            log.debug("Evento BienvenidaDonante publicado: donante={}", nombreDonante);
         } catch (AmqpException ex) {
             log.error("Error publicando BienvenidaDonante para donante={}: {}", nombreDonante, ex.getMessage(), ex);
         }

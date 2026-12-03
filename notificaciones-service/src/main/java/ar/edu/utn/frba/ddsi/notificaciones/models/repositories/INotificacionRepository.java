@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.repositories;
 
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.TipoEstadoNotificacion;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +26,18 @@ public interface INotificacionRepository extends JpaRepository<Notificacion, Lon
 
     @Query("SELECT n FROM Notificacion n WHERE n.id = :id AND n.destinatario.usuarioId = :usuarioId")
     Optional<Notificacion> findByIdAndUsuarioId(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
+
+    @Query("SELECT n FROM Notificacion n WHERE n.estadoActual = :estado AND COALESCE(n.cantidadFallos, 0) < :maxFallos ORDER BY n.id DESC")
+    List<Notificacion> findPendientesDeReintento(
+            @Param("estado") TipoEstadoNotificacion estado,
+            @Param("maxFallos") int maxFallos,
+            Pageable pageable
+    );
+
+    @Query("SELECT n FROM Notificacion n WHERE n.estadoActual = :estado AND COALESCE(n.cantidadFallos, 0) = :fallosExactos AND (n.intentadoAlternativo IS NULL OR n.intentadoAlternativo = false) ORDER BY n.id DESC")
+    List<Notificacion> findPendientesDeMedioAlternativo(
+            @Param("estado") TipoEstadoNotificacion estado,
+            @Param("fallosExactos") int fallosExactos,
+            Pageable pageable
+    );
 }

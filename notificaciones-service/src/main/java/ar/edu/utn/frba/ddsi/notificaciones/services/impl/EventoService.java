@@ -9,8 +9,9 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notifica
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificador.Notificador;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.INotificacionRepository;
 import ar.edu.utn.frba.ddsi.notificaciones.services.IEventoService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -18,8 +19,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class EventoService implements IEventoService {
+
+    private static final int LIMITE_REINTENTOS_POR_CICLO = 50;
 
     private final Notificador notificadorCorreo;
     private final Notificador notificadorSMS;
@@ -263,12 +267,17 @@ public class EventoService implements IEventoService {
     }
 
     private void crearYProcesarNotificacion(String nombre, List<ContactoDTO> contactosRequest, String asunto, String mensaje, Long usuarioId) {
+        if (contactosRequest == null || contactosRequest.isEmpty()) {
+            log.warn("No se puede notificar a {} (usuarioId={}): sin contactos disponibles", nombre, usuarioId);
+            return;
+        }
+
         List<Contacto> contactos = contactosRequest.stream()
                 .map(c -> new Contacto(c.medio(), c.contacto(), c.predeterminado()))
                 .collect(Collectors.toList());
 
         Contacto contactoPredeterminado = contactos.stream()
-                .filter(Contacto::getPredeterminado)
+                .filter(c -> Boolean.TRUE.equals(c.getPredeterminado()))
                 .findFirst()
                 .orElse(contactos.getFirst());
 
@@ -289,38 +298,43 @@ public class EventoService implements IEventoService {
         };
     }
 
-    @Async
-    protected void procesarEnvio(Notificacion notificacion) {
-        notificacion.cambiarEstado(TipoEstadoNotificacion.EN_PROCESO, "Esta en proceso de envío");
-        this.notificacionRepository.save(notificacion);
+    private void procesarEnvio(Notificacion notificacion) {
+        try {
+            notificacion.cambiarEstado(TipoEstadoNotificacion.EN_PROCESO, "Esta en proceso de envío");
 
-        MedioNotificacion medio = notificacion.getMedioNotificacion();
-        Notificador notificador;
+            MedioNotificacion medio = notificacion.getMedioNotificacion();
+            Notificador notificador = switch (medio) {
+                case CORREO -> this.notificadorCorreo;
+                case SMS -> this.notificadorSMS;
+                default -> this.notificadorWPP;
+            };
 
-        switch(medio) {
-            case CORREO -> notificador = this.notificadorCorreo;
-            case SMS -> notificador = this.notificadorSMS;
-            default -> notificador = this.notificadorWPP;
+            notificador.notificarUsuario(notificacion);
+            this.notificacionRepository.save(notificacion);
+        } catch (Exception excepcionEnvio) {
+            log.error("Error inesperado enviando notificación id={}: {}", notificacion.getId(), excepcionEnvio.getMessage(), excepcionEnvio);
         }
-        
-        notificador.notificarUsuario(notificacion);
-        this.notificacionRepository.save(notificacion);
     }
 
-    @Scheduled(fixedDelay = 300000) // Cada 5 minutos
+    @Scheduled(fixedDelay = 300000)
     public void reintentarNotificacionesFallidas() {
-        this.notificacionRepository.findAll().stream()
-            .filter(n -> n.estadoActual().getTipoEstado() == TipoEstadoNotificacion.FALLIDA)
-            .filter(n -> n.cantidadReintentos() < this.maxRetries)
-            .forEach(this::procesarEnvio);
+        this.notificacionRepository
+                .findPendientesDeReintento(
+                        TipoEstadoNotificacion.FALLIDA,
+                        this.maxRetries + 1,
+                        PageRequest.of(0, LIMITE_REINTENTOS_POR_CICLO)
+                )
+                .forEach(this::procesarEnvio);
     }
 
-    @Scheduled(fixedDelay = 900000) // Cada 15 minutos
+    @Scheduled(fixedDelay = 900000)
     public void reintentarPorOtroMedio() {
-        this.notificacionRepository.findAll().stream()
-                .filter(n -> n.estadoActual().getTipoEstado() == TipoEstadoNotificacion.FALLIDA)
-                .filter(n -> n.cantidadReintentos().equals(this.maxRetries))
-                .filter(n -> !Boolean.TRUE.equals(n.getIntentadoAlternativo()))
+        this.notificacionRepository
+                .findPendientesDeMedioAlternativo(
+                        TipoEstadoNotificacion.FALLIDA,
+                        this.maxRetries + 1,
+                        PageRequest.of(0, LIMITE_REINTENTOS_POR_CICLO)
+                )
                 .forEach(this::procesarEnvioPorOtroMedio);
     }
 
@@ -329,23 +343,23 @@ public class EventoService implements IEventoService {
         this.notificacionRepository.save(notificacion);
 
         Optional<Contacto> contactoAlternativo = notificacion.getDestinatario().getContactos().stream()
-                .filter(c -> !c.getContacto().equals(notificacion.getContactoDestino()))
+                .filter(contacto -> !contacto.getContacto().equals(notificacion.getContactoDestino()))
                 .findFirst();
 
         if (contactoAlternativo.isPresent()) {
-            Contacto alt = contactoAlternativo.get();
+            Contacto alternativo = contactoAlternativo.get();
             Notificacion nuevaNotificacion = new Notificacion(
                     notificacion.getDestinatario(),
-                    alt.getContacto(),
+                    alternativo.getContacto(),
                     notificacion.getAsunto(),
                     notificacion.getMensaje(),
-                    mapearMedio(alt.getMedio())
+                    mapearMedio(alternativo.getMedio())
             );
-            
-            notificacion.cambiarEstado(TipoEstadoNotificacion.FALLIDA, "Reintento por medio alternativo iniciado: " + alt.getMedio());
+
+            notificacion.cambiarEstado(TipoEstadoNotificacion.FALLIDA, "Reintento por medio alternativo iniciado: " + alternativo.getMedio());
             this.notificacionRepository.save(notificacion);
-            
-            this.notificacionRepository.save(nuevaNotificacion);
+
+            nuevaNotificacion = this.notificacionRepository.save(nuevaNotificacion);
             this.procesarEnvio(nuevaNotificacion);
         } else {
             notificacion.cambiarEstado(TipoEstadoNotificacion.FALLIDA, "No se encontró medio alternativo para reintento");
