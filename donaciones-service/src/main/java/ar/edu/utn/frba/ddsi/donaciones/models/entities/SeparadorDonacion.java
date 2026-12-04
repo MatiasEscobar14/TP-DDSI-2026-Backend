@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -19,50 +20,43 @@ public class SeparadorDonacion {
         Map<SubCategoria, List<Bien>> bienesPorSubCategoria =
                 registroDonacion.getBienes()
                         .stream()
-                        .collect(Collectors.groupingBy(Bien::getSubCategoria));
+                        .collect(Collectors.groupingBy(Bien::getSubCategoria, LinkedHashMap::new, Collectors.toList()));
 
         List<Donacion> donaciones = new ArrayList<>();
 
-        // FECHA DE VENCIMIENTO
+        // ESTADO (NUEVO / USADO) Y FECHA DE VENCIMIENTO
+        // Los bienes sin estado o sin vencimiento quedan agrupados entre si (criterio nulo)
         bienesPorSubCategoria.forEach((subCategoria, bienes) -> {
 
-            Map<LocalDate, List<Bien>> bienesPorVencimiento =
+            Map<CriterioSegmentacion, List<Bien>> bienesPorCriterio =
                     bienes.stream()
-                            .filter(bien -> bien.getFechaVencimiento() != null)
-                            .collect(Collectors.groupingBy(Bien::getFechaVencimiento));
+                            .collect(Collectors.groupingBy(CriterioSegmentacion::criterio, LinkedHashMap::new, Collectors.toList()));
 
-            // NO PERECEDEROS
-            List<Bien> bienesNoPerecederos =
-                    bienes.stream()
-                            .filter(bien -> bien.getFechaVencimiento() == null)
-                            .toList();
-
-            if (!bienesNoPerecederos.isEmpty()) {
-                donaciones.add(
-                        crearDonacion(
-                                registroDonacion,
-                                subCategoria,
-                                bienesNoPerecederos
-                        )
-                );
-            }
-
-            // BIENES PERECEDEROS AGRUPADOS POR VENCIMIENTO
-            bienesPorVencimiento.forEach((fechaVencimiento, bienesGrupo) -> {
-
-                donaciones.add(
-                        crearDonacion(
-                                registroDonacion,
-                                subCategoria,
-                                bienesGrupo
-                        )
-                );
-            });
+            bienesPorCriterio.values().forEach(bienesGrupo ->
+                    donaciones.add(
+                            crearDonacion(
+                                    registroDonacion,
+                                    subCategoria,
+                                    bienesGrupo
+                            )
+                    )
+            );
         });
 
         registroDonacion.setDonaciones(donaciones);
 
         return donaciones;
+    }
+
+    // Clave de agrupacion dentro de una subcategoria. Al ser un record, admite valores nulos en sus campos.
+    // El estado solo se tiene en cuenta en las categorias que lo requieren (Categoria.requiereEstado).
+    private record CriterioSegmentacion(Boolean estaUsado, LocalDate fechaVencimiento) {
+
+        static CriterioSegmentacion criterio(Bien bien) {
+            Categoria categoria = bien.getSubCategoria() != null ? bien.getSubCategoria().getCategoria() : null;
+            Boolean estado = categoria == null || categoria.isRequiereEstado() ? bien.getEstaUsado() : null;
+            return new CriterioSegmentacion(estado, bien.getFechaVencimiento());
+        }
     }
 
     private Donacion crearDonacion(

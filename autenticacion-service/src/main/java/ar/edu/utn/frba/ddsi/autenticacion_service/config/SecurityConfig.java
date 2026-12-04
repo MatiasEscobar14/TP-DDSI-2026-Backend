@@ -31,7 +31,10 @@ public class SecurityConfig {
                             "/api/auth/refresh",
                             "/actuator/health",
                             "/actuator/health/**",
-                            "/error"
+                            "/error",
+                            "/swagger-ui.html",
+                            "/swagger-ui/**",
+                            "/v3/api-docs/**"
                     ).permitAll();
                     autorizaciones.anyRequest().authenticated();
                 })

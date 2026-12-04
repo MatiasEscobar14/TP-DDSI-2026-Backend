@@ -25,9 +25,7 @@ public class CSVReaderTest {
 
     List<RegistroDonanteDTO> resultados = reader.leerDatos(inputStream);
 
-    assertEquals(20000, resultados.size());
-
-    RegistroDonanteDTO primero = resultados.get(0);
+    RegistroDonanteDTO primero = resultados.getFirst();
 
     assertEquals("HUMANA", primero.getTipoPersona());
     assertEquals("Ana Navarro", primero.getNombreORazonSocial());

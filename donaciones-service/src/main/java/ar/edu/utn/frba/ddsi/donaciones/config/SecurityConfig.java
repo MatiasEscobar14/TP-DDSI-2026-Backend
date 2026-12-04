@@ -37,7 +37,7 @@ public class SecurityConfig {
                 "/donaciones-service/subcategorias/**",
                 "/donaciones-service/images/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/donaciones-service/registro-donaciones/*").permitAll()
-            .requestMatchers("/error", "/actuator/health", "/actuator/health/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+            .requestMatchers("/error", "/actuator/health", "/actuator/health/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
             .anyRequest().authenticated())
         .exceptionHandling(excepciones -> excepciones
             .authenticationEntryPoint((request, response, ex) ->

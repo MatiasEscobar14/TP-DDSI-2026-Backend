@@ -37,6 +37,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(autorizaciones ->
                         autorizaciones
                                 .requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll()
+                                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                                 .anyRequest().authenticated()
                 )
 

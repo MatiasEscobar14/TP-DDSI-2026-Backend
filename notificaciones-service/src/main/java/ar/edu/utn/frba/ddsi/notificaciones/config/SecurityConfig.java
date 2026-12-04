@@ -25,6 +25,7 @@ public class SecurityConfig {
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizaciones -> {
                     autorizaciones.requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll();
+                    autorizaciones.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll();
                     autorizaciones.anyRequest().authenticated();
                 })
                 .exceptionHandling(excepciones -> excepciones

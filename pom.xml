@@ -26,6 +26,7 @@
     <spring.boot.dependencies.version>4.0.5</spring.boot.dependencies.version>
     <spring.cloud-version>2025.1.1</spring.cloud-version>
     <lombok.version>1.18.34</lombok.version>
+    <springdoc.version>3.0.3</springdoc.version>
   </properties>
 
   <dependencyManagement>
@@ -65,7 +66,8 @@
     <dependency>
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-      <version>2.8.9</version>
+      <!-- 3.x es la linea compatible con Spring Boot 4 (la 2.x es para Spring Boot 3) -->
+      <version>${springdoc.version}</version>
     </dependency>
 
     <dependency>
