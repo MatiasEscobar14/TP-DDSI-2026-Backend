@@ -184,7 +184,7 @@
         "url": "https://graph.instagram.com/me/media",
         "sendQuery": true,
         "specifyQuery": "json",
-        "jsonQuery": "={\n  \"image_url\": \"https://images.pexels.com/photos/19772227/pexels-photo-19772227.jpeg\",\n  \"caption\": \"Este es el texto que acompañará a la foto 🚀\",\n  \"access_token\": \"{{ $env.INSTAGRAM_ACCESS_TOKEN }}\"\n}",
+        "jsonQuery": "={\n  \"image_url\": \"https://images.pexels.com/photos/19772227/pexels-photo-19772227.jpeg\",\n  \"caption\": {{ JSON.stringify(`🏅 ¡Nueva insignia desbloqueada en DonaTrack!\n\n«${ $('Badge Achievement Webhook').first().json.body.insignia.nombre }»\n${ $('Badge Achievement Webhook').first().json.body.insignia.descripcion }\n\nCada donación cuenta y llega a quien más la necesita. ¡Gracias por sumarte! 💙\n\n#DonaTrack #Donaciones #Solidaridad`) }},\n  \"access_token\": \"{{ $env.INSTAGRAM_ACCESS_TOKEN }}\"\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -212,7 +212,7 @@
         -64
       ],
       "id": "66e77cd0-91fd-445b-bf9c-fe63b184987b",
-      "name": "publlicar",
+      "name": "publicar",
       "retryOnFail": true
     },
     {
@@ -224,7 +224,7 @@
           "mode": "list",
           "cachedResultName": "models/gemini-3.1-flash-image (Nano Banana 2)"
         },
-        "prompt": "=Placa de felicitación elegante y profesional, fabricada en cristal y metal dorado, colocada sobre una base de madera fina. Grabado central con el texto ' {{ $json.body.insignia.insignia.descripcion }}' en tipografía sofisticada. Diseño premium, detalles ornamentales sutiles, acabado brillante y reflejos realistas. Ambiente corporativo de alta categoría, iluminación suave y cálida, fondo desenfocado con tonos neutros. Fotografía de producto de alta resolución, estilo realista, calidad ultra HD, composición centrada, profundidad de campo profesional, aspecto exclusivo y prestigioso",
+        "prompt": "=Placa de felicitación elegante y profesional, fabricada en cristal y metal dorado, colocada sobre una base de madera fina. Grabado central con el texto ' {{ $json.body.insignia.descripcion }}' en tipografía sofisticada. Diseño premium, detalles ornamentales sutiles, acabado brillante y reflejos realistas. Ambiente corporativo de alta categoría, iluminación suave y cálida, fondo desenfocado con tonos neutros. Fotografía de producto de alta resolución, estilo realista, calidad ultra HD, composición centrada, profundidad de campo profesional, aspecto exclusivo y prestigioso",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
@@ -314,7 +314,7 @@
       "main": [
         [
           {
-            "node": "publlicar",
+            "node": "publicar",
             "type": "main",
             "index": 0
           }
