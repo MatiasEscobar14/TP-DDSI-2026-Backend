@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.incentivos.services.n8n;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.NotificationInsigniaRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -20,8 +21,12 @@ public class N8nService {
             .version(HttpClient.Version.HTTP_1_1)
             .build();
 
-    public N8nService(ObjectMapper objectMapper) {
+    private final String webhookInsigniasUrl;
+
+    public N8nService(ObjectMapper objectMapper,
+                      @Value("${n8n.webhook.insignias-url}") String webhookInsigniasUrl) {
         this.objectMapper = objectMapper;
+        this.webhookInsigniasUrl = webhookInsigniasUrl;
     }
 
     public void notificarNuevaInsignia(NotificationInsigniaRequest args) {
@@ -30,7 +35,7 @@ public class N8nService {
                 String jsonBody = objectMapper.writeValueAsString(args);
 
                 HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create("http://localhost:5678/webhook-test/api/insignias"))
+                        .uri(URI.create(webhookInsigniasUrl))
                         .header("Content-Type", "application/json")
                         .timeout(Duration.ofSeconds(10))
                         .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
