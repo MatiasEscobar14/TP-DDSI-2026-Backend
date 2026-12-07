@@ -20,7 +20,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -112,
+        80,
         -64
       ],
       "webhookId": "b97572ed-48e7-4245-b638-34886100abfd",
@@ -184,13 +184,13 @@
         "url": "https://graph.instagram.com/me/media",
         "sendQuery": true,
         "specifyQuery": "json",
-        "jsonQuery": "={\n  \"image_url\": \"https://images.pexels.com/photos/19772227/pexels-photo-19772227.jpeg\",\n  \"caption\": {{ JSON.stringify(`🏅 ¡Nueva insignia desbloqueada en DonaTrack!\n\n«${ $('Badge Achievement Webhook').first().json.body.insignia.nombre }»\n${ $('Badge Achievement Webhook').first().json.body.insignia.descripcion }\n\nCada donación cuenta y llega a quien más la necesita. ¡Gracias por sumarte! 💙\n\n#DonaTrack #Donaciones #Solidaridad`) }},\n  \"access_token\": \"{{ $env.INSTAGRAM_ACCESS_TOKEN }}\"\n}",
+        "jsonQuery": "={\n  \"image_url\": \"https://images.unsplash.com/photo-1706374503312-7a4a4c030d2d?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\",\n  \"caption\": {{ JSON.stringify(`🏅 ¡Nueva insignia desbloqueada en DonaTrack!\n\n«${ $('Badge Achievement Webhook').first().json.body.insignia.nombre }»\n${ $('Badge Achievement Webhook').first().json.body.insignia.descripcion }\n\nCada donación cuenta y llega a quien más la necesita. ¡Gracias por sumarte! 💙\n\n#DonaTrack #Donaciones #Solidaridad`) }},\n  \"access_token\": \"{{ $env.INSTAGRAM_ACCESS_TOKEN }}\"\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        368,
+        320,
         -64
       ],
       "id": "3466c1f8-6cd5-4b21-af72-dcd210a7505c",
@@ -214,33 +214,6 @@
       "id": "66e77cd0-91fd-445b-bf9c-fe63b184987b",
       "name": "publicar",
       "retryOnFail": true
-    },
-    {
-      "parameters": {
-        "resource": "image",
-        "modelId": {
-          "__rl": true,
-          "value": "models/gemini-3.1-flash-image",
-          "mode": "list",
-          "cachedResultName": "models/gemini-3.1-flash-image (Nano Banana 2)"
-        },
-        "prompt": "=Placa de felicitación elegante y profesional, fabricada en cristal y metal dorado, colocada sobre una base de madera fina. Grabado central con el texto ' {{ $json.body.insignia.descripcion }}' en tipografía sofisticada. Diseño premium, detalles ornamentales sutiles, acabado brillante y reflejos realistas. Ambiente corporativo de alta categoría, iluminación suave y cálida, fondo desenfocado con tonos neutros. Fotografía de producto de alta resolución, estilo realista, calidad ultra HD, composición centrada, profundidad de campo profesional, aspecto exclusivo y prestigioso",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.googleGemini",
-      "typeVersion": 1.2,
-      "position": [
-        144,
-        -64
-      ],
-      "id": "f4fb31de-9138-4b8a-b15a-d1840a8b4784",
-      "name": "Generate an image",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "sSKmqXJLqeyIj4jV",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
     }
   ],
   "connections": {
@@ -248,7 +221,7 @@
       "main": [
         [
           {
-            "node": "Generate an image",
+            "node": "armar post",
             "type": "main",
             "index": 0
           }
@@ -315,17 +288,6 @@
         [
           {
             "node": "publicar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Generate an image": {
-      "main": [
-        [
-          {
-            "node": "armar post",
             "type": "main",
             "index": 0
           }
