@@ -6,7 +6,10 @@ import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IEntregaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,6 +31,15 @@ public class EntregaController {
   @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
   public EntregaDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
     return service.obtenerPorId(id);
+  }
+
+  // Fotos de recepción de donacion
+  @GetMapping("/{id}/fotos/{indice}")
+  @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
+  public ResponseEntity<Resource> obtenerFoto(@PathVariable String id, @PathVariable int indice) {
+    Resource foto = service.obtenerFoto(id, indice);
+    MediaType tipo = MediaTypeFactory.getMediaType(foto).orElse(MediaType.APPLICATION_OCTET_STREAM);
+    return ResponseEntity.ok().contentType(tipo).body(foto);
   }
 
   @PutMapping(value = "/{id}/confirmar-recepcion", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

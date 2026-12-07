@@ -1,5 +1,4 @@
 type Query {
-  ping: String
   entregas(
     estado: String
     patenteCamion: String
