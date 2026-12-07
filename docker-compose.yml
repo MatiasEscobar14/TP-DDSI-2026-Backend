@@ -8,13 +8,13 @@ services:
     container_name: tpa-rabbitmq
     restart: always
     ports:
-      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:5673:5672"
       - "127.0.0.1:15673:15672"
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 10
