@@ -19,13 +19,13 @@ public class CamionController {
     private final CamionService camionService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
     public List<CamionDTO> obtenerTodos() {
         return camionService.obtenerTodos();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
     public CamionDTO obtenerPorId(@PathVariable String id) {
         return camionService.obtenerPorId(id);
     }
