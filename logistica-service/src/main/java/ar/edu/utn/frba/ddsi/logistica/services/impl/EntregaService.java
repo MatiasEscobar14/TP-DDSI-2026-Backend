@@ -21,6 +21,7 @@ import ar.edu.utn.frba.ddsi.logistica.validators.EstadoEntregaValidator;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
@@ -47,6 +48,15 @@ public class EntregaService implements IEntregaService {
   @Override
   public EntregaDTO obtenerPorId(String id) {
     return mapper.toDTO(getEntregaOrThrow(id));
+  }
+
+  @Override
+  public Resource obtenerFoto(String id, int indice) {
+    List<Foto> fotos = getEntregaOrThrow(id).getFotos();
+    if (fotos == null || indice < 0 || indice >= fotos.size()) {
+      throw new ResourceNotFoundException("La entrega " + id + " no tiene la foto " + indice);
+    }
+    return fileStorageService.cargarFoto(fotos.get(indice));
   }
 
   @Override

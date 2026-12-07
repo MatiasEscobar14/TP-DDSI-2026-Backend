@@ -30,6 +30,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Optional;
@@ -196,6 +198,33 @@ public class EntregaServiceTest {
     when(repository.findById("1")).thenReturn(Optional.of(entrega)); // Cambiado a String
 
     assertThrows(BusinessException.class, () -> service.confirmarRecepcion("1", List.of(archivo), "Entidad")); // Cambiado a String
+  }
+
+  @Test
+  void obtenerFotoDeLaRecepcion() {
+
+    Foto foto = new Foto();
+    foto.setPath("uploads/recepcion.jpg");
+    Entrega entrega = new Entrega();
+    entrega.setId("1");
+    entrega.setFotos(List.of(foto));
+    Resource archivo = new ByteArrayResource(new byte[]{1});
+
+    when(repository.findById("1")).thenReturn(Optional.of(entrega));
+    when(fileStorageService.cargarFoto(foto)).thenReturn(archivo);
+
+    assertEquals(archivo, service.obtenerFoto("1", 0));
+  }
+
+  @Test
+  void obtenerFotoConIndiceInexistente() {
+
+    Entrega entrega = new Entrega();
+    entrega.setId("1");
+
+    when(repository.findById("1")).thenReturn(Optional.of(entrega));
+
+    assertThrows(ResourceNotFoundException.class, () -> service.obtenerFoto("1", 0));
   }
 
   private void verificarCambioPublicado(String estadoFinal, int cantidad) {

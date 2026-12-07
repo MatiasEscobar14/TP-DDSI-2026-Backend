@@ -295,6 +295,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+    volumes:
+      # Fotos de las recepciones confirmadas (guarda en /uploads)
+      - logistica-fotos:/app/uploads
     networks:
       - tpa-network
 
@@ -371,6 +374,7 @@ volumes:
   mysql-data:
   mongo-data:
   donaciones-images:
+  logistica-fotos:
   monitoreo-salud-datos:
   n8n-data:
 
