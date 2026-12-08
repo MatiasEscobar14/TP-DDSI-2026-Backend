@@ -17,7 +17,7 @@ public class PersonaJuridicaSeeder {
 
   public void seed() {
 
-    if (!repo.findAll().isEmpty()) return;
+
 
     PersonaJuridica j1 = new PersonaJuridica();
     j1.setUsuarioId(UsuariosSeeder.MERCADO_LIBRE);
@@ -52,7 +52,7 @@ public class PersonaJuridicaSeeder {
     reps2.add(new Representante("Laura", "Martinez", "Directora", "1177778888"));
     j2.setRepresentantes(reps2);
 
-    repo.save(j1);
-    repo.save(j2);
+    if (repo.findAll().stream().noneMatch(p -> j1.getUsuarioId().equals(p.getUsuarioId()))) repo.save(j1);
+    if (repo.findAll().stream().noneMatch(p -> j2.getUsuarioId().equals(p.getUsuarioId()))) repo.save(j2);
   }
 }

@@ -1,100 +1,52 @@
 package ar.edu.utn.frba.ddsi.donaciones.seeders;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.PersonaHumana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.SubCategoria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.enums.Unidad;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IEntidadBeneficiariaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.INecesidadRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IPersonaHumanaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.ISubCategoriaRepository;
+import ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 
-import static ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion.ENTREGADA;
-
 @Component
 @RequiredArgsConstructor
 public class NecesidadSeeder {
+    private final INecesidadRepository necesidades;
+    private final ISubCategoriaRepository subcategorias;
+    private final IEntidadBeneficiariaRepository entidades;
 
-  static final String SILLAS_APOYO_ESCOLAR = "Sillas para el salón de apoyo escolar";
-  static final String MESA_COCINA = "Mesa para la cocina del comedor";
-  static final String ARROZ_ALMUERZO = "Arroz para el almuerzo";
+    public void seed() {
+        // F2 no tiene necesidades iniciales: las crea durante su propia demostración.
+        // F4 sólo utiliza Lentejas; se mantiene separado del resto.
+        crear(26L, "F4 - Lentejas", "Lentejas", 20, 0, null);
+        crear(27L, "F4 - Lentejas alternativa", "Lentejas", 30, 0, null);
 
-  private final INecesidadRepository necesidadRepository;
-  private final IDonacionRepository donacionRepository;
-  private final ISubCategoriaRepository subCategoriaRepository;
-  private final IEntidadBeneficiariaRepository entidadRepository;
-  private final IPersonaHumanaRepository personaHumanaRepository;
+        crear(31L, "F7 - Sillas (parcial)", "Sillas", 30, 6, null);
+        crear(31L, "F7 - Mesa (satisfecha)", "Mesas", 1, 1, null);
+        crear(31L, "F7 - Fideos (recurrente)", "Fideos", 100, 100, 7);
+        crear(30L, "F6 - Arroz asignado", "Arroz", 10, 10, null);
+        crear(35L, "ERROR3 - Arroz asignado", "Arroz", 10, 10, null);
+        crear(36L, "RESILIENCIA - Arroz asignado", "Arroz", 10, 10, null);
+        crear(32L, "F8 - Arroz asignado", "Arroz", 31, 31, null);
+        crear(33L, "F8B - Camisa asignado", "Camisa", 2, 2, null);
+        crear(33L, "F8B - Arroz asignado", "Arroz", 1, 1, null);
+        crear(28L, "F5 - Arroz asignado", "Arroz", 900, 900, null);
+        crear(29L, "F5B - Arroz asignado", "Arroz", 600, 600, null);
 
-  public void seed() {
-    EntidadBeneficiaria comedor = entidadRepository.findByUsuarioId(UsuariosSeeder.COMEDOR_LOS_PIBES)
-        .stream().findFirst().orElse(null);
-    PersonaHumana juan = personaHumanaRepository.findByUsuarioId(UsuariosSeeder.JUAN_PEREZ)
-        .stream().findFirst().orElse(null);
-
-    if (comedor == null || juan == null) return;
-
-    SubCategoria sillas = subCategoria(SubCategoriaSeeder.SILLAS);
-    SubCategoria mesas = subCategoria(SubCategoriaSeeder.MESAS);
-    SubCategoria arroz = subCategoria(SubCategoriaSeeder.ARROZ);
-
-    // EXTRAORDINARIA CON ENTREGA PARCIAL: 6 de 30
-    if (noExiste(comedor, SILLAS_APOYO_ESCOLAR)) {
-      Necesidad necesidad = necesidad(comedor, sillas, SILLAS_APOYO_ESCOLAR, TipoNecesidad.EXTRAORDINARIA, null, 30);
-      necesidad.registrarCantidadSatisfecha(6);
-      necesidadRepository.save(necesidad);
-
-      donacionRepository.save(DonacionSeeder.donacion("Sillas de madera para el salón de apoyo escolar", sillas, juan,
-          comedor, 12, ENTREGADA, "Recibidas por la coordinadora del comedor",
-          DonacionSeeder.bien("Sillas de madera", Unidad.UNIDAD, 6, true, null, sillas)));
     }
 
-    // EXTRAORDINARIA SATISFECHA: no vuelve a demandar bienes
-    if (noExiste(comedor, MESA_COCINA)) {
-      Necesidad necesidad = necesidad(comedor, mesas, MESA_COCINA, TipoNecesidad.EXTRAORDINARIA, null, 1);
-      necesidad.registrarCantidadSatisfecha(1);
-      necesidadRepository.save(necesidad);
-
-      donacionRepository.save(DonacionSeeder.donacion("Mesa de cocina", mesas, juan,
-          comedor, 15, ENTREGADA, "Recibida por la coordinadora del comedor",
-          DonacionSeeder.bien("Mesa de cocina de 6 personas", Unidad.UNIDAD, 1, false, null, mesas)));
+    private void crear(long usuarioEntidad, String descripcion, String subNombre,
+                       int cantidad, int cubierta, Integer frecuencia) {
+        var entidad = entidades.findByUsuarioId(usuarioEntidad).stream().findFirst().orElseThrow();
+        if (necesidades.existsByEntidadBeneficiariaIdAndDescripcion(entidad.getId(), descripcion)) return;
+        var n = new Necesidad();
+        n.setDescripcion(descripcion);
+        n.setEntidadBeneficiaria(entidad);
+        n.setSubCategoria(subcategorias.findByNombre(subNombre).orElseThrow());
+        n.setTipoNecesidad(frecuencia == null ? TipoNecesidad.EXTRAORDINARIA : TipoNecesidad.RECURRENTE);
+        n.setFrecuenciaEnDias(frecuencia);
+        if (frecuencia != null) n.setFechaInicioPeriodo(DonacionSeeder.hoy().toLocalDate().minusDays(frecuencia));
+        n.setCantidadRequerida(cantidad);
+        n.registrarCantidadSatisfecha(cubierta);
+        necesidades.save(n);
     }
-
-    // RECURRENTE CUBIERTA CON EL PERIODO VENCIDO: al reiniciar periodos vuelve a demandar 50
-    if (noExiste(comedor, ARROZ_ALMUERZO)) {
-      Necesidad necesidad = necesidad(comedor, arroz, ARROZ_ALMUERZO, TipoNecesidad.RECURRENTE, 7, 50);
-      necesidad.setFechaInicioPeriodo(LocalDate.now().minusDays(7));
-      necesidad.registrarCantidadSatisfecha(50);
-      necesidadRepository.save(necesidad);
-
-      donacionRepository.save(DonacionSeeder.donacion("Arroz para el almuerzo de la semana", arroz, juan,
-          comedor, 6, ENTREGADA, "Recibido por la coordinadora del comedor",
-          DonacionSeeder.bien("Paquetes de arroz 1 kg", Unidad.UNIDAD, 50, false, LocalDate.now().plusMonths(10), arroz)));
-    }
-  }
-
-  private boolean noExiste(EntidadBeneficiaria entidad, String descripcion) {
-    return !necesidadRepository.existsByEntidadBeneficiariaIdAndDescripcion(entidad.getId(), descripcion);
-  }
-
-  private SubCategoria subCategoria(String nombre) {
-    return subCategoriaRepository.findByNombre(nombre).orElseThrow();
-  }
-
-  private Necesidad necesidad(EntidadBeneficiaria entidad, SubCategoria subCategoria, String descripcion,
-                              TipoNecesidad tipo, Integer frecuenciaEnDias, int cantidadRequerida) {
-    Necesidad necesidad = new Necesidad();
-    necesidad.setEntidadBeneficiaria(entidad);
-    necesidad.setSubCategoria(subCategoria);
-    necesidad.setDescripcion(descripcion);
-    necesidad.setTipoNecesidad(tipo);
-    necesidad.setFrecuenciaEnDias(frecuenciaEnDias);
-    necesidad.setCantidadRequerida(cantidadRequerida);
-    return necesidad;
-  }
 }
