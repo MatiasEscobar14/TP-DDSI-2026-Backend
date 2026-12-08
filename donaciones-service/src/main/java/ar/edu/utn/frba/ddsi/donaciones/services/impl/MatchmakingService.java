@@ -21,7 +21,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Transactional
 @Service
@@ -57,6 +61,22 @@ public class MatchmakingService implements IMatchmakingService {
         // Buscamos usando el método correcto que filtra por el ID de la donación interna
         return resultadoMatchmakingRepository.findFirstByIdDonacionOrderByIdDesc(idDonacion)
                 .orElseThrow(() -> new ResourceNotFoundException("El algoritmo aún no ha procesado la donación con ID: " + idDonacion));
+    }
+
+    // Último resultado de cada donación en una sola consulta (mismo criterio que obtenerMatchmakingParaDonacion).
+    // Las donaciones que todavía no se procesaron no aparecen en la lista.
+    @Override
+    @Transactional(readOnly = true)
+    public List<ResultadoMatchmaking> obtenerResultadosParaDonaciones(List<Long> idsDonacion) {
+        if (idsDonacion == null || idsDonacion.isEmpty()) {
+            return List.of();
+        }
+        return resultadoMatchmakingRepository.findByIdDonacionIn(idsDonacion).stream()
+                .collect(Collectors.toMap(ResultadoMatchmaking::getIdDonacion, Function.identity(),
+                        BinaryOperator.maxBy(Comparator.comparing(ResultadoMatchmaking::getId))))
+                .values().stream()
+                .sorted(Comparator.comparing(ResultadoMatchmaking::getIdDonacion))
+                .toList();
     }
     private List<Donacion> buscarDonacionesEnDeposito(){
         return donacionRepository.findAll()
