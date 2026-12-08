@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface ICategoriaRepository extends JpaRepository<Categoria,Long> {
   boolean existsById(Long id);
   boolean existsByNombre(String nombre);
+  Optional<Categoria> findByNombre(String nombre);
 }

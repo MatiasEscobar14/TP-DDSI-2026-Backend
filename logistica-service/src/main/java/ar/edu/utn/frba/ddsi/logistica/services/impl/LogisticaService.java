@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.logistica.services.impl;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.UbicacionInputDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.CamionDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.UbicacionCamionDTO;
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Camion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Ruta;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.UbicacionCamion;
@@ -32,9 +33,14 @@ public class LogisticaService implements ILogisticaService {
     }
 
     @Override
-    public void recibirUbicacion(String camionId, UbicacionInputDTO ubicacion) {
-        Camion camion = camionRepo.findById(camionId)
-                .orElseThrow(() -> new RuntimeException("No se encontró el camión con ID: " + camionId));
+    public void recibirUbicacion(String camionIdOPatente, UbicacionInputDTO ubicacion) {
+        // El dispositivo puede identificar al camión por su id de Mongo o por su patente
+        Camion camion = camionRepo.findById(camionIdOPatente)
+                .or(() -> camionRepo.findByPatente(camionIdOPatente))
+                .or(() -> camionRepo.findByPatente(camionIdOPatente.trim().toUpperCase()))
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el camión con ID o patente: " + camionIdOPatente));
+        // El topic usa siempre el id real, así el dashboard se suscribe igual que antes
+        String camionId = camion.getId();
 
         UbicacionCamion ubicacionActual = new UbicacionCamion(
                 ubicacion.direccion(),

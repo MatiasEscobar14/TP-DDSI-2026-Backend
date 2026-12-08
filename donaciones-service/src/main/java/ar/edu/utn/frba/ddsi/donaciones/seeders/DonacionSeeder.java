@@ -166,7 +166,7 @@ public class DonacionSeeder {
         .orElseThrow();
   }
 
-  private Donacion donacion(String descripcion, SubCategoria subCategoria, PersonaHumana donante,
+  static Donacion donacion(String descripcion, SubCategoria subCategoria, PersonaHumana donante,
                             EntidadBeneficiaria entidadAsignada, int diasAtras,
                             EstadoDonacion estadoFinal, String observacionFinal, Bien... bienes) {
     LocalDateTime fechaCreacion = LocalDateTime.now().minusDays(diasAtras).withHour(10).withMinute(0).withSecond(0).withNano(0);
@@ -193,7 +193,7 @@ public class DonacionSeeder {
     return bien;
   }
 
-  private Bien bien(String descripcion, Unidad unidad, int cantidad, boolean estaUsado,
+  static Bien bien(String descripcion, Unidad unidad, int cantidad, boolean estaUsado,
                     LocalDate fechaVencimiento, SubCategoria subCategoria) {
     Bien bien = new Bien(descripcion, unidad, cantidad);
     bien.setEstaUsado(estaUsado);
@@ -204,7 +204,7 @@ public class DonacionSeeder {
 
 
   // Recorrido de estados desde EN_DEPOSITO hasta ENTREGADA, un cambio por dia.
-  private List<HistorialEstadoDonacion> historial(EstadoDonacion estadoFinal, String observacionFinal,
+  private static List<HistorialEstadoDonacion> historial(EstadoDonacion estadoFinal, String observacionFinal,
                                                   LocalDateTime fechaCreacion) {
     List<EstadoDonacion> recorrido = switch (estadoFinal) {
       case EN_DEPOSITO -> List.of(EN_DEPOSITO);

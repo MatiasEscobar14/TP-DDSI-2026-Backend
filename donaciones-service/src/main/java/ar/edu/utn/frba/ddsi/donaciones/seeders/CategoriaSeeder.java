@@ -9,21 +9,25 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class CategoriaSeeder {
 
+  public static final String ROPA = "Ropa";
+  public static final String ALIMENTOS = "Alimentos";
+  public static final String CONSERVAS = "Conservas";
+  public static final String MUEBLES = "Muebles";
+
   private final ICategoriaRepository repo;
 
   public void seed() {
+    guardarOActualizar(ROPA, true, false);
+    guardarOActualizar(ALIMENTOS, false, false);
+    guardarOActualizar(CONSERVAS, false, true);
+    guardarOActualizar(MUEBLES, true, false);
+  }
 
-    if (!repo.findAll().isEmpty()) return;
-
-    Categoria c1 = new Categoria();
-    c1.setNombre("Ropa");
-    c1.setRequiereEstado(true);
-
-    Categoria c2 = new Categoria();
-    c2.setNombre("Alimentos");
-    c2.setPerecedera(true);
-
-    repo.save(c1);
-    repo.save(c2);
+  private void guardarOActualizar(String nombre, boolean requiereEstado, boolean perecedera) {
+    Categoria categoria = repo.findByNombre(nombre).orElseGet(Categoria::new);
+    categoria.setNombre(nombre);
+    categoria.setRequiereEstado(requiereEstado);
+    categoria.setPerecedera(perecedera);
+    repo.save(categoria);
   }
 }

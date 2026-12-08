@@ -172,15 +172,23 @@ public class NecesidadService implements INecesidadService {
 
   // REINICIO PERIODICO (NECESIDADES RECURRENTES)
 
-  @Override
   @Scheduled(cron = "0 0 1 * * ?") // 1 AM diariamente, despues de correr el matchmaking
-  public void reiniciarNecesidadesRecurrentesVencidas() {
-    necesidadRepository.findAll().stream()
+  public void reinicioProgramadoDeNecesidadesRecurrentes() {
+    reiniciarNecesidadesRecurrentesVencidas();
+  }
+
+  @Override
+  public int reiniciarNecesidadesRecurrentesVencidas() {
+    List<Necesidad> vencidas = necesidadRepository.findAll().stream()
         .filter(Necesidad::periodoVencido)
-        .forEach(necesidad -> {
-          necesidad.reiniciarPeriodo();
-          necesidadRepository.save(necesidad);
-        });
+        .toList();
+
+    vencidas.forEach(necesidad -> {
+      necesidad.reiniciarPeriodo();
+      necesidadRepository.save(necesidad);
+    });
+
+    return vencidas.size();
   }
 
   // HELPERS

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -37,6 +38,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(autorizaciones ->
                         autorizaciones
                                 .requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll()
+                                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                                // Verificación del webhook de Meta (no manda JWT)
+                                .requestMatchers(HttpMethod.GET, "/webhook").permitAll()
                                 .anyRequest().authenticated()
                 )
 

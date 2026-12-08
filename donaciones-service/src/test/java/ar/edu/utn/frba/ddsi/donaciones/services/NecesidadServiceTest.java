@@ -135,7 +135,7 @@ public class NecesidadServiceTest {
 
     when(necesidadRepository.findAll()).thenReturn(List.of(vencida, vigente));
 
-    service.reiniciarNecesidadesRecurrentesVencidas();
+    assertEquals(1, service.reiniciarNecesidadesRecurrentesVencidas());
 
     assertEquals(0, vencida.getCantidadSatisfecha());
     assertFalse(vencida.getCompletada());

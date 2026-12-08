@@ -8,13 +8,13 @@ services:
     container_name: tpa-rabbitmq
     restart: always
     ports:
-      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:5673:5672"
       - "127.0.0.1:15673:15672"
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -183,6 +183,7 @@ services:
       NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED: "true"
       NEW_RELIC_LOG_FILE_NAME: STDOUT
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+      N8N_WEBHOOK_INSIGNIAS_URL: http://n8n:5678/webhook/api/insignias
     ports:
       - "127.0.0.1:8082:8082"
     labels:
@@ -198,6 +199,41 @@ services:
 
 
   # ==========================
+  # n8n (automatizaciones: insignias -> Instagram, ranking mensual)
+  # ==========================
+  # La UI queda solo en localhost del servidor. Para entrar desde tu PC:
+  #   ssh -i clave.pem -L 5678:localhost:5678 ubuntu@<ip-aws>  ->  http://localhost:5678
+  n8n:
+    image: n8nio/n8n:2.22.6
+    container_name: tpa-n8n
+    restart: always
+    entrypoint: ["/bin/sh", "/opt/n8n-init/init.sh"]
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Definir N8N_ENCRYPTION_KEY en .env}
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_RUNNERS_ENABLED: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168"
+      INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN}
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+      - ./n8n/init.sh:/opt/n8n-init/init.sh:ro
+    networks:
+      - tpa-network
+
+
+  # ==========================
   # MongoDB (Para Logística)
   # ==========================
   mongo:
@@ -205,7 +241,7 @@ services:
     container_name: tpa-mongo
     restart: always
     ports:
-      - "127.0.0.1:27017:27017"
+      - "127.0.0.1:27018:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -216,7 +252,6 @@ services:
       start_period: 20s
     networks:
       - tpa-network
-
 
   # ==========================
   # Logística
@@ -267,6 +302,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+    volumes:
+      # Fotos de las recepciones confirmadas (guarda en /uploads)
+      - logistica-fotos:/app/uploads
     networks:
       - tpa-network
 
@@ -343,7 +381,9 @@ volumes:
   mysql-data:
   mongo-data:
   donaciones-images:
+  logistica-fotos:
   monitoreo-salud-datos:
+  n8n-data:
 
 
 # ==========================

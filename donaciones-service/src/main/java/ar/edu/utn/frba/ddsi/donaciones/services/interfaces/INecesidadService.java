@@ -17,5 +17,5 @@ public interface INecesidadService {
   NecesidadDTO actualizarPorEntidad(Long idEntidad, Long idNecesidad, NecesidadUpdateDTO dto);
   void eliminarPorEntidad(Long idEntidad, Long idNecesidad);
 
-  void reiniciarNecesidadesRecurrentesVencidas();
+  int reiniciarNecesidadesRecurrentesVencidas();
 }

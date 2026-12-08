@@ -160,7 +160,7 @@ pre:last-child { border-bottom: 0; border-radius: 0 0 10px 10px; }
       <h1>Simulador GPS de camión</h1>
       <p>Emula el equipo GPS instalado en el camión: recorre la ruta asignada y reporta su posición y velocidad cada pocos segundos al endpoint de <span class="mono">logistica-service</span>, que la guarda en el camión y la publica por WebSocket al dashboard.</p>
     </div>
-    <div class="endpoint">POST <b id="endpointPreview">/api/logistica/{camionId}/ubicacion</b></div>
+    <div class="endpoint">POST <b id="endpointPreview">/api/logistica/{patente|camionId}/ubicacion</b></div>
   </header>
 
   <div class="main">
@@ -211,9 +211,9 @@ pre:last-child { border-bottom: 0; border-radius: 0 0 10px 10px; }
           <input type="text" class="mono" id="baseUrl" value="http://localhost:8083">
         </div>
         <div class="field">
-          <label for="camionId">ID del camión (Mongo)</label>
-          <input type="text" class="mono" id="camionId" value="6650f1a2c3d4e5f601234567">
-          <span class="hint">El <span class="mono">id</span> del documento en la colección <span class="mono">camiones</span>. Si no existe, el servicio responde error.</span>
+          <label for="camionId">Patente o ID del camión</label>
+          <input type="text" class="mono" id="camionId" value="AA123BB" placeholder="Ej: AA123BB">
+          <span class="hint">La patente del camión (ej. <span class="mono">AA123BB</span>) o el <span class="mono">id</span> del documento en la colección <span class="mono">camiones</span>. Si no existe, el servicio responde error.</span>
         </div>
         <div class="field">
           <label for="apiKey">API key del dispositivo</label>
@@ -284,6 +284,7 @@ pre:last-child { border-bottom: 0; border-radius: 0 0 10px 10px; }
         <span class="label">Respuestas posibles</span>
         <div><code>202</code><span>Accepted: posición guardada y publicada en <span class="mono">/topic/camiones/{id}/ubicacion</span>.</span></div>
         <div><code>422</code><span>Validación: dirección vacía o lat/lon fuera de rango. Se descarta, no se reintenta.</span></div>
+        <div><code>404</code><span>No existe un camión con esa patente o id. Se descarta, no se reintenta.</span></div>
         <div><code>401</code><span>Falta el header <span class="mono">X-Device-Key</span> o la key no es válida.</span></div>
         <div><code>5xx · red</code><span>Se guarda en el buffer del equipo y se reintenta en el próximo ciclo.</span></div>
       </div>
@@ -538,7 +539,8 @@ pre:last-child { border-bottom: 0; border-radius: 0 0 10px 10px; }
   }
   function url() {
     const base = $("baseUrl").value.trim().replace(/\/+$/, "");
-    return `${base}/api/logistica/${encodeURIComponent($("camionId").value.trim() || "{camionId}")}/ubicacion`;
+    // Acepta patente o id: el servicio busca primero por id y después por patente
+    return `${base}/api/logistica/${encodeURIComponent($("camionId").value.trim() || "{patente}")}/ubicacion`;
   }
 
   function reportar(forzar) {

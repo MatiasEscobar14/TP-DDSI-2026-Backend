@@ -11,46 +11,40 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class SubCategoriaSeeder {
 
+  public static final String CAMISA = "Camisa";
+  public static final String PANTALONES = "Pantalones";
+  public static final String ARROZ = "Arroz";
+  public static final String FIDEOS = "Fideos";
+  public static final String LENTEJAS = "Lentejas";
+  public static final String LATAS_DE_CONSERVA = "Latas de conserva";
+  public static final String SILLAS = "Sillas";
+  public static final String MESAS = "Mesas";
+
   private final ISubCategoriaRepository repository;
   private final ICategoriaRepository categoriaRepository;
 
   public void seed() {
+    guardarSiNoExiste(CAMISA, CategoriaSeeder.ROPA);
+    guardarSiNoExiste(PANTALONES, CategoriaSeeder.ROPA);
 
-    if (!repository.findAll().isEmpty()) return;
+    guardarSiNoExiste(ARROZ, CategoriaSeeder.ALIMENTOS);
+    guardarSiNoExiste(FIDEOS, CategoriaSeeder.ALIMENTOS);
+    guardarSiNoExiste(LENTEJAS, CategoriaSeeder.ALIMENTOS);
 
-    Categoria ropa = categoriaRepository.findAll()
-        .stream()
-        .filter(c -> c.getNombre().equals("Ropa"))
-        .findFirst()
-        .orElseThrow();
+    guardarSiNoExiste(LATAS_DE_CONSERVA, CategoriaSeeder.CONSERVAS);
 
-    Categoria alimentos = categoriaRepository.findAll()
-        .stream()
-        .filter(c -> c.getNombre().equals("Alimentos"))
-        .findFirst()
-        .orElseThrow();
+    guardarSiNoExiste(SILLAS, CategoriaSeeder.MUEBLES);
+    guardarSiNoExiste(MESAS, CategoriaSeeder.MUEBLES);
+  }
 
-    // SUBCATEGORÍAS ROPA
-    SubCategoria camisas = new SubCategoria();
-    camisas.setNombre("Camisa");
-    camisas.setCategoria(ropa);
+  private void guardarSiNoExiste(String nombre, String nombreCategoria) {
+    if (repository.existsByNombre(nombre)) return;
 
-    SubCategoria pantalones = new SubCategoria();
-    pantalones.setNombre("Pantalones");
-    pantalones.setCategoria(ropa);
+    Categoria categoria = categoriaRepository.findByNombre(nombreCategoria).orElseThrow();
 
-    // SUBCATEGORÍAS ALIMENTOS
-    SubCategoria arroz = new SubCategoria();
-    arroz.setNombre("Arroz");
-    arroz.setCategoria(alimentos);
-
-    SubCategoria fideos = new SubCategoria();
-    fideos.setNombre("Fideos");
-    fideos.setCategoria(alimentos);
-
-    repository.save(camisas);
-    repository.save(pantalones);
-    repository.save(arroz);
-    repository.save(fideos);
+    SubCategoria subCategoria = new SubCategoria();
+    subCategoria.setNombre(nombre);
+    subCategoria.setCategoria(categoria);
+    repository.save(subCategoria);
   }
 }

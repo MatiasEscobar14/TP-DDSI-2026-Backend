@@ -187,4 +187,94 @@ class SeparadorDeDonacionesTest {
 
         assertEquals(2, donacionesAlimentos.size());
     }
+
+    @Test
+    void separarBienesDeLaMismaSubcategoriaPorEstado() {
+
+        SubCategoria sillas = subCategoria("Sillas", categoria("Muebles", true, false));
+
+        Bien sillaNueva = bien(sillas, false, null);
+        Bien otraSillaNueva = bien(sillas, false, null);
+        Bien sillaUsada = bien(sillas, true, null);
+
+        RegistroDonacion registro = new RegistroDonacion("Donación de sillas");
+        registro.setBienes(List.of(sillaNueva, otraSillaNueva, sillaUsada));
+
+        List<Donacion> donaciones = separadorDonacion.separar(registro);
+
+        assertEquals(2, donaciones.size());
+        assertTrue(donaciones.stream().anyMatch(d -> d.getBienes().size() == 2
+                && d.getBienes().stream().noneMatch(Bien::getEstaUsado)));
+        assertTrue(donaciones.stream().anyMatch(d -> d.getBienes().size() == 1
+                && d.getBienes().getFirst().getEstaUsado()));
+    }
+
+    @Test
+    void ignorarElEstadoEnCategoriasQueNoLoRequieren() {
+
+        SubCategoria fideos = subCategoria("Fideos", categoria("Alimentos", false, false));
+
+        Bien fideosConEstado = bien(fideos, false, null);
+        Bien fideosSinEstado = bien(fideos, null, null);
+
+        RegistroDonacion registro = new RegistroDonacion("Donación de fideos");
+        registro.setBienes(List.of(fideosConEstado, fideosSinEstado));
+
+        List<Donacion> donaciones = separadorDonacion.separar(registro);
+
+        assertEquals(1, donaciones.size());
+        assertEquals(2, donaciones.getFirst().getBienes().size());
+    }
+
+    @Test
+    void separarUnLoteVariadoPorSubcategoriaEstadoYVencimiento() {
+
+        Categoria muebles = categoria("Muebles", true, false);
+        SubCategoria sillas = subCategoria("Sillas", muebles);
+        SubCategoria mesas = subCategoria("Mesas", muebles);
+        SubCategoria fideos = subCategoria("Fideos", categoria("Alimentos", false, false));
+        SubCategoria latas = subCategoria("Latas de conserva", categoria("Conservas", false, true));
+
+        RegistroDonacion registro = new RegistroDonacion("Lote variado");
+        registro.setBienes(List.of(
+                bien(sillas, true, null),
+                bien(mesas, false, null),
+                bien(fideos, null, null),
+                bien(latas, null, LocalDate.of(2028, 3, 1)),
+                bien(latas, null, LocalDate.of(2028, 3, 1))
+        ));
+
+        List<Donacion> donaciones = separadorDonacion.separar(registro);
+
+        assertEquals(4, donaciones.size());
+        assertEquals(2, donaciones.stream()
+                .filter(d -> d.getSubCategoria().equals(latas))
+                .findFirst()
+                .orElseThrow()
+                .getBienes()
+                .size());
+    }
+
+    private Categoria categoria(String nombre, boolean requiereEstado, boolean perecedera) {
+        Categoria categoria = new Categoria();
+        categoria.setNombre(nombre);
+        categoria.setRequiereEstado(requiereEstado);
+        categoria.setPerecedera(perecedera);
+        return categoria;
+    }
+
+    private SubCategoria subCategoria(String nombre, Categoria categoria) {
+        SubCategoria subCategoria = new SubCategoria();
+        subCategoria.setNombre(nombre);
+        subCategoria.setCategoria(categoria);
+        return subCategoria;
+    }
+
+    private Bien bien(SubCategoria subCategoria, Boolean estaUsado, LocalDate fechaVencimiento) {
+        Bien bien = new Bien();
+        bien.setSubCategoria(subCategoria);
+        bien.setEstaUsado(estaUsado);
+        bien.setFechaVencimiento(fechaVencimiento);
+        return bien;
+    }
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logistica.exception;
 
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,6 +34,14 @@ public class GlobalExceptionHandler {
         return ex.getBindingResult().getFieldErrors().stream()
                 .map(this::toError)
                 .toList();
+    }
+
+    record ErrorNoEncontrado(String mensaje) {}
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorNoEncontrado handleNoEncontrado(ResourceNotFoundException ex) {
+        return new ErrorNoEncontrado(ex.getMessage());
     }
 
     private ErrorDeValidacion toError(FieldError fieldError) {

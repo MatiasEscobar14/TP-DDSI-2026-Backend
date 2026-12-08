@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.output;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.enums.TipoNecesidad;
+import java.time.LocalDate;
 
 public record NecesidadDTO(
     Long id,
@@ -12,5 +13,6 @@ public record NecesidadDTO(
     Integer cantidadSatisfecha,
     SubCategoriaDTO subCategoria,
     Long entidadBeneficiariaId,
-    String entidadBeneficiaria
+    String entidadBeneficiaria,
+    LocalDate fechaInicioPeriodo     // Solo en recurrentes: inicio del periodo vigente (vence a los "frecuenciaEnDias")
 ){}

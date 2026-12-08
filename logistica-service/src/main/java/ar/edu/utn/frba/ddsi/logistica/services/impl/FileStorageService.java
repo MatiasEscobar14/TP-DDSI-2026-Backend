@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.ddsi.logistica.services.impl;
 
+import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Foto;
 import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IFileStorageService;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -55,6 +58,17 @@ public class FileStorageService implements IFileStorageService {
     }
 
     return fotos;
+  }
+
+  // El path guardado es relativo a la carpeta de trabajo; se rechaza cualquiera que salga de uploads
+  @Override
+  public Resource cargarFoto(Foto foto) {
+    Path carpeta = storageLocation.toAbsolutePath().normalize();
+    Path archivo = Path.of(foto.getPath()).toAbsolutePath().normalize();
+    if (!archivo.startsWith(carpeta) || !Files.isReadable(archivo)) {
+      throw new ResourceNotFoundException("No se encontró la foto " + foto.getDescripcion());
+    }
+    return new FileSystemResource(archivo);
   }
 
   private void validar(MultipartFile archivo) {

@@ -1,0 +1,307 @@
+{
+  "id": "pwyEwo33LDnZm3tq",
+  "name": "DonaTrack - Badge & Ranking Automation",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/api/insignias",
+        "options": {
+          "responseCode": {
+            "values": {
+              "responseCode": 201
+            }
+          }
+        }
+      },
+      "id": "2be516aa-9f7d-44b1-8aa3-ceea1225b11d",
+      "name": "Badge Achievement Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        80,
+        -64
+      ],
+      "webhookId": "b97572ed-48e7-4245-b638-34886100abfd",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months"
+            }
+          ]
+        }
+      },
+      "id": "809d3f51-58dd-46c9-a200-8acfd79f49d6",
+      "name": "Monthly Ranking Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://incentivos-service:8082/api/incentivos/donante/{{id}}/misiones",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "startDate",
+              "value": "={{ $now.minus({ months: 1 }).startOf(\"month\").toISO() }}"
+            },
+            {
+              "name": "endDate",
+              "value": "={{ $now.minus({ months: 1 }).endOf(\"month\").toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "173e253d-7f85-4f09-a968-899270429d06",
+      "name": "Fetch Donor Missions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        112,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Group missions by donor and count\nconst donorMap = new Map();\n\nfor (const item of $input.all()) {\n  const donorId = item.json.donorId;\n  const donorName = item.json.donorName;\n  const username = item.json.username;\n  const missions = item.json.missionsCompleted || 1;\n  \n  if (donorMap.has(donorId)) {\n    const existing = donorMap.get(donorId);\n    existing.missionsCompleted += missions;\n  } else {\n    donorMap.set(donorId, {\n      donorId,\n      donorName,\n      username,\n      missionsCompleted: missions\n    });\n  }\n}\n\n// Convert to array and sort by missions completed\nconst donors = Array.from(donorMap.values());\ndonors.sort((a, b) => b.missionsCompleted - a.missionsCompleted);\n\n// Add ranking position\nconst rankedDonors = donors.map((donor, index) => ({\n  ...donor,\n  rank: index + 1,\n  month: $now.minus({ months: 1 }).toFormat('yyyy-MM')\n}));\n\nreturn rankedDonors.map(donor => ({ json: donor }));"
+      },
+      "id": "7ee2f0f7-7a95-4aac-a4fe-c46043ea4e6d",
+      "name": "Aggregate Missions by Donor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "donorId": "={{ $json.donorId }}",
+            "donorName": "={{ $json.donorName }}",
+            "username": "={{ $json.username }}",
+            "missionsCompleted": "={{ $json.missionsCompleted }}",
+            "rank": "={{ $json.rank }}",
+            "month": "={{ $json.month }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "b54f7f1d-1bb7-46b5-aee4-bf297b634637",
+      "name": "Save Monthly Ranking",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "month",
+              "keyValue": "={{ $now.minus({ months: 1 }).toFormat(\"yyyy-MM\") }}"
+            }
+          ]
+        },
+        "limit": 3,
+        "orderBy": true,
+        "orderByColumn": "rank",
+        "orderByDirection": "ASC"
+      },
+      "id": "182c29e3-6789-4d49-8dad-01e2a029c864",
+      "name": "Get Top 3 Donors",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<__PLACEHOLDER_VALUE__API URL to update app highlights (e.g., https://api.donatrack.com/highlights/top-donors)__>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "month",
+              "value": "={{ $now.minus({ months: 1 }).toFormat(\"yyyy-MM\") }}"
+            },
+            {
+              "name": "topDonors",
+              "value": "={{ $input.all().map(item => ({ rank: item.json.rank, name: item.json.donorName, username: item.json.username, missions: item.json.missionsCompleted })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "289a1b64-4747-443f-a7e4-82b999f904c8",
+      "name": "Update App Highlight Section",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1008,
+        144
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.instagram.com/me/media",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={\n  \"image_url\": \"https://images.unsplash.com/photo-1706374503312-7a4a4c030d2d?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D\",\n  \"caption\": {{ JSON.stringify(`🏅 ¡Nueva insignia desbloqueada en DonaTrack!\n\n«${ $('Badge Achievement Webhook').first().json.body.insignia.nombre }»\n${ $('Badge Achievement Webhook').first().json.body.insignia.descripcion }\n\nCada donación cuenta y llega a quien más la necesita. ¡Gracias por sumarte! 💙\n\n#DonaTrack #Donaciones #Solidaridad`) }},\n  \"access_token\": \"{{ $env.INSTAGRAM_ACCESS_TOKEN }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        -64
+      ],
+      "id": "3466c1f8-6cd5-4b21-af72-dcd210a7505c",
+      "name": "armar post"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.instagram.com/me/media_publish",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={\n  \"creation_id\":\"{{ $json.id }}\",\n  \"access_token\": \"{{ $env.INSTAGRAM_ACCESS_TOKEN }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        544,
+        -64
+      ],
+      "id": "66e77cd0-91fd-445b-bf9c-fe63b184987b",
+      "name": "publicar",
+      "retryOnFail": true
+    }
+  ],
+  "connections": {
+    "Badge Achievement Webhook": {
+      "main": [
+        [
+          {
+            "node": "armar post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monthly Ranking Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch Donor Missions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Donor Missions": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Missions by Donor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Missions by Donor": {
+      "main": [
+        [
+          {
+            "node": "Save Monthly Ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Monthly Ranking": {
+      "main": [
+        [
+          {
+            "node": "Get Top 3 Donors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Top 3 Donors": {
+      "main": [
+        [
+          {
+            "node": "Update App Highlight Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "armar post": {
+      "main": [
+        [
+          {
+            "node": "publicar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

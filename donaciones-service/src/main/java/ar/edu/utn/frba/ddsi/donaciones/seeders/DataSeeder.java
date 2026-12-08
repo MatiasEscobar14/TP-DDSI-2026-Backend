@@ -14,6 +14,7 @@ public class DataSeeder implements CommandLineRunner {
   private final SubCategoriaSeeder subCategoriaSeeder;
   private final EntidadBeneficiariaSeeder entidadBeneficiariaSeeder;
   private final DonacionSeeder donacionSeeder;
+  private final NecesidadSeeder necesidadSeeder;
 
   private final Flujo5Seeder flujo5Seeder;
 
@@ -27,5 +28,6 @@ public class DataSeeder implements CommandLineRunner {
     entidadBeneficiariaSeeder.seed();
     donacionSeeder.seed();
     flujo5Seeder.seed();
+    necesidadSeeder.seed();
   }
 }

@@ -1,0 +1,17 @@
+type Query {
+  entregas(
+    estado: String
+    patenteCamion: String
+    rutaId: String
+  ): [EntregaFiltro!]!
+}
+
+type EntregaFiltro {
+  id: ID!
+  estado: String!
+  rutaId: String
+  ordenParada: Int
+  patenteCamion: String
+  conductor: String
+  pesoKg: Float
+}
