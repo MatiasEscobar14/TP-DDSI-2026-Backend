@@ -105,10 +105,10 @@ class GeneradorRutasV2Test {
     }
 
     @Test void cronSoloDisparaLaPlanificacion() {
-        var generador = mock(GeneradorRutasV2.class);
+        var generador = mock(EjecutarPlanificacionService.class);
         var cron = new ar.edu.utn.frba.ddsi.logistica.crons.GeneradorRutasCron(generador);
         cron.planificarProximaJornada();
-        verify(generador).planificar();
+        verify(generador).solicitar();
     }
 
     @Test void noPlanificaSinDeposito() {

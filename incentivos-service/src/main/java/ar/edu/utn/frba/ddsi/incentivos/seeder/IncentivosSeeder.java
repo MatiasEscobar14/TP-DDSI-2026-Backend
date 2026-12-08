@@ -3,8 +3,8 @@ package ar.edu.utn.frba.ddsi.incentivos.seeder;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.TipoMision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.progreso.*;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.progresoCategoria.Colaborador;
+import ar.edu.utn.frba.ddsi.incentivos.models.enums.TipoContacto;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.categorias.ICategoriasRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.donaciones.IRegistroDonacionesRepository;
 import ar.edu.utn.frba.ddsi.incentivos.repositories.donante.IDonanteRepository;
@@ -17,6 +17,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.Clock;
+import ar.edu.utn.frba.ddsi.incentivos.models.analitica.*;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.progreso.*;
+import ar.edu.utn.frba.ddsi.incentivos.repositories.analitica.IRankingMensualRepository;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,278 +28,147 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class IncentivosSeeder implements CommandLineRunner {
-
     private final ICategoriasRepository categoriasRepository;
     private final ISubcategoriasRepository subcategoriasRepository;
     private final IMisionesRepository misionRepository;
     private final IDonanteRepository donanteRepository;
     private final IRegistroDonacionesRepository registroDonacionesRepository;
-    private final ProgresoMisionFactory progresoMisionFactory;
+    private final IRankingMensualRepository rankingRepository;
+    private final Clock reloj;
 
     @Override
     @Transactional
     public void run(String... args) {
-        // Datos de demostracion: cargar solo sobre una base vacia.
-        // Ante una carga parcial, conservar los datos y no recrear misiones ni progresos.
-        if (donanteRepository.count() > 0
-                || categoriasRepository.count() > 0
-                || subcategoriasRepository.count() > 0
-                || misionRepository.count() > 0
-                || registroDonacionesRepository.count() > 0) {
+        // No sobrescribir progresos ni inferir una migración sobre una base existente.
+        if (donanteRepository.count() > 0 || categoriasRepository.count() > 0
+                || subcategoriasRepository.count() > 0 || misionRepository.count() > 0
+                || registroDonacionesRepository.count() > 0 || rankingRepository.count() > 0) {
             log.info("Seeder de Incentivos omitido: existen datos previos");
             return;
         }
+        Categoria ropa = categoriasRepository.save(new Categoria(1L, "Ropa"));
+        Categoria alimentos = categoriasRepository.save(new Categoria(2L, "Alimentos"));
+        Subcategoria camisas = subcategoriasRepository.save(new Subcategoria(1L, "Camisa", ropa));
+        subcategoriasRepository.save(new Subcategoria(2L, "Pantalones", ropa));
+        Subcategoria arroz = subcategoriasRepository.save(new Subcategoria(3L, "Arroz", alimentos));
+        subcategoriasRepository.save(new Subcategoria(4L, "Fideos", alimentos));
 
-        // 1. Catálogos
-        Categoria ropa = new Categoria();
-        ropa.setId(1);
-        ropa.setNombre("Ropa");
-        ropa = categoriasRepository.save(ropa);
+        List<Mision> catalogo = new ArrayList<>();
+        agregarMisiones(catalogo, "Colaborador", 10, 1, 2);
+        agregarMisiones(catalogo, "Sostenedor", 25, 3, 3);
+        agregarMisiones(catalogo, "Transformador", 50, 5, 6);
+        catalogo = misionRepository.saveAll(catalogo);
 
-        Subcategoria camisas = new Subcategoria();
-        camisas.setId(1L);
-        camisas.setNombre("Camisa");
-        camisas.setCategoria(ropa);
-        camisas = subcategoriasRepository.save(camisas);
-
-        Subcategoria pantalones = new Subcategoria();
-        pantalones.setId(2L);
-        pantalones.setNombre("Pantalones");
-        pantalones.setCategoria(ropa);
-        pantalones = subcategoriasRepository.save(pantalones);
-
-        Categoria alimentos = new Categoria();
-        alimentos.setId(2);
-        alimentos.setNombre("Alimentos");
-        alimentos = categoriasRepository.save(alimentos);
-
-        Subcategoria arroz = new Subcategoria();
-        arroz.setId(3L);
-        arroz.setNombre("Arroz");
-        arroz.setCategoria(alimentos);
-        arroz = subcategoriasRepository.save(arroz);
-
-        Subcategoria fideos = new Subcategoria();
-        fideos.setId(4L);
-        fideos.setNombre("Fideos");
-        fideos.setCategoria(alimentos);
-        fideos = subcategoriasRepository.save(fideos);
-
-        // 2. Misiones
-        misionRepository.saveAll(List.of(
-                crearMision("Donador hábil", TipoMision.HABIL_DONADOR,
-                        1, 1, "Hábil", "1 bien en una donación"),
-                crearMision("Primera donación", TipoMision.DONACIONES_EXITOSAS,
-                        1, 4, "Primer paso", "Tu primera donación entregada"),
-                crearMision("Donador constante", TipoMision.RACHA,
-                        3, 2, "Constante", "3 meses seguidos donando"),
-                crearMision("Donador completo", TipoMision.COMPLETITUD,
-                        3, 3, "Completo", "Donaste en 3 categorías")
-        ));
-
-        List<Mision> misiones = misionRepository.findAll();
-
-        // 3. Donantes: ID = ID de usuario
-        Donante juan = crearDonante(1L, "Juan Perez", misiones);
-        Donante carlos = crearDonante(2L, "Carlos Gomez", misiones);
-
+        // IDs de PersonaHumana en Donaciones, no IDs de usuario de Autenticación.
+        Donante juan = crearDonante(1L, 2L, "Juan Perez", "juan@gmail.com", catalogo);
+        Donante carlos = crearDonante(2L, 3L, "Carlos Gomez", "carlos@gmail.com", catalogo);
         juan = donanteRepository.save(juan);
         carlos = donanteRepository.save(carlos);
 
+        // Historia exclusiva de la demo: IDs negativos no colisionan con la integración.
+        LocalDateTime mesActual = LocalDateTime.now(reloj).toLocalDate().withDayOfMonth(1).atStartOfDay();
+        LocalDateTime anterior = mesActual.minusMonths(1);
+        registrarDemo(-1L, juan, catalogo, mesActual.minusMonths(2).plusDays(1), arroz, 11);
+        RegistroDonacion alimentosJuan = registrarDemo(-2L, juan, catalogo, anterior, arroz, 1);
+        RegistroDonacion ropaJuan = registrarDemo(-3L, juan, catalogo, anterior.plusDays(1), camisas, 1);
+        entregarDemo(alimentosJuan, 1L, anterior.plusDays(2), catalogo);
+        entregarDemo(ropaJuan, 2L, anterior.plusDays(3), catalogo);
+        registrarDemo(-4L, juan, catalogo, anterior.plusDays(4), arroz, 1);
+        // Juan continúa a una donación este mes de completar su racha y ascender.
 
-        // 4. Donaciones de Juan, replicadas desde Donaciones
-        List<Donacion> donacionesJuan = new ArrayList<>();
+        LocalDateTime antiguo = mesActual.minusMonths(3);
+        registrarDemo(-5L, carlos, catalogo, antiguo, arroz, 11);
+        registrarDemo(-6L, carlos, catalogo, antiguo.plusDays(1), arroz, 1);
+        RegistroDonacion ropaCarlos = registrarDemo(-7L, carlos, catalogo, antiguo.plusDays(2), camisas, 1);
+        entregarDemo(ropaCarlos, 1L, antiguo.plusDays(3), catalogo);
+        registrarDemo(-8L, carlos, catalogo, antiguo.plusDays(4), arroz, 1);
+        LocalDateTime cierreRacha = antiguo.plusMonths(1).plusDays(4);
+        registrarDemo(-9L, carlos, catalogo, cierreRacha, camisas, 1);
+        // La racha histórica se cumplió entonces; no evaluar esa simulación con el reloj de hoy.
+        ProgresoRacha racha = (ProgresoRacha) carlos.obtenerProgresoMisionActual();
+        racha.setRachaActual(2);
+        racha.setProgresoActual(2);
+        racha.setUltimoMes(cierreRacha.getMonthValue());
+        racha.setUltimoAnio(cierreRacha.getYear());
+        racha.completar();
+        fecharCumplimiento(racha, cierreRacha);
+        carlos.inicializarMisiones(catalogo);
+        // Conserva el escenario de progreso parcial, ahora como Sostenedor (5 de 26).
+        registrarDemo(-10L, carlos, catalogo, LocalDateTime.now(reloj), arroz, 5);
 
-        donacionesJuan.add(crearDonacion(
-                1L, juan, arroz, LocalDateTime.now().minusDays(2)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(1L, "Paquetes de arroz largo fino 1 kg")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                2L, juan, fideos, LocalDateTime.now().minusDays(9)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(2L, "Fideos tirabuzón 500 g"),
-                new Bien(3L, "Fideos mostachol 500 g"),
-                new Bien(4L, "Salsa de tomate")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                3L, juan, arroz, LocalDateTime.now().minusDays(25)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                true,
-                new Bien(5L, "Arroz doble carolina")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                4L, juan, fideos, LocalDateTime.now().minusDays(33)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                true,
-                new Bien(6L, "Fideos codito")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                5L, juan, arroz, LocalDateTime.now().minusDays(70)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(7L, "Arroz parboil")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                6L, juan, camisas, LocalDateTime.now().minusDays(4)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(8L, "Camperas polar talle adulto"),
-                new Bien(9L, "Camisas de franela"),
-                new Bien(10L, "Bufanda tejida")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                7L, juan, pantalones, LocalDateTime.now().minusDays(20)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(11L, "Pantalones de gimnasia azules"),
-                new Bien(12L, "Camisas blancas de colegio")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                8L, juan, camisas, LocalDateTime.now().minusDays(55)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                true,
-                new Bien(13L, "Camisas de franela talle adulto")
-        ));
-
-        donacionesJuan.add(crearDonacion(
-                9L, juan, camisas, LocalDateTime.now().minusDays(90)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(14L, "Camisas celestes")
-        ));
-
-        // 5. Donaciones de Carlos, replicadas desde Donaciones
-        List<Donacion> donacionesCarlos = new ArrayList<>();
-
-        donacionesCarlos.add(crearDonacion(
-                10L, carlos, arroz, LocalDateTime.now().minusDays(6)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(15L, "Arroz integral"),
-                new Bien(16L, "Lentejas secas")
-        ));
-
-        donacionesCarlos.add(crearDonacion(
-                11L, carlos, fideos, LocalDateTime.now().minusDays(15)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(17L, "Fideos guiseros")
-        ));
-
-        donacionesCarlos.add(crearDonacion(
-                12L, carlos, arroz, LocalDateTime.now().minusDays(18)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                true,
-                new Bien(18L, "Arroz largo fino"),
-                new Bien(19L, "Fideos spaghetti 500 g")
-        ));
-
-        donacionesCarlos.add(crearDonacion(
-                13L, carlos, fideos, LocalDateTime.now().minusDays(45)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(20L, "Fideos al huevo 250 g")
-        ));
-
-        donacionesCarlos.add(crearDonacion(
-                14L, carlos, camisas, LocalDateTime.now().minusDays(1)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(21L, "Camisas blancas de vestir")
-        ));
-
-        donacionesCarlos.add(crearDonacion(
-                15L, carlos, pantalones, LocalDateTime.now().minusDays(12)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                false,
-                new Bien(22L, "Jeans talle 14 a 16")
-        ));
-
-        donacionesCarlos.add(crearDonacion(
-                16L, carlos, pantalones, LocalDateTime.now().minusDays(40)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                true,
-                new Bien(23L, "Pantalones cargo")
-        ));
-
-        donacionesCarlos.add(crearDonacion(
-                17L, carlos, pantalones, LocalDateTime.now().minusDays(120)
-                        .withHour(10).withMinute(0).withSecond(0).withNano(0),
-                true,
-                new Bien(24L, "Pantalón térmico")
-        ));
-
-        // 6. Registros de donación por donante
-        RegistroDonacion registroJuan = new RegistroDonacion();
-        registroJuan.setId(1L);
-        registroJuan.setDonante(juan);
-        registroJuan.setDonaciones(donacionesJuan);
-        registroDonacionesRepository.save(registroJuan);
-
-        RegistroDonacion registroCarlos = new RegistroDonacion();
-        registroCarlos.setId(2L);
-        registroCarlos.setDonante(carlos);
-        registroCarlos.setDonaciones(donacionesCarlos);
-        registroDonacionesRepository.save(registroCarlos);
-
-        log.info("Carga inicial de Incentivos preparada; pendiente de confirmar la transaccion");
-    }
-
-    private Donante crearDonante(Long id, String nombre, List<Mision> misiones) {
-        Donante donante = new Donante(id, new Colaborador());
-        donante.setNombre(nombre);
-
-        for (Mision mision : misiones) {
-            donante.getProgresosMisiones()
-                    .add(progresoMisionFactory.crear(donante, mision));
+        for (int mesesAtras = 3; mesesAtras >= 1; mesesAtras--) {
+            Periodo periodo = Periodo.de(mesActual.minusMonths(mesesAtras).toLocalDate());
+            List<ActividadMensualDonante> actividad = List.of(juan, carlos).stream()
+                    .map(d -> new ActividadMensualDonante(d.getId(), d.getNombre(),
+                            d.getProgresosMisiones().stream().filter(ProgresoMision::isCompletada)
+                                    .filter(m -> periodo.contiene(m.getFechaCompletada())).count())).toList();
+            rankingRepository.save(RankingMensual.generar(periodo, actividad, periodo.finExclusivo()));
         }
-
-        return donante;
+        // Son logros históricos precargados; no reenviar notificaciones al iniciar.
+        juan.obtenerYLimpiarEventos();
+        carlos.obtenerYLimpiarEventos();
+        log.info("Demo Incentivos: racha de Juan 1/2, progreso de Carlos 5/26 y tres rankings históricos");
     }
 
-    private Donacion crearDonacion(
-            Long id,
-            Donante donante,
-            Subcategoria subcategoria,
-            LocalDateTime fecha,
-            boolean entregadaExitosamente,
-            Bien... bienes
-    ) {
+    private void entregarDemo(RegistroDonacion registro, Long entidad, LocalDateTime fecha, List<Mision> catalogo) {
+        Donante donante = registro.getDonante();
+        ProgresoMision actual = donante.obtenerProgresoMisionActual();
+        Donacion donacion = registro.getDonaciones().getFirst();
+        if (actual != null && actual.getFechaInicio().isAfter(fecha)) actual.setFechaInicio(fecha);
+        donacion.aplicarEstadoConfirmado("ENTREGADA", 2L, entidad, fecha);
+        donante.procesarDonacionEntregada(donacion);
+        if (actual != null && actual.isCompletada()) fecharCumplimiento(actual, fecha);
+        donante.inicializarMisiones(catalogo);
+    }
+
+    private void fecharCumplimiento(ProgresoMision progreso, LocalDateTime fecha) {
+        progreso.setFechaCompletada(fecha);
+        if (progreso.getFechaInicio().isAfter(fecha)) progreso.setFechaInicio(fecha);
+        progreso.getInsignia().setFechaOtorgamiento(fecha.toLocalDate());
+    }
+
+    private void agregarMisiones(List<Mision> catalogo, String categoria, int bienes, int exitosas, int meses) {
+        catalogo.add(mision(categoria, "Hábil Donador", TipoMision.HABIL_DONADOR, bienes, 1,
+                "Superaste " + bienes + " unidades en un registro de donación"));
+        catalogo.add(mision(categoria, "Completitud", TipoMision.COMPLETITUD, 2, 2,
+                "Donaste en las dos categorías de bienes del catálogo"));
+        catalogo.add(mision(categoria, "Donaciones Exitosas", TipoMision.DONACIONES_EXITOSAS, exitosas, 3,
+                "Lograste " + exitosas + " donaciones entregadas"));
+        catalogo.add(mision(categoria, "Racha", TipoMision.RACHA, meses, 4,
+                "Donaste durante " + meses + " meses consecutivos"));
+    }
+
+    private Mision mision(String categoria, String nombre, TipoMision tipo, int cantidad, int orden, String descripcion) {
+        Mision m = new Mision(null, nombre + " - " + categoria, tipo, cantidad, orden,
+                nombre + " - " + categoria, descripcion);
+        m.setCategoriaDonante(categoria);
+        return m;
+    }
+
+    private Donante crearDonante(Long id, Long usuarioId, String nombre, String correo, List<Mision> catalogo) {
+        Donante d = new Donante(id, new Colaborador());
+        d.setNombre(nombre);
+        d.setUsuarioId(usuarioId);
+        Contacto contacto = new Contacto(correo, TipoContacto.CORREO);
+        contacto.setEsPredeterminado(true);
+        d.getContactos().add(contacto);
+        d.inicializarMisiones(catalogo);
+        return d;
+    }
+
+    private RegistroDonacion registrarDemo(Long id, Donante donante, List<Mision> catalogo,
+                                           LocalDateTime fecha, Subcategoria subcategoria, int cantidad) {
         Donacion donacion = new Donacion(id, donante, fecha);
         donacion.setSubcategoria(subcategoria);
-        donacion.setEntregadaExitosamente(entregadaExitosamente);
-        donacion.setBienes(new ArrayList<>(List.of(bienes)));
-
-        donante.agregarDonacion(donacion);
-
-        return donacion;
-    }
-
-    private Mision crearMision(
-            String nombre,
-            TipoMision tipo,
-            int cantidad,
-            int orden,
-            String nombreInsignia,
-            String descripcionInsignia
-    ) {
-        Mision mision = new Mision();
-        mision.setNombre(nombre);
-        mision.setTipo(tipo);
-        mision.setCantidadNecesaria(cantidad);
-        mision.setOrden(orden);
-        mision.setNombreInsignia(nombreInsignia);
-        mision.setDescripcionInsignia(descripcionInsignia);
-        return mision;
+        donacion.setEstado("EN_DEPOSITO");
+        donacion.setVersionEstado(1L);
+        donacion.agregarBien(new Bien(id, "Bien de demostración de gamificación", cantidad));
+        RegistroDonacion registro = new RegistroDonacion(id, donante, new ArrayList<>(List.of(donacion)));
+        ProgresoMision actual = donante.obtenerProgresoMisionActual();
+        if (actual != null && actual.getFechaInicio().isAfter(fecha)) actual.setFechaInicio(fecha);
+        donante.procesarRegistroDonacion(registro);
+        if (actual != null && actual.isCompletada()) fecharCumplimiento(actual, fecha);
+        donante.inicializarMisiones(catalogo);
+        return registroDonacionesRepository.save(registro);
     }
 }

@@ -4,4 +4,5 @@ import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.PlanificacionRuta
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 public interface IPlanificacionRutasRepository extends MongoRepository<PlanificacionRutas, String> {
+    java.util.List<PlanificacionRutas> findByEjecucionId(String ejecucionId);
 }

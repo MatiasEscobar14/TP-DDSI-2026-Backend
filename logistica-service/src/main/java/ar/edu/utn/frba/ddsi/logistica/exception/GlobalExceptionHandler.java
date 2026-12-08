@@ -12,6 +12,19 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String prohibido(RuntimeException ex) { return ex.getMessage(); }
+    @ExceptionHandler(ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String inexistente(RuntimeException ex) { return ex.getMessage(); }
+    @ExceptionHandler({IllegalArgumentException.class, ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public String invalido(RuntimeException ex) { return ex.getMessage(); }
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String conflicto(RuntimeException ex) { return ex.getMessage(); }
+
     record ErrorDeValidacion(String campo, String mensaje) {}
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

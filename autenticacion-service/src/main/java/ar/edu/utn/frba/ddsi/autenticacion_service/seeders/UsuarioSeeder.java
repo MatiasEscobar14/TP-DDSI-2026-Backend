@@ -13,13 +13,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/**
- * Usuarios de prueba: un administrador y uno por cada persona y entidad de los seeders de donaciones-service.
- * Se crean solo sobre una base vacía y en este orden, porque donaciones-service los vincula por id.
- * Si se agrega un usuario acá, hay que agregarlo también allá.
- */
+/** Usuarios de demostración; los IDs 1..11 son referencias compartidas entre servicios. */
 @Slf4j
 @Component
+@org.springframework.core.annotation.Order(0)
 @RequiredArgsConstructor
 public class UsuarioSeeder implements CommandLineRunner {
 
@@ -35,7 +32,9 @@ public class UsuarioSeeder implements CommandLineRunner {
             new UsuarioSemilla(9L, "manosunidas.rosario@gmail.com", Rol.ENTIDAD_BENEFICIARIA),
             new UsuarioSemilla(10L, "hogardelvalle@gmail.com", Rol.ENTIDAD_BENEFICIARIA),
             new UsuarioSemilla(11L, "redsolidarianorte@gmail.com", Rol.ENTIDAD_BENEFICIARIA),
-            new UsuarioSemilla(12L,"chofer@donatrack.test",Rol.CHOFER)
+            // Flujo 5: Logística referencia a los choferes por nombre de usuario.
+            new UsuarioSemilla(null, "chofer@donatrack.test", Rol.CHOFER),
+            new UsuarioSemilla(null, "chofer2@donatrack.test", Rol.CHOFER)
     );
 
     private final UsuariosRepository usuariosRepository;
@@ -44,20 +43,27 @@ public class UsuarioSeeder implements CommandLineRunner {
     @Value("${seed.usuarios.contrasenia}")
     private String contrasenia;
 
+    @org.springframework.transaction.annotation.Transactional
     @Override
     public void run(String... args) {
-        if (usuariosRepository.count() > 0) {
-            return;
-        }
-
         for (UsuarioSemilla semilla : USUARIOS) {
-            Usuario usuario = loginService.registrarUsuario(new RegistroUsuarioDTO(semilla.nombreDeUsuario(), contrasenia, semilla.rol()));
-            if (!usuario.getId().equals(semilla.idEsperado())) {
-                log.warn("El usuario {} quedó con id {} y donaciones-service lo espera con id {}: recreá la base de autenticación",
-                        semilla.nombreDeUsuario(), usuario.getId(), semilla.idEsperado());
+            Usuario usuario = usuariosRepository.findByNombreDeUsuario(semilla.nombreDeUsuario())
+                    .orElseGet(() -> loginService.registrarUsuario(
+                            new RegistroUsuarioDTO(semilla.nombreDeUsuario(), contrasenia, semilla.rol())));
+            if (semilla.idEsperado() != null && !semilla.idEsperado().equals(usuario.getId())) {
+                log.warn("Referencia de seeder diferente para {}: esperado {}, actual {}. Se conserva el ID existente",
+                        semilla.nombreDeUsuario(), semilla.idEsperado(), usuario.getId());
             }
+            if (usuario.getRol() != semilla.rol() || !Boolean.TRUE.equals(usuario.getActivo())) {
+                log.warn("Se conserva el rol y la activación existentes de {}", semilla.nombreDeUsuario());
+            }
+            // Completa permisos incorporados después de la primera carga, sin cambiar contraseñas.
+            for (var permiso : loginService.asignarPermisosPorRol(usuario.getRol())) {
+                if (!usuario.getPermisos().contains(permiso)) usuario.getPermisos().add(permiso);
+            }
+            usuariosRepository.save(usuario);
         }
-        log.info("Usuarios de prueba creados: {}", USUARIOS.size());
+        log.info("Usuarios de prueba verificados: {}", USUARIOS.size());
     }
 
     private record UsuarioSemilla(Long idEsperado, String nombreDeUsuario, Rol rol) {

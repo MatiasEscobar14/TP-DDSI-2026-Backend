@@ -25,6 +25,8 @@ public class DonacionesEventPublisher {
     private final String routingKeyAsignacionEntidad;
     private final String routingKeyAsignacionDonante;
     private final String routingKeyCambioEstadoDonacion;
+    private final ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository donaciones;
+    private final ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IRegistroDonacionRepository registros;
     private final String routingKeyBienvenidaDonante;
     private final EventPublisher eventsPublisher;
 
@@ -36,7 +38,9 @@ public class DonacionesEventPublisher {
             @Value("${donaciones.routing-keys.asignacion-donante}") String routingKeyAsignacionDonante,
             @Value("${donaciones.routing-keys.donacion-cambio-estado}") String routingKeyCambioEstadoDonacion,
             @Value("${donaciones.routing-keys.bienvenida-donante}") String routingKeyBienvenidaDonante,
-            EventPublisher eventsPublisher
+            EventPublisher eventsPublisher,
+            ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IDonacionRepository donaciones,
+            ar.edu.utn.frba.ddsi.donaciones.repositories.interfaces.IRegistroDonacionRepository registros
     ) {
         this.rabbitTemplate = rabbitTemplate;
         this.exchange = exchange;
@@ -46,6 +50,7 @@ public class DonacionesEventPublisher {
         this.routingKeyCambioEstadoDonacion = routingKeyCambioEstadoDonacion;
         this.routingKeyBienvenidaDonante = routingKeyBienvenidaDonante;
         this.eventsPublisher = eventsPublisher;
+        this.donaciones = donaciones; this.registros = registros;
     }
 
     public void publicarBienvenidaDonante(
@@ -126,6 +131,18 @@ public class DonacionesEventPublisher {
     }
 
     public void publicarCambioEstadoDonacion(CambioEstadoDonacionEvent event) {
+        if (event.donacionId() != null) {
+            Donacion d = donaciones.findById(event.donacionId()).orElseThrow();
+            var fechaEntrega = d.getHistorialEstados().stream()
+                    .filter(h -> h.getEstadoNuevo() == ar.edu.utn.frba.ddsi.donaciones.models.enums.EstadoDonacion.ENTREGADA)
+                    .map(h -> h.getFechaCambio()).reduce((a, b) -> b).orElse(null);
+            event = new CambioEstadoDonacionEvent(event.eventId(), registros.findIdByDonacionId(d.getId()).orElseThrow(),
+                    d.getId(), d.getEstado(), d.getEntidadAsignada() == null ? null : d.getEntidadAsignada().getId(),
+                    fechaEntrega, (long) d.getHistorialEstados().size(), "DONACIONES", d.getFechaUltimaModificacion());
+        } else {
+            event = new CambioEstadoDonacionEvent(event.eventId(), event.registroDonacionId(), null, event.estadoDonacion(),
+                    null, null, null, "DONACIONES", java.time.LocalDateTime.now());
+        }
         eventsPublisher.publicar(
                 event,
                 exchange,

@@ -14,10 +14,15 @@ import ar.edu.utn.frba.ddsi.logistica.models.enums.EstadoEntrega;
 public class Ruta {
     @Id
     private String id;
+    private String planificacionId;
+    private ar.edu.utn.frba.ddsi.logistica.events.dto.InicioRutaEvent notificacionInicio;
+    private List<String> publicacionesConfirmadas = new ArrayList<>();
     private Camion camionAsignado;
     private List<Entrega> entregas = new ArrayList<>();
     private LocalDateTime fechaPlanificacion;
     private Boolean enCurso;
+    private LocalDateTime fechaInicio;
+    private String conductorResponsable;
 
     private List<String> entregaIds = new ArrayList<>();
 
@@ -58,6 +63,8 @@ public class Ruta {
     public void iniciarRuta(String usuarioResponsable) {
         validarInicioRuta();
 
+        this.fechaInicio = LocalDateTime.now();
+        this.conductorResponsable = usuarioResponsable;
         this.enCurso = true;
         if (this.camionAsignado != null) {
             this.camionAsignado.setConductor(usuarioResponsable);
@@ -66,6 +73,17 @@ public class Ruta {
         entregas.forEach(entrega -> entrega.iniciarTraslado(camionAsignado, usuarioResponsable));
         camionAsignado.iniciarRecorrido(id);
         this.enCurso = true;
+    }
+
+    public String getEstado() {
+        if (Boolean.TRUE.equals(enCurso) && entregas != null && !entregas.isEmpty()
+                && entregas.stream().allMatch(e -> e.getEstado() == EstadoEntrega.ENTREGADA || e.getEstado() == EstadoEntrega.NO_RECIBIDA))
+            return "FINALIZADA";
+        return Boolean.TRUE.equals(enCurso) ? "EN_CURSO" : "PLANIFICADA";
+    }
+
+    public String getConductor() {
+        return conductorResponsable != null ? conductorResponsable : camionAsignado == null ? null : camionAsignado.getConductor();
     }
 
     private void validarInicioRuta() {

@@ -24,7 +24,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, JwtUtil jwtUtil) throws Exception {
+  public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, @org.springframework.beans.factory.annotation.Value("${logistica.internal-key:}") String internalKey, JwtUtil jwtUtil) throws Exception {
     httpSecurity
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -42,6 +42,7 @@ public class SecurityConfig {
         .exceptionHandling(excepciones -> excepciones
             .authenticationEntryPoint((request, response, ex) ->
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Se requiere autenticación")))
+        .addFilterBefore(new ar.edu.utn.frba.ddsi.donaciones.filters.LogisticaInternaFilter(internalKey), UsernamePasswordAuthenticationFilter.class)
         .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
     return httpSecurity.build();

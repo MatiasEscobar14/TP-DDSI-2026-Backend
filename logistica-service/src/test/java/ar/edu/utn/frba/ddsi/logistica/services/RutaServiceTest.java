@@ -60,6 +60,7 @@ public class RutaServiceTest {
   @Mock
   private ar.edu.utn.frba.ddsi.logistica.services.impl.ResultadoPlanificacionService resultadoPlanificacionService;
 
+  @Mock private ar.edu.utn.frba.ddsi.logistica.services.impl.EnlaceSeguimiento enlaceSeguimiento;
   @InjectMocks
   private RutaService service;
 
@@ -67,6 +68,7 @@ public class RutaServiceTest {
 
   @BeforeEach
   void setUp() {
+    org.mockito.Mockito.lenient().when(enlaceSeguimiento.paraRuta("1")).thenReturn("https://frontend.test/seguimiento?rutaId=1");
     Camion camion = new Camion();
     camion.setPatente("ABC123");
     camion.setId("c1");
@@ -150,12 +152,11 @@ public class RutaServiceTest {
     service.iniciarRuta("1", input);
 
     assertEquals(EstadoEntrega.EN_TRASLADO, ruta.getEntregas().getFirst().getEstado());
-    var eventos = org.mockito.ArgumentCaptor.forClass(ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent.class);
-    verify(eventPublisher).publishEvent(eventos.capture());
-    assertEquals("EN_TRASLADO", eventos.getValue().estadoDonacion());
-    assertEquals(15L, eventos.getValue().donacionId());
-    org.junit.jupiter.api.Assertions.assertNull(eventos.getValue().registroDonacionId());
-    assertNotNull(eventos.getValue().eventId());
+    assertNotNull(ruta.getNotificacionInicio());
+    assertEquals("https://frontend.test/seguimiento?rutaId=1", ruta.getNotificacionInicio().getLinkMapa());
+    assertEquals("inicio:1", ruta.getNotificacionInicio().getEventId());
+    assertNotNull(ruta.getFechaInicio());
+    verify(eventPublisher, never()).publishEvent(any());
 
     verify(repository).save(ruta);
     verify(entregaRepository).save(ruta.getEntregas().getFirst());
@@ -204,7 +205,7 @@ public class RutaServiceTest {
     when(objectMapper.readValue(body, ar.edu.utn.frba.ddsi.logistica.dtos.input.RespuestaRutaDTO.class)).thenReturn(evento);
     when(resultadoPlanificacionService.procesar(evento)).thenReturn(false);
 
-    service.procesarEventoAsincrono(body);
+    assertThrows(ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException.class, () -> service.procesarEventoAsincrono(body));
 
     verify(repository, never()).save(any());
     org.mockito.Mockito.verifyNoInteractions(camionRepository, entregaRepository);

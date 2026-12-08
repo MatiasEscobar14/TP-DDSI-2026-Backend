@@ -23,9 +23,14 @@ public class ProgresoHabilDonador extends ProgresoMision {
     private int cantidadDeBienesUltimaDonacion = 0;
 
     @Override
+    public int getObjetivo() {
+        return Math.addExact(getMision().getCantidadNecesaria(), 1);
+    }
+
+    @Override
     public void procesarDonacion(RegistroDonacion registroDonacion, Donacion donacionEntregada){
 
-        if (isCompletada() || registroDonacion.getDonaciones() == null) {
+        if (isCompletada() || registroDonacion == null || registroDonacion.getDonaciones() == null) {
             return;
         }
 
@@ -33,7 +38,9 @@ public class ProgresoHabilDonador extends ProgresoMision {
                 registroDonacion.getDonaciones().stream()
                         .filter(Objects::nonNull)
                         .filter(d -> d.getBienes() != null)
-                        .mapToInt(d -> d.getBienes().size())
+                        .flatMap(d -> d.getBienes().stream())
+                        .filter(Objects::nonNull)
+                        .mapToInt(ar.edu.utn.frba.ddsi.incentivos.models.entities.Bien::cantidadDonada)
                         .sum();
 
         actualizarProgreso(cantidadDeBienesUltimaDonacion);

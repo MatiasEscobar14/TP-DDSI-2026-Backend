@@ -11,4 +11,8 @@ import lombok.Setter;
 public class DonanteResponse {
     private long id;
     private ProgresoCategoria progresoCategoria;
+
+    public String getCategoriaVigente() {
+        return progresoCategoria.getNombreCategoria();
+    }
 }

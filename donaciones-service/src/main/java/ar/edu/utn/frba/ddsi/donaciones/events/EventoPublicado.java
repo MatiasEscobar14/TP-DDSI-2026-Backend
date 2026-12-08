@@ -26,6 +26,12 @@ public class EventoPublicado {
     @Column(name = "fecha_publicacion", nullable = false)
     private LocalDateTime fechaPublicacion;
 
+    @Column(columnDefinition = "TEXT")
+    private String payload;
+    private String exchangeDestino;
+    private String routingKey;
+    private Boolean pendiente = false;
+
     public EventoPublicado(UUID eventoId, TipoEventoPublicado TipoEvento, LocalDateTime fechaPublicacion) {
         this.eventoId = eventoId;
         this.TipoEvento = TipoEvento;
