@@ -8,6 +8,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.output.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.output.RegistroDonacionDTO;
 
 import ar.edu.utn.frba.ddsi.donaciones.events.dto.CambioEstadoDonacionEvent;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -15,7 +17,7 @@ import java.util.List;
 public interface IDonacionService {
   RegistroDonacionDTO crear(DonacionCreateDTO dto, List<MultipartFile> fotos, String usuarioResponsable);
   DonacionDTO obtenerPorId(Long id);
-  List<DonacionDTO> obtener(DonacionFiltroDTO filtro);
+  Page<DonacionDTO> obtener(DonacionFiltroDTO filtro, Pageable pageable);
   List<DonacionDTO> obtenerDePersonaHumana(Long idPersona, DonacionFiltroDTO filtro);
   List<DonacionDTO> obtenerDePersonaJuridica(Long idPersona, DonacionFiltroDTO filtro);
   List<DonacionDTO> obtenerDeEntidad(Long idEntidad, DonacionFiltroDTO filtro);

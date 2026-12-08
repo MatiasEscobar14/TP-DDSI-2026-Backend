@@ -22,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
@@ -38,13 +40,10 @@ public class EntregaService implements IEntregaService {
   private final ApplicationEventPublisher eventPublisher;
 
   @Override
-  public List<EntregaDTO> obtenerTodas() {
-    return repository.findAll()
-            .stream()
-            .map(mapper::toDTO)
-            .toList();
+  public Page<EntregaDTO> obtenerTodas(Pageable pageable) {
+    return repository.findAll(pageable)
+            .map(mapper::toDTO);
   }
-
   @Override
   public EntregaDTO obtenerPorId(String id) {
     return mapper.toDTO(getEntregaOrThrow(id));

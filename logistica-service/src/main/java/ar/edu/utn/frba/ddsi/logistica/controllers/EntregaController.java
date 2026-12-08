@@ -7,6 +7,10 @@ import ar.edu.utn.frba.ddsi.logistica.services.interfaces.IEntregaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +27,11 @@ public class EntregaController {
 
   @GetMapping
   @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
-  public List<EntregaDTO> obtenerTodas() {
-    return service.obtenerTodas();
+  public Page<EntregaDTO> obtenerTodas(
+          @PageableDefault(page = 0, size = 10, sort = "id", direction = Sort.Direction.DESC)
+          Pageable pageable) {
+    return service.obtenerTodas(pageable);
   }
-
   @GetMapping("/{id}")
   @PreAuthorize("hasAnyRole('ADMIN') or hasAuthority('SEGUIR_ENTREGAS_MAPA')")
   public EntregaDTO obtenerPorId(@PathVariable String id) { // Cambiado a String
@@ -45,7 +50,7 @@ public class EntregaController {
   @PutMapping(value = "/{id}/confirmar-recepcion", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @PreAuthorize("hasAuthority('CONFIRMAR_RECEPCION_DONACION')")
   public EntregaDTO confirmarRecepcion(
-          @PathVariable String id, // Cambiado a String
+          @PathVariable String id, 
           @RequestParam("fotos") List<MultipartFile> fotos,
           @RequestParam String usuarioResponsable
   ) {

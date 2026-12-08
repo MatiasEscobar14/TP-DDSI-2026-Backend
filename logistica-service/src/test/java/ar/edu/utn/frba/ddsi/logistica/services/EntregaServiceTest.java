@@ -32,6 +32,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Optional;
@@ -87,13 +91,21 @@ public class EntregaServiceTest {
 
   @Test
   void obtenerTodas() {
-
     Entrega entrega = new Entrega();
+    EntregaDTO entregaDTO = mock(EntregaDTO.class);
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<Entrega> pageEntregas = new PageImpl<>(List.of(entrega), pageable, 1);
 
-    when(repository.findAll()).thenReturn(List.of(entrega));
-    when(mapper.toDTO(entrega)).thenReturn(mock(EntregaDTO.class));
+    when(repository.findAll(pageable)).thenReturn(pageEntregas);
+    when(mapper.toDTO(entrega)).thenReturn(entregaDTO);
 
-    assertEquals(1, service.obtenerTodas().size());
+    Page<EntregaDTO> resultado = service.obtenerTodas(pageable);
+
+    assertEquals(1, resultado.getContent().size());
+    assertEquals(1, resultado.getTotalElements());
+    assertEquals(entregaDTO, resultado.getContent().get(0));
+    verify(repository).findAll(pageable);
+    verify(mapper).toDTO(entrega);
   }
 
   @Test

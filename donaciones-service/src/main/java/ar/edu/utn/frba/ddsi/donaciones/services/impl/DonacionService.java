@@ -24,6 +24,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -56,10 +58,34 @@ public class DonacionService implements IDonacionService {
   private final TransactionTemplate transactionTemplate;
 
   @Override
-  public List<DonacionDTO> obtener(DonacionFiltroDTO filtro) {
-    return buscar(filtro, null, null, null);
+  public Page<DonacionDTO> obtener(DonacionFiltroDTO filtro, Pageable pageable) {
+    return buscarPaginado(filtro, null, null, null, pageable);
   }
 
+  private Page<DonacionDTO> buscarPaginado(DonacionFiltroDTO filtro, Long donanteHumanoId,
+                                           Long donanteJuridicoId, Long entidadId, Pageable pageable) {
+    DonacionFiltroDTO f = filtro != null
+            ? filtro
+            : new DonacionFiltroDTO(null, null, null, null, null, null);
+
+    if (f.limite() != null && f.limite() <= 0) {
+      throw new BusinessException("El límite debe ser mayor a 0");
+    }
+
+    LocalDateTime desdeInicioDelDia = f.desde() != null ? f.desde().atStartOfDay() : null;
+
+    return donacionRepository.buscarPaginado(
+                    f.estado(),
+                    desdeInicioDelDia,
+                    f.categoriaId(),
+                    f.subcategoriaId(),
+                    f.texto(),
+                    donanteHumanoId,
+                    donanteJuridicoId,
+                    entidadId,
+                    pageable)
+            .map(mapper::toDTO);
+  }
   @Override
   public List<DonacionDTO> obtenerDeEntidad(Long idEntidad, DonacionFiltroDTO filtro) {
     if (!entidadRepository.existsById(idEntidad)) {
