@@ -16,9 +16,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public String prohibido(RuntimeException ex) { return ex.getMessage(); }
-    @ExceptionHandler(ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException.class)
+    @ExceptionHandler(value = ResourceNotFoundException.class, produces = "text/plain")
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String inexistente(RuntimeException ex) { return ex.getMessage(); }
+    public String inexistente(ResourceNotFoundException ex) { return ex.getMessage(); }
     @ExceptionHandler({IllegalArgumentException.class, ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String invalido(RuntimeException ex) { return ex.getMessage(); }
@@ -38,6 +38,7 @@ public class GlobalExceptionHandler {
 
     record ErrorNoEncontrado(String mensaje) {}
 
+    // Respuesta por defecto; text/plain se resuelve mediante el handler específico.
     @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorNoEncontrado handleNoEncontrado(ResourceNotFoundException ex) {
