@@ -11,6 +11,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class PlanificacionRutas {
     @Id
     private String id;
+    private String ejecucionId;
     private PlanRouteDTO solicitud;
     private String estado = "PREPARADA";
     private String ultimoError;

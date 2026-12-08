@@ -224,13 +224,24 @@ public class DonacionService implements IDonacionService {
 
     transactionTemplate.executeWithoutResult(status -> {
 
-      Donacion donacion = getDonacionOrThrow(event.donacionId());
+      Donacion donacion = donacionRepository.findByIdForUpdate(event.donacionId())
+              .orElseThrow(() -> new ResourceNotFoundException("Donación inexistente"));
+      if (eventoProcesadoRepository.existsByEventId(event.eventId())) return;
+      if (donacion.esCambioLogisticoRepetido(event.secuencia())) return;
+      donacion.validarSecuenciaLogistica(event.secuencia());
 
       EstadoDonacion estadoActual = donacion.getEstado();
 
       EstadoDonacion nuevoEstado = event.estadoDonacion();
 
-      if (estadoActual == nuevoEstado) {
+      boolean eventoLogisticoTardio = (nuevoEstado == EstadoDonacion.LISTA_PARA_ENTREGAR || nuevoEstado == EstadoDonacion.EN_TRASLADO)
+              && (estadoActual == EstadoDonacion.EN_TRASLADO || estadoActual == EstadoDonacion.ENTREGADA || estadoActual == EstadoDonacion.ENTREGA_FALLIDA)
+              && donacion.getHistorialEstados().stream().anyMatch(h -> h.getEstadoNuevo() == nuevoEstado);
+      boolean historicoYaAplicado = event.secuencia() != null && event.fechaCambio() != null
+              && donacion.getFechaUltimaModificacion() != null
+              && event.fechaCambio().isBefore(donacion.getFechaUltimaModificacion())
+              && donacion.getHistorialEstados().stream().anyMatch(h -> h.getEstadoNuevo() == nuevoEstado);
+      if (estadoActual == nuevoEstado || eventoLogisticoTardio || historicoYaAplicado) {
         log.info(
                 "La donación {} ya se encuentra en estado {}",
                 donacion.getId(),
@@ -251,7 +262,7 @@ public class DonacionService implements IDonacionService {
           );
         }
 
-        LocalDateTime fechaOperacion = LocalDateTime.now();
+        LocalDateTime fechaOperacion = event.fechaCambio() != null ? event.fechaCambio() : LocalDateTime.now();
 
         registrarHistorialEstado(
                 donacion,
@@ -267,6 +278,8 @@ public class DonacionService implements IDonacionService {
 
         donacionRepository.save(donacion);
       }
+      donacion.confirmarSecuenciaLogistica(event.secuencia());
+      registrarCambioDeEstado(donacion);
 
       eventoProcesadoRepository.saveAndFlush(
               new EventoProcesado(
@@ -291,7 +304,7 @@ public class DonacionService implements IDonacionService {
 
     validateCambioEstado(id,dto);
 
-    Donacion donacion = getDonacionOrThrow(id);
+    Donacion donacion = donacionRepository.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Donación inexistente"));
 
     EstadoDonacion estadoActual = donacion.getEstado();
     EstadoDonacion nuevoEstado = dto.nuevoEstado();
@@ -310,6 +323,7 @@ public class DonacionService implements IDonacionService {
     donacion.setFechaUltimaModificacion(fechaOperacion);
 
     donacionRepository.save(donacion);
+    registrarCambioDeEstado(donacion);
 
     return mapper.toDTO(donacion);
   }

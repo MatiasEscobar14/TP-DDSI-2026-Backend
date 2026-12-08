@@ -8,6 +8,8 @@ import java.util.List;
 public class EntidadBeneficiaria {
 
     private String razonSocial;
+    private Long idEntidad;
+    private Long usuarioId;
     private Ubicacion ubicacion;
     private List<Contacto> contacto;
 }

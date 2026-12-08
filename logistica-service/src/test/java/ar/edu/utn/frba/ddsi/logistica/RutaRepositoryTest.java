@@ -21,6 +21,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class RutaRepositoryTest {
 
+    private static final String TEST_DB = "flujo5_test_" + java.util.UUID.randomUUID().toString().replace("-", "");
+    @org.springframework.test.context.DynamicPropertySource
+    static void baseAislada(org.springframework.test.context.DynamicPropertyRegistry registry) {
+        registry.add("spring.mongodb.uri", () -> "mongodb://localhost:27017/" + TEST_DB + "?serverSelectionTimeoutMS=3000");
+        registry.add("spring.data.mongodb.uri", () -> "mongodb://localhost:27017/" + TEST_DB + "?serverSelectionTimeoutMS=3000");
+        registry.add("logistica.planificacion.cron", () -> "-");
+    }
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private ar.edu.utn.frba.ddsi.logistica.services.impl.EjecutarPlanificacionService ejecuciones;
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private ar.edu.utn.frba.ddsi.logistica.events.PublicacionesRutaPendientes publicaciones;
+
     @Autowired
     private IRutaRepository rutaRepository;
 

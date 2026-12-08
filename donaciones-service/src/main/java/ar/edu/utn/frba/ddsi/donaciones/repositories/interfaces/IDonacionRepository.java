@@ -68,6 +68,12 @@ public interface IDonacionRepository extends JpaRepository<Donacion, Long> {
   @Query("SELECT DISTINCT d FROM Donacion d LEFT JOIN FETCH d.historialEstados WHERE d IN :donaciones")
   List<Donacion> cargarHistoriales(@Param("donaciones") List<Donacion> donaciones);
 
+  @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+  @Query("select d from Donacion d where d.id = :id")
+  java.util.Optional<Donacion> findByIdForUpdate(@Param("id") Long id);
+
+  List<Donacion> findByEstado(EstadoDonacion estado);
+
   long countByEstado(EstadoDonacion estado);
 
   long countByFechaCreacionGreaterThanEqual(LocalDateTime desde);

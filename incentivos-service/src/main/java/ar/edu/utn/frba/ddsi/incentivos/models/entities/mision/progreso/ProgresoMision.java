@@ -67,10 +67,23 @@ public abstract class ProgresoMision {
     }
 
     public boolean misionCompletada() {
-        return progresoActual >= mision.getCantidadNecesaria();
+        return progresoActual >= getObjetivo();
+    }
+
+    public int getObjetivo() {
+        return mision.getCantidadNecesaria();
+    }
+
+    public int getProgresoRestante() {
+        return Math.max(0, getObjetivo() - progresoActual);
+    }
+
+    public void actualizarVigencia(java.time.LocalDate hoy) {
+        // La mayoría de las misiones conserva su progreso indefinidamente.
     }
 
     public void completar() {
+        if (completada) return;
         this.completada = true;
         this.fechaCompletada = LocalDateTime.now();
         this.insignia = mision.crearInsigna();

@@ -18,6 +18,7 @@ public class Entrega {
     @Id
     private String id;
     private Long idDonacion;
+    private Integer estadosPublicados;
     private Donacion donacion;
     @lombok.Setter(lombok.AccessLevel.NONE)
     private EstadoEntrega estado = EstadoEntrega.PENDIENTE;

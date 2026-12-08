@@ -43,6 +43,11 @@ public class RutaMapperTest {
     assertEquals("ABC123", dto.camionPatente());
     assertTrue(dto.enCurso());
     assertTrue(dto.entregas().isEmpty());
+    assertEquals("1", dto.camionId());
+    assertEquals("EN_CURSO", dto.estado());
+    assertEquals(ruta.getFechaPlanificacion(), dto.fechaPlanificacion());
+    var json = new tools.jackson.databind.ObjectMapper().readTree(new tools.jackson.databind.ObjectMapper().writeValueAsString(dto));
+    assertEquals("ABC123", json.path("truckId").asText());
   }
 
   @Test
@@ -72,6 +77,15 @@ public class RutaMapperTest {
     entrega.asignarARuta("ruta", camion, 1, "Planificador");
     Ruta ruta = new Ruta(camion);
     ruta.setEntregas(List.of(entrega));
+    var entidad = new ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.EntidadBeneficiaria();
+    entidad.setIdEntidad(7L); entidad.setRazonSocial("Comedor");
+    var ubicacion = new ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Ubicacion();
+    ubicacion.setDireccion("Calle 123"); ubicacion.setLatitud("-34.6"); ubicacion.setLongitud("-58.4");
+    entidad.setUbicacion(ubicacion); donacion.setEntidadDestino(entidad);
+    var parada = mapper.toDTO(ruta).paradas().getFirst();
+    assertEquals(1, parada.orden()); assertEquals(99L, parada.idDonacion());
+    assertEquals(7L, parada.entidadBeneficiariaId()); assertEquals("Calle 123", parada.direccion());
+    assertEquals("-34.6", parada.latitud());
     var dto = mapper.toDTO(ruta).entregas().getFirst();
     assertEquals("DON-99", dto.idEntrega());
     assertEquals("camion-abc", dto.idCamion());

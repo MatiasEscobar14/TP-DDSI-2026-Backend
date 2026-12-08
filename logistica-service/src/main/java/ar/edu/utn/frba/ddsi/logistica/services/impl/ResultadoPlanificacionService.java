@@ -77,18 +77,12 @@ public class ResultadoPlanificacionService {
 
         Ruta ruta = rutaRepository.findById(rutaId).orElseGet(() -> new Ruta(camion));
         ruta.setId(rutaId);
+        ruta.setPlanificacionId(planificacion.getId());
         ruta.setEntregas(entregas);
         ruta.setEntregaIds(entregas.stream().map(Entrega::getId).toList());
         rutaRepository.save(ruta);
 
-        for (Entrega entrega : entregasAsignadas) {
-            eventPublisher.publishEvent(new CambioEstadoDonacionEvent(
-                    UUID.randomUUID(),
-                    null,
-                    entrega.getDonacion().getIdDonacion(),
-                    entrega.getDonacion().getEstado().name()
-            ));
-        }
+        // Los eventos se recuperan desde la ruta persistida, incluso si RabbitMQ está caído.
     }
 
     private void liberarRecursosNoAsignados(PlanificacionRutas planificacion) {
@@ -119,17 +113,27 @@ public class ResultadoPlanificacionService {
         Set<String> camionesEsperados = new HashSet<>(planificacion.getSolicitud().trucks().stream()
                 .map(TruckDTO::truckId).toList());
         Set<String> entregasRecibidas = new HashSet<>();
+        Set<String> rutasRecibidas = new HashSet<>();
         for (RouteResultDto ruta : resultado.routes()) {
-            if (ruta.assignedRouteId() == null || !camionesEsperados.remove(ruta.truckId())
+            if (ruta == null || ruta.assignedRouteId() == null || ruta.assignedRouteId().isBlank() || !rutasRecibidas.add(ruta.assignedRouteId()) || !camionesEsperados.remove(ruta.truckId())
                     || ruta.stops() == null || ruta.stops().isEmpty()) {
                 throw new IllegalArgumentException("Ruta o camión inválido");
             }
+            Camion reservado = camionRepository.findById(ruta.truckId()).orElseThrow();
+            String idRuta = planificacion.getId() + ":" + ruta.assignedRouteId();
+            if (!(reservado.getEstado() == EstadoCamion.RESERVADO && planificacion.getId().equals(reservado.getPlanificacionId()))
+                    && !idRuta.equals(reservado.getRutaAsignadaId()))
+                throw new IllegalStateException("El camión ya no está reservado para esta solicitud");
+            var capacidad = planificacion.getSolicitud().trucks().stream().filter(t -> t.truckId().equals(ruta.truckId())).findFirst().orElseThrow();
+            double peso = 0, volumen = 0;
             Set<Integer> ordenes = new HashSet<>();
             for (StopDto parada : ruta.stops()) {
-                if (parada.stopNumber() == null || parada.stopNumber() < 1 || !ordenes.add(parada.stopNumber())
+                if (parada == null || parada.stopNumber() == null || parada.stopNumber() < 1 || !ordenes.add(parada.stopNumber())
                         || !entregasEsperadas.contains(parada.deliveryCode()) || !entregasRecibidas.add(parada.deliveryCode())) {
                     throw new IllegalArgumentException("Parada inválida o duplicada");
                 }
+                var carga = planificacion.getSolicitud().deliveries().stream().filter(d -> d.deliveryCode().equals(parada.deliveryCode())).findFirst().orElseThrow();
+                peso += carga.WeightKg(); volumen += carga.VolumeM3();
                 Entrega entrega = entregaRepository.findById(parada.deliveryCode()).orElseThrow();
                 if (!planificacion.getId().equals(entrega.getPlanificacionId())) {
                     throw new IllegalStateException("Entrega ajena a la planificación");
@@ -142,9 +146,11 @@ public class ResultadoPlanificacionService {
                     throw new IllegalStateException("La entrega pertenece a otra ruta");
                 }
             }
+            if (peso > capacidad.weightCapacityKg() || volumen > capacidad.volumeCapacityM3())
+                throw new IllegalArgumentException("El resultado excede la capacidad física del camión");
         }
         for (UnassignedDeliveryDto entrega : resultado.unassignedDeliveries()) {
-            if (!entregasEsperadas.contains(entrega.deliveryCode()) || !entregasRecibidas.add(entrega.deliveryCode())) {
+            if (entrega == null || !entregasEsperadas.contains(entrega.deliveryCode()) || !entregasRecibidas.add(entrega.deliveryCode())) {
                 throw new IllegalArgumentException("Entrega no asignada inválida o duplicada");
             }
         }

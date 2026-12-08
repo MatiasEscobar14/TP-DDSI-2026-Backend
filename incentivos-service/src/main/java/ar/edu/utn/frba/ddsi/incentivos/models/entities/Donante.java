@@ -12,6 +12,10 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
+import java.util.Comparator;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.progreso.ProgresoMisionFactory;
 
 @Getter @Setter
 @NoArgsConstructor
@@ -21,6 +25,8 @@ public class Donante {
     private Long id;
     @Column(name = "nombre")
     private String nombre;
+    @Column(name = "usuario_id", unique = true)
+    private Long usuarioId;
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "progreso_categoria_id", nullable = false)
     private ProgresoCategoria progresoCategoria;
@@ -48,7 +54,7 @@ public class Donante {
     }
 
     public void registrarMisionCompletada(ProgresoMision progreso) {
-        registrarEvento(new CumplimientoMisionDomainEvent(this, progreso.getMision().getNombre()));
+        registrarEvento(new CumplimientoMisionDomainEvent(this, progreso.getMision().getNombre(), progreso.getInsignia()));
         if (progresoCategoria.actualizarEstado(this)) {
             registrarEvento(new CambioCategoriaDomainEvent(this, progresoCategoria.getNombreCategoria()));
         }
@@ -58,6 +64,20 @@ public class Donante {
         List<Object> eventos = new ArrayList<>(this.eventosDeDominio);
         this.eventosDeDominio.clear();
         return eventos;
+    }
+
+    public void inicializarMisiones(List<Mision> catalogo) {
+        progresoCategoria.configurarMisiones(catalogo);
+        var factory = new ProgresoMisionFactory();
+        for (var mision : progresoCategoria.getMisionesNecesarias()) {
+            boolean existe = progresosMisiones.stream().anyMatch(p -> p.getMision() == mision
+                    || (mision.getId() != null && mision.getId().equals(p.getMision().getId())));
+            if (!existe) progresosMisiones.add(factory.crear(this, mision));
+        }
+    }
+
+    public void actualizarVigencia(LocalDate hoy) {
+        progresosMisiones.forEach(p -> p.actualizarVigencia(hoy));
     }
 
     public void procesarRegistroDonacion(RegistroDonacion registroDonacion) {
@@ -83,7 +103,8 @@ public class Donante {
     public ProgresoMision obtenerProgresoMisionActual() {
         return progresosMisiones.stream()
                 .filter(progreso -> !progreso.isCompletada())
-                .findFirst()
+                .filter(progreso -> progresoCategoria.incluye(progreso.getMision()))
+                .min(Comparator.comparingInt(p -> p.getMision().getOrden()))
                 .orElse(null);
     }
 }

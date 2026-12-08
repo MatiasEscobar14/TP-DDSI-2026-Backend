@@ -23,8 +23,10 @@ class CambiosEstadoDonacionTest {
     private final IDonacionesClient client = mock(IDonacionesClient.class);
     private final IDonacionesRepository donaciones = mock(IDonacionesRepository.class);
     private final TransactionTemplate transaction = mock(TransactionTemplate.class);
-    private final IncentivosService servicio = new IncentivosService(null, null, null, mock(org.springframework.context.ApplicationEventPublisher.class),
-            eventos, client, null, transaction, donaciones);
+    private final ar.edu.utn.frba.ddsi.incentivos.repositories.donante.IDonanteRepository donantes = mock(ar.edu.utn.frba.ddsi.incentivos.repositories.donante.IDonanteRepository.class);
+    private final ar.edu.utn.frba.ddsi.incentivos.repositories.donaciones.IRegistroDonacionesRepository registros = mock(ar.edu.utn.frba.ddsi.incentivos.repositories.donaciones.IRegistroDonacionesRepository.class);
+    private final IncentivosService servicio = new IncentivosService(donantes, registros, null, mock(org.springframework.context.ApplicationEventPublisher.class),
+            eventos, client, null, transaction, donaciones, mock(ar.edu.utn.frba.ddsi.incentivos.repositories.misiones.IMisionesRepository.class), mock(ar.edu.utn.frba.ddsi.incentivos.services.analitica.RankingService.class));
 
     @Test void eventoDuplicadoNoConsultaNiActualizaProgreso() {
         var evento = new CambioEstadoDonacionEvent(UUID.randomUUID(), 20L, null, "EN_DEPOSITO");
@@ -53,11 +55,7 @@ class CambiosEstadoDonacionTest {
     @Test void regresoAlDepositoSeIgnoraSinRegistrarOtraDonacion() {
         var evento = new CambioEstadoDonacionEvent(UUID.randomUUID(), null, 15L, "EN_DEPOSITO");
         servicio.registrarCambioEstadoDonacion(evento);
-        var guardado = ArgumentCaptor.forClass(EventoProcesado.class);
-        verify(eventos).save(guardado.capture());
-        assertEquals(evento.eventId(), guardado.getValue().getEventId());
-        assertEquals(TipoEventoProcesado.CAMBIO_ESTADO_DONACION_IGNORADO, guardado.getValue().getTipoEventoProcesado());
-        verifyNoInteractions(client, donaciones);
+        verifyNoInteractions(client, donaciones, eventos);
     }
 
     @Test void depositoInicialSigueConsultandoElRegistroDeDonaciones() {
@@ -73,6 +71,10 @@ class CambiosEstadoDonacionTest {
         donacion.setId(15L);
         Donante donante = mock(Donante.class);
         donacion.setDonante(donante);
+        when(donantes.findByIdForUpdate(1L)).thenReturn(Optional.of(donante));
+        when(registros.existsById(20L)).thenReturn(true);
+        when(client.obtenerRegistroDonacionPorId(20L)).thenReturn(new RegistroDonacionInputDTO(20L, 1L,
+                List.of(new ar.edu.utn.frba.ddsi.incentivos.dto.donacion.input.DonacionInputDTO(15L, List.of(), 1L, java.time.LocalDateTime.now()))));
         when(donaciones.findById(15L)).thenReturn(Optional.of(donacion));
         when(donante.obtenerYLimpiarEventos()).thenReturn(List.of());
         doAnswer(inv -> {
@@ -80,10 +82,15 @@ class CambiosEstadoDonacionTest {
             operacion.accept(mock(TransactionStatus.class));
             return null;
         }).when(transaction).executeWithoutResult(any());
-        servicio.registrarCambioEstadoDonacion(new CambioEstadoDonacionEvent(UUID.randomUUID(), null, 15L, "ENTREGADA"));
+        var fecha = java.time.LocalDateTime.of(2026, 12, 1, 10, 0);
+        for (int i = 0; i < 2; i++) servicio.registrarCambioEstadoDonacion(new CambioEstadoDonacionEvent(UUID.randomUUID(), 20L, 15L, "ENTREGADA", 7L, fecha, 5L, "DONACIONES", fecha));
+        servicio.registrarCambioEstadoDonacion(new CambioEstadoDonacionEvent(UUID.randomUUID(), 20L, 15L, "EN_TRASLADO", 7L, null, 4L, "DONACIONES", fecha));
+        assertEquals("ENTREGADA", donacion.getEstado());
+        assertEquals(fecha, donacion.getFechaEntrega());
+        assertEquals(7L, donacion.getEntidadBeneficiariaId());
         assertTrue(donacion.getEntregadaExitosamente());
-        verify(donaciones).save(donacion);
+        verify(donaciones, times(3)).save(donacion);
         verify(donante).procesarDonacionEntregada(donacion);
-        verifyNoInteractions(client);
+        verify(donante, never()).procesarRegistroDonacion(any());
     }
 }

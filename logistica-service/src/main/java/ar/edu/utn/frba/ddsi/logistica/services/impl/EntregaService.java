@@ -164,12 +164,8 @@ public class EntregaService implements IEntregaService {
   }
 
   private void publicarCambioEstadoDonacion(Entrega entrega) {
-    CambioEstadoDonacionEvent evento = new CambioEstadoDonacionEvent(
-            UUID.randomUUID(),
-            null,
-            entrega.getDonacion().getIdDonacion(),
-            entrega.getDonacion().getEstado().name()
-    );
+    CambioEstadoDonacionEvent evento = ar.edu.utn.frba.ddsi.logistica.events.EstadoEntregaEventMapper.desde(
+            entrega, entrega.getHistorialEstados().size() - 1);
     eventPublisher.publishEvent(evento);
   }
 

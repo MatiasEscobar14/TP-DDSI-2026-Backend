@@ -26,7 +26,7 @@ public class IncentivosEventListener {
 
     @EventListener
     public void handleCumplimientoMision(CumplimientoMisionDomainEvent event) {
-        this.eventPublisher.publicarCumplimientoMision(event.getDonante(), event.getMision());
+        this.eventPublisher.publicarCumplimientoMision(event.getDonante(), event.getMision(), event.getInsignia());
     }
 
     @EventListener
@@ -35,7 +35,15 @@ public class IncentivosEventListener {
     }
 
 
-    @RabbitListener(queues = "${incentivos.queues.donacion-cambio-estado}")
+    @org.springframework.beans.factory.annotation.Value("${incentivos.routing-keys.logistica-cambio-estado}")
+    private String routingLogistica;
+
+    @RabbitListener(queues = "${incentivos.queues.donacion-cambio-estado}", containerFactory = "incentivosListenerContainerFactory")
+    public void recibirCambioEstado(CambioEstadoDonacionEvent event,
+            @org.springframework.messaging.handler.annotation.Header(org.springframework.amqp.support.AmqpHeaders.RECEIVED_ROUTING_KEY) String routingKey) {
+        if (!routingLogistica.equals(routingKey)) handleCambioEstadoDonacion(event);
+    }
+
     public void handleCambioEstadoDonacion(CambioEstadoDonacionEvent event) {
 
         log.info("flujo=incentivos_donacion resultado=recibido eventId={} registroDonacionId={} donacionId={} estado={}",
