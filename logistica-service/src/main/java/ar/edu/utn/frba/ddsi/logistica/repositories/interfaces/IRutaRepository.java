@@ -10,4 +10,5 @@ import java.util.Optional;
 
 @Repository
 public interface IRutaRepository extends MongoRepository<Ruta, String> {
+    List<Ruta> findByPlanificacionId(String planificacionId);
 }

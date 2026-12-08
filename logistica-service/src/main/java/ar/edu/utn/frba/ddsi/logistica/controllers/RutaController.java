@@ -21,22 +21,32 @@ import java.util.List;
 public class RutaController {
 
   private final IRutaService service;
+  private final ar.edu.utn.frba.ddsi.logistica.services.impl.AccesoRuta accesoRuta;
+  private final ar.edu.utn.frba.ddsi.logistica.services.impl.ExclusionPlanificacion exclusion;
+  private final IRutaRepository rutas;
 
   @GetMapping
   @PreAuthorize("hasAuthority('SEGUIR_ENTREGAS_MAPA') or hasAuthority('INICIAR_RUTA')")
-  public List<RutaDTO> obtenerTodas() {
-    return service.obtenerTodas();
+  public List<RutaDTO> obtenerTodas(org.springframework.security.core.Authentication usuario) {
+    return rutas.findAll().stream().filter(r -> accesoRuta.puedeConsultar(r, usuario))
+            .map(r -> service.obtenerPorId(r.getId())).toList();
   }
 
   @GetMapping("/{id}")
   @PreAuthorize("hasAuthority('SEGUIR_ENTREGAS_MAPA') or hasAuthority('INICIAR_RUTA')")
   public RutaDTO obtenerPorId(@PathVariable String id) {
+    if (!accesoRuta.puedeConsultar(id, org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()))
+        throw new org.springframework.security.access.AccessDeniedException("Ruta ajena");
     return service.obtenerPorId(id);
   }
 
   @PostMapping("/{id}/iniciar")
-  @PreAuthorize("hasAuthority('INICIAR_RUTA')")
+  @PreAuthorize("hasRole('CHOFER') and hasAuthority('INICIAR_RUTA')")
   public RutaDTO iniciarRuta(@PathVariable String id, @RequestBody @Valid IniciarRutaDTO dto) {
-    return service.iniciarRuta(id, dto);
+    var usuario = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    return exclusion.ejecutar("planificacion", () -> {
+        accesoRuta.validarInicio(id, dto.usuarioResponsable(), usuario);
+        return service.iniciarRuta(id, new IniciarRutaDTO(usuario.getName()));
+    });
   }
 }

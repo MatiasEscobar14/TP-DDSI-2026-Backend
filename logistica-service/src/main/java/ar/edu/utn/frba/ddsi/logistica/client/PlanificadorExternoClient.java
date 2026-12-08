@@ -24,7 +24,12 @@ public class PlanificadorExternoClient {
         this.apiKey = apiKey;
     }
 
+    public void validarConfiguracion() {
+        if (apiKey == null || apiKey.isBlank()) throw new IllegalStateException("Configurar PLANIFICADOR_API_KEY");
+    }
+
     public PlanRouteResponseDTO solicitar(PlanRouteDTO solicitud) {
+        validarConfiguracion();
         return Objects.requireNonNull(client.post().uri(url)
                 .headers(h -> h.setBearerAuth(apiKey)).body(solicitud)
                 .retrieve().body(PlanRouteResponseDTO.class), "Respuesta vacía del planificador");

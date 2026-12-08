@@ -40,6 +40,38 @@ public class Camion {
         return getEstado() == EstadoCamion.DISPONIBLE && Boolean.TRUE.equals(estaEnDeposito);
     }
 
+    public boolean isDisponibleParaPlanificacion() {
+        return isDisponible() && capacidadCarga != null && Double.isFinite(capacidadCarga) && capacidadCarga > 0
+                && capacidadVolumen != null && Double.isFinite(capacidadVolumen) && capacidadVolumen > 0;
+    }
+
+    public void definirCapacidades(Double cargaKg, Double volumenM3, Double alturaM) {
+        if (cargaKg == null || volumenM3 == null || alturaM == null || !Double.isFinite(cargaKg)
+                || !Double.isFinite(volumenM3) || !Double.isFinite(alturaM) || cargaKg <= 0 || volumenM3 <= 0 || alturaM <= 0)
+            throw new IllegalArgumentException("Las capacidades y altura deben ser positivas y finitas");
+        capacidadCarga = cargaKg; capacidadVolumen = volumenM3; altura = alturaM;
+    }
+
+    public void modificar(String codigo, String patente, Double carga, Double volumen, Double altura) {
+        validarSinTrabajoAsignado();
+        if (codigo == null || codigo.isBlank() || patente == null || patente.isBlank())
+            throw new IllegalArgumentException("Código y patente son obligatorios");
+        definirCapacidades(carga, volumen, altura);
+        this.codigo = codigo;
+        this.patente = patente;
+    }
+
+    public void validarSinTrabajoAsignado() {
+        if (!isDisponible() && !(getEstado() == EstadoCamion.FUERA_DE_SERVICIO && Boolean.TRUE.equals(estaEnDeposito)))
+            throw new IllegalStateException("El camión tiene trabajo asignado o no está en depósito");
+    }
+
+    public void asignarConductor(String usuario) {
+        if (usuario == null || usuario.isBlank()) throw new IllegalArgumentException("Debe indicar el nombre de usuario del chofer");
+        if (getEstado() == EstadoCamion.EN_RECORRIDO) throw new IllegalStateException("No puede cambiarse el chofer durante el recorrido");
+        conductor = usuario;
+    }
+
     public void reservar(String solicitud, LocalDate jornada) {
         if (!isDisponible()) throw new IllegalStateException("El camión no está disponible");
         if (solicitud == null || solicitud.isBlank() || jornada == null)

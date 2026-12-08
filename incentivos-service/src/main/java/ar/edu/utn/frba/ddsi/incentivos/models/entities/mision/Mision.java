@@ -29,6 +29,18 @@ public class Mision {
     @Column(name = "descripcionInsignia")
     private String descripcionInsignia;
 
+    @Column(name = "categoria_donante")
+    private String categoriaDonante = "Colaborador";
+
+    public Mision(Long id, String nombre, TipoMision tipo, int cantidadNecesaria,
+                  int orden, String nombreInsignia, String descripcionInsignia) {
+        this(id, nombre, tipo, cantidadNecesaria, orden, nombreInsignia, descripcionInsignia, "Colaborador");
+    }
+
+    public boolean perteneceA(String categoria) {
+        return categoria.equals(categoriaDonante == null ? "Colaborador" : categoriaDonante);
+    }
+
     public Insignia crearInsigna() {
         Insignia insigna = new Insignia();
         insigna.setNombre(nombreInsignia);

@@ -12,6 +12,8 @@ import org.springframework.web.client.RestClient;
 @Component
 public class DonacionesClient implements IDonacionesClient{
     private final RestClient restClient;
+    @Value("${donaciones.internal-key:}")
+    private String internalKey;
 
     public DonacionesClient(RestClient.Builder builder,
                             @Value("${donaciones.base-url}") String baseUrl) {
@@ -27,9 +29,8 @@ public class DonacionesClient implements IDonacionesClient{
     @Override
     public List<DonacionPlanificacionDTO> obtenerDonacionesAsignadas() {
         List<DonacionPlanificacionDTO> donaciones = restClient.get()
-                .uri(builder -> builder.path("/donaciones-service/donaciones")
-                        .queryParam("estado", "ASIGNACION_REALIZADA")
-                        .build())
+                .uri("/donaciones-service/interno/donaciones/pendientes-planificacion")
+                .header("X-Service-Key", internalKey)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<DonacionPlanificacionDTO>>() {});
         return Objects.requireNonNull(donaciones, "Donaciones devolvió una respuesta sin cuerpo");

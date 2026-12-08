@@ -17,6 +17,7 @@ public class EventPublisher {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(EventPublisher.class);
     private final RabbitTemplate rabbitTemplate;
     private final IEventoPublicadoRepository eventoPublicadoRepository;
+    private final tools.jackson.databind.ObjectMapper json = new tools.jackson.databind.ObjectMapper();
 
     public EventPublisher(RabbitTemplate rabbitTemplate, IEventoPublicadoRepository eventoPublicadoRepository) {
         this.rabbitTemplate = rabbitTemplate;
@@ -31,7 +32,16 @@ public class EventPublisher {
                     multiplier = 2
             )
     )
+    @org.springframework.transaction.annotation.Transactional
     public void publicar(Object event, String exchange, String routingKey, UUID eventId, TipoEventoPublicado eventType) {
+        if (event instanceof ar.edu.utn.frba.ddsi.donaciones.events.dto.CambioEstadoDonacionEvent) {
+            if (eventoPublicadoRepository.findByEventoId(eventId).isPresent()) return;
+            var pendiente = new EventoPublicado(eventId, eventType, LocalDateTime.now());
+            pendiente.setPayload(json.writeValueAsString(event));
+            pendiente.setExchangeDestino(exchange); pendiente.setRoutingKey(routingKey); pendiente.setPendiente(true);
+            eventoPublicadoRepository.save(pendiente);
+            return;
+        }
 
         rabbitTemplate.convertAndSend(
                 exchange,
@@ -65,5 +75,27 @@ public class EventPublisher {
                 eventId,
                 ex
         );
+    }
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelayString = "${donaciones.estados.reintento-ms:5000}")
+    public void publicarPendientes() {
+        for (var pendiente : eventoPublicadoRepository.findTop50ByPendienteTrueOrderByFechaPublicacionAsc()) {
+            try {
+                var event = json.readValue(pendiente.getPayload(), ar.edu.utn.frba.ddsi.donaciones.events.dto.CambioEstadoDonacionEvent.class);
+                var correlacion = new org.springframework.amqp.rabbit.connection.CorrelationData(UUID.randomUUID().toString());
+                rabbitTemplate.convertAndSend(pendiente.getExchangeDestino(), pendiente.getRoutingKey(), event, message -> {
+                    message.getMessageProperties().setMessageId(event.eventId().toString());
+                    message.getMessageProperties().setDeliveryMode(org.springframework.amqp.core.MessageDeliveryMode.PERSISTENT);
+                    return message;
+                }, correlacion);
+                var confirm = correlacion.getFuture().get(10, java.util.concurrent.TimeUnit.SECONDS);
+                if (!confirm.ack() || correlacion.getReturned() != null) throw new IllegalStateException("Publicación no confirmada");
+                pendiente.setPendiente(false); pendiente.setFechaPublicacion(LocalDateTime.now());
+                eventoPublicadoRepository.save(pendiente);
+            } catch (Exception ex) {
+                if (ex instanceof InterruptedException) Thread.currentThread().interrupt();
+                log.warn("Cambio de estado pendiente de publicación: {}", pendiente.getEventoId());
+                return;
+            }
+        }
     }
 }

@@ -47,6 +47,19 @@ public class Donacion {
     @OrderColumn
     private List<HistorialEstadoDonacion> historialEstados = new ArrayList<>();
 
+    private Long ultimaSecuenciaLogistica;
+
+    public boolean esCambioLogisticoRepetido(Long secuencia) {
+        return secuencia != null && secuencia <= (ultimaSecuenciaLogistica == null ? 0 : ultimaSecuenciaLogistica);
+    }
+    public void validarSecuenciaLogistica(Long secuencia) {
+        if (secuencia != null && secuencia != (ultimaSecuenciaLogistica == null ? 1 : ultimaSecuenciaLogistica + 1))
+            throw new IllegalStateException("Falta un cambio de estado logístico anterior");
+    }
+    public void confirmarSecuenciaLogistica(Long secuencia) {
+        if (secuencia != null) ultimaSecuenciaLogistica = secuencia;
+    }
+
     public void asignar(EntidadBeneficiaria entidadAsignada) {
         setEntidadAsignada(entidadAsignada);
     }
