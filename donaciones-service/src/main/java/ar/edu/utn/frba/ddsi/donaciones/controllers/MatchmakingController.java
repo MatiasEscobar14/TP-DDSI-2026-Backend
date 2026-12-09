@@ -14,6 +14,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/donaciones-service/matchmaking")
 @RequiredArgsConstructor
@@ -28,6 +30,17 @@ public class MatchmakingController {
     public ResponseEntity<ResultadoMatchmakingDTO> obtenerResultados(@PathVariable("id") Long idDonacion) {
         ResultadoMatchmaking resultado = matchmakingService.obtenerMatchmakingParaDonacion(idDonacion);
         return ResponseEntity.ok(matchmakingMapper.toDTO(resultado));
+    }
+
+    // Resultados de varias donaciones en una sola llamada, para que el panel de asignaciones
+    // no haga un request por donación. Las que no se procesaron todavía no vienen en la lista.
+    @GetMapping("/resultados")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<ResultadoMatchmakingDTO> obtenerResultadosDeDonaciones(
+            @RequestParam(name = "donaciones", required = false) List<Long> idsDonacion) {
+        return matchmakingService.obtenerResultadosParaDonaciones(idsDonacion).stream()
+                .map(matchmakingMapper::toDTO)
+                .toList();
     }
 
     @PostMapping("/donaciones/{id}/procesar")

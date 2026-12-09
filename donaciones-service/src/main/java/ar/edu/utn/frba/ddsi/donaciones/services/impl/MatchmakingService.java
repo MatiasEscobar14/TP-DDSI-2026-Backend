@@ -21,7 +21,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Transactional
 @Service
@@ -58,6 +62,22 @@ public class MatchmakingService implements IMatchmakingService {
         return resultadoMatchmakingRepository.findFirstByIdDonacionOrderByIdDesc(idDonacion)
                 .orElseThrow(() -> new ResourceNotFoundException("El algoritmo aún no ha procesado la donación con ID: " + idDonacion));
     }
+
+    // Último resultado de cada donación en una sola consulta (mismo criterio que obtenerMatchmakingParaDonacion).
+    // Las donaciones que todavía no se procesaron no aparecen en la lista.
+    @Override
+    @Transactional(readOnly = true)
+    public List<ResultadoMatchmaking> obtenerResultadosParaDonaciones(List<Long> idsDonacion) {
+        if (idsDonacion == null || idsDonacion.isEmpty()) {
+            return List.of();
+        }
+        return resultadoMatchmakingRepository.findByIdDonacionIn(idsDonacion).stream()
+                .collect(Collectors.toMap(ResultadoMatchmaking::getIdDonacion, Function.identity(),
+                        BinaryOperator.maxBy(Comparator.comparing(ResultadoMatchmaking::getId))))
+                .values().stream()
+                .sorted(Comparator.comparing(ResultadoMatchmaking::getIdDonacion))
+                .toList();
+    }
     private List<Donacion> buscarDonacionesEnDeposito(){
         return donacionRepository.findAll()
                 .stream()
@@ -66,7 +86,7 @@ public class MatchmakingService implements IMatchmakingService {
     }
 
     public ResultadoMatchmaking procesarADemanda(Long idDonacion){
-        Donacion donacion = donacionRepository.findById(idDonacion)
+        Donacion donacion = donacionRepository.findByIdForUpdate(idDonacion)
                 .orElseThrow(()-> new ResourceNotFoundException("No se encontro la donacion con ID:" + idDonacion));
 
         List<EntidadBeneficiaria>entidades = entidadRepository.findAll();
@@ -81,7 +101,7 @@ public class MatchmakingService implements IMatchmakingService {
     public DonacionDTO confirmarAsignacion(Long idDonacion, Long idNecesidad, String usuarioResponsable) {
         LocalDateTime fechaOperacion = LocalDateTime.now();
 
-        Donacion donacion = donacionRepository.findById(idDonacion)
+        Donacion donacion = donacionRepository.findByIdForUpdate(idDonacion)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro la donacion con ID:" + idDonacion));
 
         Necesidad necesidad = necesidadRepository.findById(idNecesidad)
@@ -116,6 +136,8 @@ public class MatchmakingService implements IMatchmakingService {
         necesidad.registrarCantidadSatisfecha(cantidadDonada);
 
         donacionRepository.save(donacion);
+        applicationEventPublisher.publishEvent(new ar.edu.utn.frba.ddsi.donaciones.events.dto.CambioEstadoDonacionEvent(
+                java.util.UUID.randomUUID(), null, donacion.getId(), donacion.getEstado()));
         necesidadRepository.save(necesidad);
 
         applicationEventPublisher.publishEvent(new DonacionAsignadaDomainEvent(donacion, entidad));

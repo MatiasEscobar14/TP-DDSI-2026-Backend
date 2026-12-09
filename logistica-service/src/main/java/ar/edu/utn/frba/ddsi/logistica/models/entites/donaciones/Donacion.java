@@ -12,6 +12,10 @@ import java.util.List;
 @Data @AllArgsConstructor @NoArgsConstructor
 public class Donacion {
     private Long idDonacion;
+    private Long registroDonacionId;
+    public Donacion(Long id, List<Bien> bienes, EntidadBeneficiaria entidad, EstadoDonacion estado, Donante donante) {
+        this.idDonacion = id; this.bienes = bienes; this.entidadDestino = entidad; this.estado = estado; this.donante = donante;
+    }
     private List<Bien> bienes;
     private EntidadBeneficiaria entidadDestino;
     private EstadoDonacion estado;

@@ -25,6 +25,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.Comparator;
+import ar.edu.utn.frba.ddsi.incentivos.repositories.misiones.IMisionesRepository;
 import java.util.List;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -50,6 +53,8 @@ public class IncentivosService implements IIncentivosService {
     private final RegistroDonacionMapper registroDonacionMapper;
     private final TransactionTemplate transactionTemplate;
     private final IDonacionesRepository donacionesRepository;
+    private final IMisionesRepository misionesRepository;
+    private final ar.edu.utn.frba.ddsi.incentivos.services.analitica.RankingService rankings;
 
     public IncentivosService(IDonanteRepository donanteRepository,
                              IRegistroDonacionesRepository registroDonacionesRepository,
@@ -58,7 +63,9 @@ public class IncentivosService implements IIncentivosService {
                              IEventosProcesadosRepository eventosProcesadosRepository,
                              IDonacionesClient donacionesClient,
                              RegistroDonacionMapper registroDonacionMapper,
-                             TransactionTemplate transactionTemplate, IDonacionesRepository donacionesRepository) {
+                             TransactionTemplate transactionTemplate, IDonacionesRepository donacionesRepository,
+                             IMisionesRepository misionesRepository,
+                             ar.edu.utn.frba.ddsi.incentivos.services.analitica.RankingService rankings) {
         this.donanteRepository = donanteRepository;
         this.registroDonacionesRepository = registroDonacionesRepository;
         this.subcategoriasRepository = subcategoriasRepository;
@@ -68,56 +75,37 @@ public class IncentivosService implements IIncentivosService {
         this.registroDonacionMapper = registroDonacionMapper;
         this.transactionTemplate = transactionTemplate;
         this.donacionesRepository = donacionesRepository;
+        this.misionesRepository = misionesRepository;
+        this.rankings = rankings;
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @org.springframework.security.access.prepost.PreAuthorize(
+            "hasAnyRole('DONANTE_HUMANO', 'DONANTE_JURIDICO') and @accesoEstadisticas.esTitular(#id, authentication)")
     public MetricasResponse obtenerMetricas(long id) {
-        /*Donante donante = donanteRepositoryInMemory.getDonanteById(id)
-                .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
-
-        List<Donacion> donaciones = donante.getDonaciones();
-        LocalDate hoy = LocalDate.now();
-
-        int totalHistorico = donaciones.size();
-
-        int donacionesMesActual = (int) donaciones.stream()
-                .filter(d -> d.getFechaCreacion().getMonth() == hoy.getMonth()
-                        && d.getFechaCreacion().getYear() == hoy.getYear())
-                .count();
-
-        int donacionesMesAnterior = (int) donaciones.stream()
-                .filter(d -> d.getFechaCreacion().getMonth() == hoy.minusMonths(1).getMonth()
-                        && d.getFechaCreacion().getYear() == hoy.minusMonths(1).getYear())
-                .count();
-
-        Map<String, Integer> donacionesPorMes = donaciones.stream()
-                .collect(Collectors.groupingBy(
-                        d -> d.getFechaCreacion().getYear() + "-" + d.getFechaCreacion().getMonthValue(),
-                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
-                ));
-
-        int misionesCompletadas = donante.getMisionesCompletadas().size();
-
-        return new MetricasResponse(
-                totalHistorico,
-                donacionesMesActual,
-                donacionesMesAnterior,
-                donacionesPorMes,
-                misionesCompletadas
-        );*/
-        return null;
+        Donante donante = donanteRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Donante no encontrado"));
+        var rankingActual = rankings.calcularActual();
+        var estadisticas = ar.edu.utn.frba.ddsi.incentivos.models.analitica.EstadisticasDonante.calcular(donante, rankingActual.getPeriodo());
+        return MetricasResponse.de(estadisticas, rankingActual.posicionDe(id));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     @Override
     public List<MisionesResponse> obtenerMisiones(long donanteId) {
-        Donante donante = donanteRepository.findById(donanteId)
+        Donante donante = donanteRepository.findByIdForUpdate(donanteId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Donante no encontrado: " + donanteId));
 
+        donante.inicializarMisiones(misionesRepository.findAll());
+        donante.actualizarVigencia(LocalDate.now());
         ProgresoMision actual = donante.obtenerProgresoMisionActual();
 
         return donante.getProgresosMisiones().stream()
+                .sorted(Comparator.comparing((ProgresoMision p) ->
+                        p.getMision().getCategoriaDonante() == null ? "Colaborador" : p.getMision().getCategoriaDonante())
+                        .thenComparingInt(p -> p.getMision().getOrden()))
                 .map(progreso -> toDTO(progreso, estadoDe(progreso, actual)))
                 .toList();
     }
@@ -140,7 +128,14 @@ public class IncentivosService implements IIncentivosService {
                 estado,
                 progreso.getProgresoActual(),
                 progreso.getFechaInicio(),
-                progreso.getFechaCompletada()
+                progreso.getFechaCompletada(),
+                progreso.getObjetivo(),
+                progreso.getProgresoRestante(),
+                estado == EstadoMision.EN_CURSO,
+                estado == EstadoMision.DISPONIBLE,
+                progreso.getDonante().getProgresoCategoria().getNombreCategoria(),
+                mision.getCategoriaDonante() == null ? "Colaborador" : mision.getCategoriaDonante(),
+                progreso.getInsignia() == null ? null : toDTO(progreso.getInsignia())
         );
     }
 
@@ -167,169 +162,72 @@ public class IncentivosService implements IIncentivosService {
     }
 
     public void registrarCambioEstadoDonacion(CambioEstadoDonacionEvent event) {
-
-        switch (event.estadoDonacion()) {
-
-            case "EN_DEPOSITO" -> {
-                // Donaciones informa el alta del registro. Logística informa el regreso de una donación.
-                if (event.registroDonacionId() != null) {
-                    registrarDonacion(event);
-                } else {
-                    ignorarEvento(event);
-                }
-            }
-
-            case "ENTREGADA" ->
-                    registrarEntrega(event);
-
-            default ->
-                    ignorarEvento(event);
-        }
-    }
-
-    private void ignorarEvento(CambioEstadoDonacionEvent event) {
-
-        if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
-            log.info("Evento ya procesado. eventId={}", event.eventId());
-            return;
-        }
-
-        eventosProcesadosRepository.save(
-                new EventoProcesado(
-                        event.eventId(),
-                        LocalDateTime.now(),
-                        TipoEventoProcesado.CAMBIO_ESTADO_DONACION_IGNORADO
-                )
-        );
-
-        log.info(
-                "Evento ignorado por Incentivos: estado={}, eventId={}",
-                event.estadoDonacion(),
-                event.eventId()
-        );
-    }
-
-    private void registrarEntrega(CambioEstadoDonacionEvent event) {
-
-        if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
-            log.info("Evento ya procesado. eventId={}", event.eventId());
-            return;
-        }
-
-        transactionTemplate.executeWithoutResult(status -> {
-
-            eventosProcesadosRepository.saveAndFlush(
-                    new EventoProcesado(
-                            event.eventId(),
-                            LocalDateTime.now(),
-                            TipoEventoProcesado.DONACION_ENTREGADA_EXITOSAMENTE
-                    )
-            );
-
-            Donacion donacion = donacionesRepository
-                    .findById(event.donacionId())
-                    .orElseThrow(() -> new RuntimeException(
-                            "Donación no encontrada: " + event.donacionId()
-                    ));
-
-            donacion.setEntregadaExitosamente(true);
-
-            donacionesRepository.save(donacion);
-
-            Donante donante = donacion.getDonante();
-
-            donante.procesarDonacionEntregada(donacion);
-
-            donante.obtenerYLimpiarEventos()
-                    .forEach(eventPublisher::publishEvent);
-        });
-
-        log.info(
-                "Donación entregada correctamente. donacionId={}",
-                event.donacionId()
-        );
-    }
-
-    private void registrarDonacion(CambioEstadoDonacionEvent event) {
-
-        if (eventosProcesadosRepository.existsByEventId(event.eventId())) {
-            log.info("flujo=incentivos_donacion resultado=duplicado eventId={} registroDonacionId={}",
-                    event.eventId(), event.registroDonacionId());
-            return;
-        }
-
-        log.debug("flujo=incentivos_donacion paso=consulta_registro eventId={} registroDonacionId={}",
-                event.eventId(), event.registroDonacionId());
-
-        RegistroDonacionInputDTO dto =
-                donacionesClient.obtenerRegistroDonacionPorId(event.registroDonacionId());
-
-        log.debug("flujo=incentivos_donacion paso=registro_obtenido eventId={} cantidadDonaciones={}",
-                event.eventId(), dto.donaciones().size());
-
+        if (event == null || event.eventId() == null || event.estadoDonacion() == null) throw new IllegalArgumentException("Evento incompleto");
+        // La cola conserva el binding anterior, pero Logística ya no modifica esta proyección directamente.
+        if ("LOGISTICA".equals(event.origen()) || (event.donacionId() != null && !"DONACIONES".equals(event.origen()))) return;
+        if (eventosProcesadosRepository.existsByEventId(event.eventId())) return;
+        if (event.registroDonacionId() == null) throw new IllegalArgumentException("Falta registroDonacionId");
+        RegistroDonacionInputDTO dto = donacionesClient.obtenerRegistroDonacionPorId(event.registroDonacionId());
+        if (dto == null || !event.registroDonacionId().equals(dto.id()) || dto.donanteId() == null)
+            throw new IllegalStateException("Respuesta inconsistente de Donaciones");
         try {
-            transactionTemplate.executeWithoutResult(status -> procesar(event, dto));
-            // executeWithoutResult retorna despues de confirmar la transaccion.
-            log.info("flujo=incentivos_donacion resultado=procesado eventId={} registroDonacionId={} donanteId={} cantidadDonaciones={}",
-                    event.eventId(), event.registroDonacionId(), dto.donanteId(), dto.donaciones().size());
-        } catch (DataIntegrityViolationException e) {
-            if (!eventosProcesadosRepository.existsByEventId(event.eventId())) {
-                throw e;
-            }
-            log.info("flujo=incentivos_donacion resultado=duplicado_concurrente eventId={} registroDonacionId={}",
-                    event.eventId(), event.registroDonacionId());
+            transactionTemplate.executeWithoutResult(status -> {
+                Donante donante = donanteRepository.findByIdForUpdate(dto.donanteId())
+                        .orElseThrow(() -> new IllegalStateException("Donante no precargado: " + dto.donanteId()));
+                if (eventosProcesadosRepository.existsByEventId(event.eventId())) return;
+                List<Mision> catalogo = misionesRepository.findAll();
+                donante.inicializarMisiones(catalogo);
+                donante.actualizarVigencia(LocalDate.now());
+                asegurarRegistro(dto, donante);
+                donante.inicializarMisiones(catalogo);
+                if (event.donacionId() != null) {
+                    if (dto.donaciones() == null || dto.donaciones().stream()
+                            .filter(Objects::nonNull).noneMatch(d -> event.donacionId().equals(d.id())))
+                        throw new IllegalArgumentException("Donación ajena al registro");
+                    Donacion donacion = donacionesRepository.findById(event.donacionId()).orElseThrow();
+                    if (donacion.aplicarEstadoConfirmado(event.estadoDonacion(), event.secuencia(), event.entidadBeneficiariaId(), event.fechaEntrega()))
+                        donante.procesarDonacionEntregada(donacion);
+                    donacionesRepository.save(donacion);
+                }
+                donante.inicializarMisiones(catalogo);
+                // findByIdForUpdate devuelve el agregado gestionado. Un merge aquí copia la
+                // insignia nueva y deja al evento apuntando a la instancia transitoria original.
+                // El flush persiste por cascade las mismas instancias antes de guardar el outbox.
+                donanteRepository.flush();
+                eventosProcesadosRepository.saveAndFlush(new EventoProcesado(event.eventId(), LocalDateTime.now(),
+                        "ENTREGADA".equals(event.estadoDonacion()) ? TipoEventoProcesado.DONACION_ENTREGADA_EXITOSAMENTE
+                                : TipoEventoProcesado.REGISTRO_DONACION_CREADA));
+                donante.obtenerYLimpiarEventos().forEach(eventPublisher::publishEvent);
+            });
+        } catch (DataIntegrityViolationException ex) {
+            if (!eventosProcesadosRepository.existsByEventId(event.eventId())) throw ex;
         }
     }
 
-    private void procesar(CambioEstadoDonacionEvent event, RegistroDonacionInputDTO dto) {
-        eventosProcesadosRepository.saveAndFlush(
-                new EventoProcesado(event.eventId(), LocalDateTime.now(),
-                        TipoEventoProcesado.REGISTRO_DONACION_CREADA));
-
-        log.debug("Procesando evento: {}", event.eventId());
-
-        Donante donante = donanteRepository.findById(dto.donanteId())
-                .orElseThrow(() -> new RuntimeException(
-                        "Donante no encontrado: " + dto.donanteId()
-                ));
-
-        log.debug("Donante encontrado: id={}", dto.donanteId());
-
+    private void asegurarRegistro(RegistroDonacionInputDTO dto, Donante donante) {
+        // Idempotencia de negocio: otro eventId para el mismo registro tampoco vuelve a procesar las misiones.
+        if (registroDonacionesRepository.existsById(dto.id())) return;
+        if (dto.donaciones() == null || dto.donaciones().isEmpty()) throw new IllegalArgumentException("Registro sin donaciones");
+        if (dto.donaciones().stream().anyMatch(d -> d == null || d.id() == null
+                || d.subcategoriaId() == null || d.fechaCreacion() == null || d.bienes() == null
+                || d.bienes().stream().anyMatch(b -> b == null || b.id() == null
+                    || b.cantidad() == null || b.cantidad() <= 0)))
+            throw new IllegalArgumentException("Registro con donaciones o cantidades incompletas");
         RegistroDonacion registro = registroDonacionMapper.toDomain(dto);
         registro.setDonante(donante);
-
-        if (dto.donaciones().size() != registro.getDonaciones().size()) {
-            throw new IllegalStateException("Mapeo inconsistente en registro " + event.registroDonacionId());
-        }
-
-        Set<Long> ids = dto.donaciones().stream()
-                .map(DonacionInputDTO::subcategoriaId)
-                .collect(Collectors.toSet());
+        Set<Long> ids = dto.donaciones().stream().map(DonacionInputDTO::subcategoriaId).collect(Collectors.toSet());
         Map<Long, Subcategoria> subcategorias = subcategoriasRepository.findAllById(ids).stream()
                 .collect(Collectors.toMap(Subcategoria::getId, Function.identity()));
-
-        log.debug("IDs de subcategorías solicitados: {}", ids);
-        log.debug("IDs de subcategorías encontrados: {}", subcategorias.keySet());
-
         for (int i = 0; i < dto.donaciones().size(); i++) {
-            Long subId = dto.donaciones().get(i).subcategoriaId();
-            Subcategoria sub = subcategorias.get(subId);
-            if (sub == null) {
-                throw new RuntimeException("Subcategoria no encontradoa");
-            }
             Donacion donacion = registro.getDonaciones().get(i);
-            donacion.setDonante(donante);
-            donacion.setSubcategoria(sub);
+            if (donacionesRepository.existsById(donacion.getId())) throw new IllegalStateException("Donación ya registrada bajo otro registro");
+            Subcategoria sub = subcategorias.get(dto.donaciones().get(i).subcategoriaId());
+            if (sub == null) throw new IllegalStateException("Subcategoría no precargada");
+            donacion.setDonante(donante); donacion.setSubcategoria(sub);
+            donacion.setEstado("EN_DEPOSITO"); donacion.setVersionEstado(1L);
         }
-
-        log.debug("Guardando registro de donación...");
-        registroDonacionesRepository.save(registro);
-
-        log.debug("Procesando reglas y progreso del donante...");
+        registroDonacionesRepository.saveAndFlush(registro);
         donante.procesarRegistroDonacion(registro);
-
-        log.debug("Publicando eventos de dominio...");
-        donante.obtenerYLimpiarEventos().forEach(eventPublisher::publishEvent);
     }
 
 

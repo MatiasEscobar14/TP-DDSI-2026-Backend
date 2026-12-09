@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 
 public interface IEventoPublicadoRepository extends JpaRepository<EventoPublicado, UUID>{
+    java.util.Optional<EventoPublicado> findByEventoId(UUID eventoId);
+    java.util.List<EventoPublicado> findTop50ByPendienteTrueOrderByFechaPublicacionAsc();
 }

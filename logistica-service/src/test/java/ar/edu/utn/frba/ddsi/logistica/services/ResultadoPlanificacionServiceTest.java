@@ -61,13 +61,10 @@ class ResultadoPlanificacionServiceTest {
         assertEquals(List.of("e1", "e2"), guardada.getValue().getEntregaIds());
         assertTrue(servicio.procesar(evento));
         verify(rutas, times(1)).save(any());
-        var publicados = org.mockito.ArgumentCaptor.forClass(ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent.class);
-        verify(eventos, times(2)).publishEvent(publicados.capture());
-        assertEquals(Set.of(1L, 2L), publicados.getAllValues().stream()
-                .map(ar.edu.utn.frba.ddsi.logistica.events.dto.CambioEstadoDonacionEvent::donacionId)
-                .collect(java.util.stream.Collectors.toSet()));
-        assertTrue(publicados.getAllValues().stream().allMatch(e -> e.estadoDonacion().equals("LISTA_PARA_ENTREGAR")
-                && e.registroDonacionId() == null && e.eventId() != null));
+        assertEquals("solicitud", guardada.getValue().getPlanificacionId());
+        assertTrue(guardada.getValue().getPublicacionesConfirmadas().isEmpty());
+        verifyNoInteractions(eventos); // La publicación se reintenta a partir de la ruta persistida.
+
     }
 
     @Test void falloDePlanificacionNoPublicaUnCambioDeEstadoDeDonacion() {

@@ -65,6 +65,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      LOGISTICA_INTERNAL_KEY: ${LOGISTICA_INTERNAL_KEY:-}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: guest
@@ -269,6 +270,12 @@ services:
       mongo:
         condition: service_healthy
     environment:
+      LOGISTICA_INTERNAL_KEY: ${LOGISTICA_INTERNAL_KEY:-}
+      SEGUIMIENTO_URL_TEMPLATE: ${SEGUIMIENTO_URL_TEMPLATE:-}
+      PLANIFICACION_CRON: ${PLANIFICACION_CRON:-0 0 2 * * *}
+      PLANIFICADOR_API_URL: ${PLANIFICADOR_API_URL:-https://api-ddsi-route-generator.dds.apps.disilab.ar/api/v1/plan-route}
+      PLANIFICADOR_API_KEY: ${PLANIFICADOR_API_KEY:-}
+      PLANIFICADOR_CALLBACK_SECRET: ${PLANIFICADOR_CALLBACK_SECRET:-}
       APP_DISPOSITIVOS_API_KEY: ${APP_DISPOSITIVOS_API_KEY:-gps-dev-7f3c9a1e}
       NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
       NEW_RELIC_APP_NAME: ${NEW_RELIC_LOGISTICA_APP_NAME:-DonaTrack-Logistica-local}

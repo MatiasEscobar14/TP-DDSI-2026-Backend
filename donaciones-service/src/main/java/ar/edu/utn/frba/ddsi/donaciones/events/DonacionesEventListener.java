@@ -16,11 +16,11 @@ public class DonacionesEventListener {
             LoggerFactory.getLogger(DonacionesEventListener.class);
 
     private final DonacionesEventPublisher eventPublisher;
-    private final IDonacionService donacionService;
+    private final RecepcionEstadosLogisticos recepcion;
 
-    public DonacionesEventListener(DonacionesEventPublisher eventPublisher, IDonacionService donacionService) {
+    public DonacionesEventListener(DonacionesEventPublisher eventPublisher, RecepcionEstadosLogisticos recepcion) {
         this.eventPublisher = eventPublisher;
-        this.donacionService = donacionService;
+        this.recepcion = recepcion;
     }
 
     @EventListener
@@ -42,7 +42,7 @@ public class DonacionesEventListener {
     public void handleNuevoEstadoDonacion(CambioEstadoDonacionEvent event) {
 
         try {
-            donacionService.nuevoEstado(event);
+            recepcion.recibir(event);
         } catch (Exception e) {
             log.error(
                     "!!! ERROR PROCESANDO EVENTO | eventId={}",

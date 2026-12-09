@@ -12,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.mappers.IDonacionMapper;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.ResultadoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Matchmaking.procesoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.SubCategoria;
@@ -170,6 +171,29 @@ public class MatchmakingServiceTest {
     assertThrows(BusinessException.class, () -> service.confirmarAsignacion(1L, 2L, "admin@test.com"));
 
     verify(donacionRepository, never()).save(any());
+  }
+
+  @Test
+  @DisplayName("Resultados de varias donaciones: devuelve el último resultado de cada una y omite las no procesadas")
+  void obtenerResultadosParaDonacionesDevuelveElUltimoPorDonacion() {
+    ResultadoMatchmaking viejoDe1 = new ResultadoMatchmaking(10L, 1L, List.of());
+    ResultadoMatchmaking nuevoDe1 = new ResultadoMatchmaking(15L, 1L, List.of());
+    ResultadoMatchmaking unicoDe2 = new ResultadoMatchmaking(12L, 2L, List.of());
+    when(resultadoMatchmakingRepository.findByIdDonacionIn(List.of(1L, 2L, 3L)))
+            .thenReturn(List.of(nuevoDe1, unicoDe2, viejoDe1));
+
+    List<ResultadoMatchmaking> resultados = service.obtenerResultadosParaDonaciones(List.of(1L, 2L, 3L));
+
+    assertEquals(List.of(nuevoDe1, unicoDe2), resultados);
+  }
+
+  @Test
+  @DisplayName("Resultados de varias donaciones: sin ids no consulta la base")
+  void obtenerResultadosParaDonacionesSinIds() {
+    assertTrue(service.obtenerResultadosParaDonaciones(List.of()).isEmpty());
+    assertTrue(service.obtenerResultadosParaDonaciones(null).isEmpty());
+
+    verifyNoInteractions(resultadoMatchmakingRepository);
   }
 
   // HELPERS

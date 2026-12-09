@@ -74,4 +74,27 @@ public class LogisticaEventPublisher {
             log.error("Error al publicar evento EntregaFallida: {}", ex.getMessage(), ex);
         }
     }
+    public void publicarCambioConfirmado(CambioEstadoDonacionEvent evento) {
+        publicarConfirmado(routingKeyCambioEstado, evento, evento.eventId().toString());
+    }
+    public void publicarInicioConfirmado(InicioRutaEvent evento) {
+        publicarConfirmado(routingKeyInicioRuta, evento, evento.getEventId());
+    }
+    private void publicarConfirmado(String key, Object evento, String id) {
+        var correlacion = new org.springframework.amqp.rabbit.connection.CorrelationData(java.util.UUID.randomUUID().toString());
+        rabbitTemplate.convertAndSend(exchange, key, evento, message -> {
+            message.getMessageProperties().setMessageId(id);
+            message.getMessageProperties().setDeliveryMode(org.springframework.amqp.core.MessageDeliveryMode.PERSISTENT);
+            return message;
+        }, correlacion);
+        try {
+            var confirm = correlacion.getFuture().get(10, java.util.concurrent.TimeUnit.SECONDS);
+            if (!confirm.ack() || correlacion.getReturned() != null)
+                throw new IllegalStateException("RabbitMQ no confirmó la entrega a una cola");
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt(); throw new IllegalStateException("Publicación interrumpida", ex);
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException ex) {
+            throw new IllegalStateException("Publicación pendiente de confirmación", ex);
+        }
+    }
 }
