@@ -86,7 +86,7 @@ public class MatchmakingService implements IMatchmakingService {
     }
 
     public ResultadoMatchmaking procesarADemanda(Long idDonacion){
-        Donacion donacion = donacionRepository.findById(idDonacion)
+        Donacion donacion = donacionRepository.findByIdForUpdate(idDonacion)
                 .orElseThrow(()-> new ResourceNotFoundException("No se encontro la donacion con ID:" + idDonacion));
 
         List<EntidadBeneficiaria>entidades = entidadRepository.findAll();
@@ -101,7 +101,7 @@ public class MatchmakingService implements IMatchmakingService {
     public DonacionDTO confirmarAsignacion(Long idDonacion, Long idNecesidad, String usuarioResponsable) {
         LocalDateTime fechaOperacion = LocalDateTime.now();
 
-        Donacion donacion = donacionRepository.findById(idDonacion)
+        Donacion donacion = donacionRepository.findByIdForUpdate(idDonacion)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro la donacion con ID:" + idDonacion));
 
         Necesidad necesidad = necesidadRepository.findById(idNecesidad)
@@ -136,6 +136,8 @@ public class MatchmakingService implements IMatchmakingService {
         necesidad.registrarCantidadSatisfecha(cantidadDonada);
 
         donacionRepository.save(donacion);
+        applicationEventPublisher.publishEvent(new ar.edu.utn.frba.ddsi.donaciones.events.dto.CambioEstadoDonacionEvent(
+                java.util.UUID.randomUUID(), null, donacion.getId(), donacion.getEstado()));
         necesidadRepository.save(necesidad);
 
         applicationEventPublisher.publishEvent(new DonacionAsignadaDomainEvent(donacion, entidad));

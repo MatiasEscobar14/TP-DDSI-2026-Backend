@@ -29,19 +29,20 @@ public class ProgresoCompletitud extends ProgresoMision {
     @Override
     public void procesarDonacion(RegistroDonacion registroDonacion, Donacion donacionEntregada) {
 
-        if (isCompletada() || registroDonacion.getDonaciones() == null) {
+        if (isCompletada() || registroDonacion == null || registroDonacion.getDonaciones() == null) {
             return;
         }
 
         for (Donacion donacion : registroDonacion.getDonaciones()) {
-            if (donacion.getSubcategoria() == null
+            if (donacion == null || donacion.getSubcategoria() == null
                     || donacion.getSubcategoria().getCategoria() == null) {
                 continue;
             }
 
-            categoriasDonadas.add(
-                    donacion.getSubcategoria().getCategoria()
-            );
+            Categoria categoria = donacion.getSubcategoria().getCategoria();
+            if (categoriasDonadas.stream().noneMatch(c -> c.getId() == categoria.getId())) {
+                categoriasDonadas.add(categoria);
+            }
         }
 
         actualizarProgreso(categoriasDonadas.size());

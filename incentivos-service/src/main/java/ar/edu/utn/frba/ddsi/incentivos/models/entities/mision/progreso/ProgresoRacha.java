@@ -31,14 +31,24 @@ public class ProgresoRacha extends ProgresoMision {
     private int rachaActual = 0;
 
     @Override
+    public void actualizarVigencia(LocalDate hoy) {
+        if (!isCompletada() && ultimoMes != null && ultimoAnio != null
+                && YearMonth.from(hoy).isAfter(YearMonth.of(ultimoAnio, ultimoMes).plusMonths(1))) {
+            rachaActual = 0;
+            setProgresoActual(0);
+        }
+    }
+
+    @Override
     public void procesarDonacion(RegistroDonacion registroDonacion, Donacion donacionEntregada) {
 
-        if (isCompletada() || registroDonacion.getDonaciones() == null
+        if (isCompletada() || registroDonacion == null || registroDonacion.getDonaciones() == null
                 || registroDonacion.getDonaciones().isEmpty()) {
             return;
         }
 
         LocalDate fecha = registroDonacion.getDonaciones().stream()
+                .filter(Objects::nonNull)
                 .map(Donacion::getFechaCreacion)
                 .filter(Objects::nonNull)
                 .map(LocalDateTime::toLocalDate)
@@ -48,6 +58,10 @@ public class ProgresoRacha extends ProgresoMision {
         if (fecha == null) {
             return;
         }
+
+        YearMonth mesDonacion = YearMonth.from(fecha);
+        if (ultimoMes != null && ultimoAnio != null
+                && mesDonacion.isBefore(YearMonth.of(ultimoAnio, ultimoMes))) return;
 
         int mes = fecha.getMonthValue();
         int anio = fecha.getYear();
@@ -66,6 +80,8 @@ public class ProgresoRacha extends ProgresoMision {
         ultimoMes = mes;
         ultimoAnio = anio;
 
-        actualizarProgreso(rachaActual);
+        setProgresoActual(rachaActual);
+        actualizarVigencia(LocalDate.now());
+        verificarCompletitud();
     }
 }

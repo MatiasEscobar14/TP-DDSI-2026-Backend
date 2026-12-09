@@ -105,7 +105,7 @@ public class EventoService implements IEventoService {
                 "¡Muchas gracias!",
                 d.nombre(), inicioRuta.getLinkMapa()
             );
-            this.crearYProcesarNotificacion(d.nombre(), d.contactos(), asunto, mensaje, d.usuarioId());
+            this.crearYProcesarNotificacion(d.nombre(), d.contactos(), asunto, mensaje, d.usuarioId(), inicioRuta.getEventId());
         });
 
         inicioRuta.getEntidades().forEach(e -> {
@@ -115,7 +115,7 @@ public class EventoService implements IEventoService {
                 "¡Que tengas un excelente día!",
                 e.razonSocial(), inicioRuta.getLinkMapa()
             );
-            this.crearYProcesarNotificacion(e.razonSocial(), e.contactos(), asunto, mensaje, e.usuarioId());
+            this.crearYProcesarNotificacion(e.razonSocial(), e.contactos(), asunto, mensaje, e.usuarioId(), inicioRuta.getEventId());
         });
     }
 
@@ -267,6 +267,10 @@ public class EventoService implements IEventoService {
     }
 
     private void crearYProcesarNotificacion(String nombre, List<ContactoDTO> contactosRequest, String asunto, String mensaje, Long usuarioId) {
+        crearYProcesarNotificacion(nombre, contactosRequest, asunto, mensaje, usuarioId, null);
+    }
+
+    private void crearYProcesarNotificacion(String nombre, List<ContactoDTO> contactosRequest, String asunto, String mensaje, Long usuarioId, String eventoId) {
         if (contactosRequest == null || contactosRequest.isEmpty()) {
             log.warn("No se puede notificar a {} (usuarioId={}): sin contactos disponibles", nombre, usuarioId);
             return;
@@ -285,8 +289,17 @@ public class EventoService implements IEventoService {
         MedioNotificacion medio = mapearMedio(contactoPredeterminado.getMedio());
 
         Notificacion notificacion = new Notificacion(destinatario, contactoPredeterminado.getContacto(), asunto, mensaje, medio);
-        notificacion = this.notificacionRepository.save(notificacion);
-
+        if (eventoId != null) {
+            String clave = java.util.UUID.nameUUIDFromBytes((eventoId + ":" + contactoPredeterminado.getMedio() + ":" + contactoPredeterminado.getContacto())
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+            if (notificacionRepository.existsByClaveEventoDestinatario(clave)) return;
+            notificacion.setClaveEventoDestinatario(clave);
+            try { notificacion = notificacionRepository.saveAndFlush(notificacion); }
+            catch (org.springframework.dao.DataIntegrityViolationException ex) {
+                if (notificacionRepository.existsByClaveEventoDestinatario(clave)) return;
+                throw ex;
+            }
+        } else { notificacion = this.notificacionRepository.save(notificacion); }
         this.procesarEnvio(notificacion);
     }
 
@@ -312,12 +325,17 @@ public class EventoService implements IEventoService {
             notificador.notificarUsuario(notificacion);
             this.notificacionRepository.save(notificacion);
         } catch (Exception excepcionEnvio) {
+            if (notificacion.getClaveEventoDestinatario() != null && notificacion.getEstadoActual() != TipoEstadoNotificacion.ENVIADA) {
+                notificacion.cambiarEstado(TipoEstadoNotificacion.FALLIDA, "Error transitorio durante el envío de inicio de ruta");
+                this.notificacionRepository.save(notificacion);
+            }
             log.error("Error inesperado enviando notificación id={}: {}", notificacion.getId(), excepcionEnvio.getMessage(), excepcionEnvio);
         }
     }
 
     @Scheduled(fixedDelay = 300000)
     public void reintentarNotificacionesFallidas() {
+        this.notificacionRepository.findInicioPendiente(TipoEstadoNotificacion.PENDIENTE, PageRequest.of(0, LIMITE_REINTENTOS_POR_CICLO)).forEach(this::procesarEnvio);
         this.notificacionRepository
                 .findPendientesDeReintento(
                         TipoEstadoNotificacion.FALLIDA,

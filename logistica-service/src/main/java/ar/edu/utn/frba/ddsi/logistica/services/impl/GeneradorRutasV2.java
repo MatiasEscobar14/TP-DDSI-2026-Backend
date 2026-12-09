@@ -36,33 +36,45 @@ public class GeneradorRutasV2 {
     @Value("${logistica.planificacion.fin:18:00}")
     private String horaFin;
 
-    public synchronized void planificar() {
+    public void planificar() { planificar(null); }
+
+    public void planificar(String ejecucionId) { planificar(ejecucionId, List.of(), List.of()); }
+
+    public synchronized void planificar(String ejecucionId, List<Long> donacionIds, List<String> camionIds) {
         Deposito deposito = obtenerDeposito();
         WarehouseDTO warehouse = mapearAWarehouseDTO(deposito);
         LocalDate jornada = LocalDate.now(ZoneId.of(zona)).plusDays(1);
         TimeWindowDTO horario = obtenerHorario(jornada);
+        planificadorClient.validarConfiguracion();
         List<DonacionPlanificacionDTO> donaciones = donacionesClient.obtenerDonacionesAsignadas();
+        if (!donacionIds.isEmpty()) {
+            donaciones = donaciones.stream().filter(d -> donacionIds.contains(d.id())).toList();
+            if (!donaciones.stream().map(DonacionPlanificacionDTO::id).collect(java.util.stream.Collectors.toSet()).containsAll(donacionIds))
+                throw new IllegalArgumentException("Hay donaciones seleccionadas no elegibles o sin medidas/contactos/destino completos");
+        }
         List<DeliveryDTO> entregas = prepararEntregas(donaciones);
 
         for (int desde = 0; desde < entregas.size(); desde += 100) {
-            List<Camion> camiones = obtenerCamionesDisponibles();
+            List<Camion> camiones = obtenerCamionesDisponibles(camionIds);
             if (camiones.isEmpty()) {
                 log.info("No hay más camiones disponibles. Las entregas restantes quedan pendientes.");
                 return;
             }
             int hasta = Math.min(desde + 100, entregas.size());
             List<DeliveryDTO> lote = entregas.subList(desde, hasta);
-            enviarSolicitud(lote, camiones, jornada, horario, warehouse);
+            enviarSolicitud(lote, camiones, jornada, horario, warehouse, ejecucionId);
         }
     }
 
     private List<DeliveryDTO> prepararEntregas(List<DonacionPlanificacionDTO> donaciones) {
         List<DeliveryDTO> resultado = new ArrayList<>();
+        var ids = new java.util.HashSet<Long>();
         for (DonacionPlanificacionDTO donacion : donaciones) {
             if (donacion == null || donacion.id() == null) {
                 log.warn("Se recibió una donación sin identificador.");
                 continue;
             }
+            if (!ids.add(donacion.id())) continue;
             Entrega entrega = entregaRepository.findByIdDonacion(donacion.id()).orElse(null);
             if (entrega != null && (entrega.getEstado() != EstadoEntrega.PENDIENTE
                     || entrega.getRutaId() != null || entrega.getPlanificacionId() != null)) {
@@ -86,17 +98,16 @@ public class GeneradorRutasV2 {
         return resultado;
     }
 
-    private List<Camion> obtenerCamionesDisponibles() {
+    private List<Camion> obtenerCamionesDisponibles(List<String> camionIds) {
         return camionRepository.findAll().stream()
-                .filter(Camion::isDisponible)
-                .filter(camion -> camion.getCapacidadCarga() != null && camion.getCapacidadCarga() > 0
-                        && camion.getCapacidadVolumen() != null && camion.getCapacidadVolumen() > 0)
+                .filter(c -> camionIds.isEmpty() || camionIds.contains(c.getId()))
+                .filter(Camion::isDisponibleParaPlanificacion)
                 .limit(10)
                 .toList();
     }
 
     private void enviarSolicitud(List<DeliveryDTO> lote, List<Camion> camiones,
-                                 LocalDate jornada, TimeWindowDTO horario, WarehouseDTO deposito) {
+                                 LocalDate jornada, TimeWindowDTO horario, WarehouseDTO deposito, String ejecucionId) {
         String requestId = UUID.randomUUID().toString();
         List<TruckDTO> trucks = camiones.stream().map(camion -> new TruckDTO(
                 camion.getId(), camion.getCapacidadCarga().doubleValue(),
@@ -105,6 +116,7 @@ public class GeneradorRutasV2 {
 
         PlanificacionRutas planificacion = new PlanificacionRutas();
         planificacion.setId(requestId);
+        planificacion.setEjecucionId(ejecucionId);
         planificacion.setSolicitud(solicitud);
         planificacionRepository.save(planificacion);
 
@@ -132,6 +144,12 @@ public class GeneradorRutasV2 {
             }
             log.info("Planificación enviada: {}", requestId);
         } catch (HttpClientErrorException e) {
+            if (e.getStatusCode().value() == 409 || e.getStatusCode().value() == 429) {
+                planificacion.setEstado("ENVIO_INCIERTO");
+                planificacion.setUltimoError("Consultar resultado del proveedor antes de liberar recursos");
+                planificacionRepository.save(planificacion);
+                throw e;
+            }
             planificacion.setEstado("FALLIDA");
             planificacion.setUltimoError("Proveedor HTTP " + e.getStatusCode().value());
             planificacionRepository.save(planificacion);

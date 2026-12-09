@@ -49,6 +49,7 @@ public class RutaService implements IRutaService {
   @Value("${app.webhook.client-secret}")
   private String secret;
   private final ApplicationEventPublisher eventPublisher;
+  private final EnlaceSeguimiento enlaceSeguimiento;
 
   @Override
   public RutaDTO iniciarRuta(String id, IniciarRutaDTO dto) {
@@ -61,40 +62,13 @@ public class RutaService implements IRutaService {
     }
 
     cargarDatosActuales(ruta);
-    // Naurnos tapno maipasa ti usuario responsable (chofer)
+    enlaceSeguimiento.paraRuta(id); // Validar configuración antes de modificar estados.
     ruta.iniciarRuta(dto.usuarioResponsable());
-    camionRepository.save(ruta.getCamionAsignado());
-
+    ruta.setNotificacionInicio(toInicioRutaEvent(ruta));
+    // La ruta guarda la intención y el evento antes de actualizar sus documentos asociados.
     rutaRepository.save(ruta);
-
-    // Al iniciar la ruta, el camión sale formalmente del depósito y guarda su conductor
-    Camion camion = ruta.getCamionAsignado();
-    if (camion != null) {
-      camion.setEstaEnDeposito(false);
-      camion.setConductor(dto.usuarioResponsable()); // <-- IKABIL DITOY TI CONDUCTOR
-      camionRepository.save(camion);
-      log.info("El camión {} ha salido del depósito (En Traslado) con el chofer: {}", camion.getPatente(), dto.usuarioResponsable());
-    }
-
-    // Las entregas asociadas pasan a estado EN_TRASLADO
-    ruta.getEntregas().forEach(entrega -> {
-      entregaRepository.save(entrega);
-    });
-
-    ruta.getEntregas().forEach(entrega -> {
-      Long donacionId = entrega.getDonacion().getIdDonacion();
-
-      this.eventPublisher.publishEvent(
-              new CambioEstadoDonacionEvent(
-                      UUID.randomUUID(),
-                      null,
-                      donacionId,
-                      entrega.getDonacion().getEstado().name()
-              )
-      );
-    });
-
-    this.eventPublisher.publishEvent(toInicioRutaEvent(ruta));
+    camionRepository.save(ruta.getCamionAsignado());
+    ruta.getEntregas().forEach(entregaRepository::save);
 
     return mapper.toDTO(ruta);
   }
@@ -109,7 +83,7 @@ public class RutaService implements IRutaService {
                     d.getNombre(),
                     d.getContactos() == null ? List.of() : d.getContactos().stream()
                                                            .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-                                                           .toList()
+                                                           .toList(), d.getUsuarioId()
             ))
             .toList();
 
@@ -121,13 +95,13 @@ public class RutaService implements IRutaService {
                     e.getRazonSocial(),
                     e.getContacto() == null ? List.of() : e.getContacto().stream()
                                                           .map(c -> new ContactoDTO(c.getTipoContacto().name(), c.getDetalle(), c.getPredeterminado()))
-                                                          .toList()
+                                                          .toList(), e.getUsuarioId()
             ))
             .toList();
 
-    String linkMapa = "";
+    String linkMapa = enlaceSeguimiento.paraRuta(ruta.getId());
 
-    return new InicioRutaEvent(donantes, entidades, linkMapa);
+    return new InicioRutaEvent(donantes, entidades, linkMapa, "inicio:" + ruta.getId());
   }
 
   @Override
@@ -169,21 +143,12 @@ public class RutaService implements IRutaService {
     }
   }
 
-  @Async
   public void procesarEventoAsincrono(String rawBody) {
-    try {
-      RespuestaRutaDTO evento = objectMapper.readValue(rawBody, RespuestaRutaDTO.class);
-      if (evento.request_id() == null || evento.event_type() == null) {
+    RespuestaRutaDTO evento = objectMapper.readValue(rawBody, RespuestaRutaDTO.class);
+    if (evento.request_id() == null || evento.event_type() == null)
         throw new IllegalArgumentException("El callback no tiene request_id o event_type");
-      }
-      if (resultadoPlanificacionService.procesar(evento)) {
-        return;
-      }
-
-      log.warn("Callback ignorado: no existe la planificación {}", evento.request_id());
-    } catch (Exception e) {
-      log.error("Error al procesar el evento asíncrono de rutas: {}", e.getMessage(), e);
-    }
+    if (!resultadoPlanificacionService.procesar(evento))
+        throw new ResourceNotFoundException("No existe la planificación del callback");
   }
 
   public boolean esFirmaValida(String rawBody, String headerSignature) {

@@ -26,6 +26,9 @@ public class Notificacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Setter
+    @Column(name = "clave_evento_destinatario", unique = true, length = 36)
+    private String claveEventoDestinatario;
 
     @Embedded
     private Destinatario destinatario;

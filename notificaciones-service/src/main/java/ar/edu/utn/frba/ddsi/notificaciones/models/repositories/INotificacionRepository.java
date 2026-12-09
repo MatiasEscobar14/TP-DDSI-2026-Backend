@@ -13,6 +13,9 @@ import java.util.Optional;
 
 @Repository
 public interface INotificacionRepository extends JpaRepository<Notificacion, Long> {
+    @Query("SELECT n FROM Notificacion n WHERE n.estadoActual = :estado AND n.claveEventoDestinatario IS NOT NULL")
+    List<Notificacion> findInicioPendiente(@Param("estado") TipoEstadoNotificacion estado, Pageable pageable);
+    boolean existsByClaveEventoDestinatario(String clave);
     List<Notificacion> findAll();
 
     Optional<Notificacion> findById(Long id);

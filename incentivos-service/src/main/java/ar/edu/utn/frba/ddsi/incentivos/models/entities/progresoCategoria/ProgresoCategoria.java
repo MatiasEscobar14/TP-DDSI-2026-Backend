@@ -33,6 +33,18 @@ public abstract class ProgresoCategoria {
     @Column(name = "fecha_nivel_maximo")
     protected LocalDateTime fechaDeNivelMaximo = null;
 
+    public void configurarMisiones(List<Mision> catalogo) {
+        misionesNecesarias = new ArrayList<>(catalogo.stream()
+                .filter(m -> m.perteneceA(getNombreCategoria()))
+                .sorted(java.util.Comparator.comparingInt(Mision::getOrden))
+                .toList());
+    }
+
+    public boolean incluye(Mision mision) {
+        return mision.perteneceA(getNombreCategoria()) && misionesNecesarias.stream()
+                .anyMatch(m -> m == mision || (m.getId() != null && m.getId().equals(mision.getId())));
+    }
+
     public boolean actualizarEstado(Donante donante) {
         if (!todasLasMisionesCompletadas(donante)) return false;
         Optional<ProgresoCategoria> nueva = siguiente();
@@ -52,8 +64,8 @@ public abstract class ProgresoCategoria {
         return misionesNecesarias.stream()
                 .allMatch(mision -> donante.getProgresosMisiones().stream()
                         .anyMatch(progreso ->
-                                progreso.getMision().getId()
-                                        .equals(mision.getId())
+                                (progreso.getMision() == mision || (mision.getId() != null
+                                        && mision.getId().equals(progreso.getMision().getId())))
                                         && progreso.isCompletada()));
     }
 }
