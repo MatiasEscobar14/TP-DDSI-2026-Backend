@@ -58,7 +58,7 @@ public class EntregaController {
   }
 
   @PutMapping("/{id}/no-recibida")
-  @PreAuthorize("hasAuthority('CONFIRMAR_RECEPCION_DONACION')")
+  @PreAuthorize("hasAnyRole('CHOFER') or hasAuthority('CONFIRMAR_RECEPCION_DONACION')")
   public EntregaDTO marcarNoRecibida(@PathVariable String id, @Valid @RequestBody NoRecibidaDTO dto) { // Cambiado a String
     return service.marcarNoRecibida(id, dto);
   }
