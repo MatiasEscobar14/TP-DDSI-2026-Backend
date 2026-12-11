@@ -31,6 +31,8 @@ public class NecesidadSeeder {
         crear(33L, "F8B - Arroz asignado", "Arroz", 1, 1, null);
         crear(28L, "F5 - Arroz asignado", "Arroz", 900, 900, null);
         crear(29L, "F5B - Arroz asignado", "Arroz", 600, 600, null);
+        // Recurrente con el período vencido y cubierta a medias: para mostrar el reinicio de períodos
+        crear(UsuariosSeeder.COMEDOR_LOS_PIBES, "Arroz semanal (recurrente)", "Arroz", 10, 5, 7);
 
     }
 
