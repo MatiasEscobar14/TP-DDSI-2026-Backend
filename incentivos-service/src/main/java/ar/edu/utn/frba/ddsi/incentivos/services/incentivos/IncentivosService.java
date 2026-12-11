@@ -235,7 +235,7 @@ public class IncentivosService implements IIncentivosService {
     public DonanteResponse obtenerDonantePorId(long id) {
         Donante donante = donanteRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("Donante no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Donante no encontrado"));
 
         return new DonanteResponse(
                 donante.getId(),
