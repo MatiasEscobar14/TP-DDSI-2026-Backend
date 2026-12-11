@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.NoRecibidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.VolverPendienteDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.RecepcionDTO;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IEntregaMapper;
@@ -37,6 +38,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 @ExtendWith(MockitoExtension.class)
@@ -247,5 +249,58 @@ public class EntregaServiceTest {
     assertEquals(15L, ultimo.donacionId());
     org.junit.jupiter.api.Assertions.assertNull(ultimo.registroDonacionId());
     assertNotNull(ultimo.eventId());
+  }
+
+  // Recepciones públicas
+
+  private Entrega entregada(String id, Long idDonacion, LocalDateTime fecha, String... fotos) {
+    Donacion donacion = new Donacion();
+    donacion.setIdDonacion(idDonacion);
+    Entrega entrega = new Entrega();
+    entrega.setId(id);
+    entrega.setDonacion(donacion);
+    entrega.setFechaEntrega(fecha);
+    entrega.setFotos(java.util.Arrays.stream(fotos).map(descripcion -> {
+      Foto foto = new Foto();
+      foto.setPath("uploads/" + descripcion);
+      foto.setDescripcion(descripcion);
+      return foto;
+    }).collect(java.util.stream.Collectors.toList()));
+    return entrega;
+  }
+
+  @Test
+  void recepcionesDevuelveLaUltimaRecepcionDeCadaDonacion() {
+    LocalDateTime ayer = LocalDateTime.now().minusDays(1);
+    when(repository.findEntregadasByIdDonacionIn(List.of(15L, 16L))).thenReturn(List.of(
+            entregada("vieja", 15L, ayer.minusDays(5), "vieja.jpg"),
+            entregada("nueva", 15L, ayer, "nueva.jpg", "nueva.png"),
+            entregada("otra", 16L, ayer, "otra.png")));
+
+    List<RecepcionDTO> recepciones = service.obtenerRecepciones(List.of(15L, 16L));
+
+    RecepcionDTO de15 = recepciones.stream().filter(r -> r.idDonacion().equals(15L)).findFirst().orElseThrow();
+    assertEquals(2, recepciones.size());
+    assertEquals(ayer, de15.fechaEntrega());
+    assertEquals(List.of("nueva.jpg", "nueva.png"), de15.fotos());
+  }
+
+  @Test
+  void fotoDeRecepcionSeBuscaEnLaUltimaEntregaConfirmada() {
+    Entrega nueva = entregada("nueva", 15L, LocalDateTime.now(), "nueva.jpg");
+    Resource foto = new ByteArrayResource(new byte[]{1});
+    when(repository.findEntregadasByIdDonacionIn(List.of(15L))).thenReturn(List.of(
+            entregada("vieja", 15L, LocalDateTime.now().minusDays(3), "vieja.jpg"), nueva));
+    when(repository.findById("nueva")).thenReturn(Optional.of(nueva));
+    when(fileStorageService.cargarFoto(nueva.getFotos().get(0))).thenReturn(foto);
+
+    assertEquals(foto, service.obtenerFotoDeRecepcion(15L, 0));
+  }
+
+  @Test
+  void fotoDeRecepcionFallaSiLaDonacionNoFueRecibida() {
+    when(repository.findEntregadasByIdDonacionIn(List.of(99L))).thenReturn(List.of());
+
+    assertThrows(ResourceNotFoundException.class, () -> service.obtenerFotoDeRecepcion(99L, 0));
   }
 }

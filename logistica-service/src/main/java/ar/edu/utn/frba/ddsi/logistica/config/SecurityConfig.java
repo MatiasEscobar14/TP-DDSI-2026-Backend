@@ -37,6 +37,8 @@ public class SecurityConfig {
                     // Handshake SockJS/STOMP del seguimiento en vivo: el navegador no puede mandar el JWT en el header.
                     autorizaciones.requestMatchers("/ws/**").permitAll();
                     autorizaciones.requestMatchers("/graphql", "/graphiql", "/graphiql/**").permitAll();
+                    // Recepciones confirmadas y sus fotos: se muestran en el listado público de donaciones.
+                    autorizaciones.requestMatchers(HttpMethod.GET, "/logistica-service/recepciones", "/logistica-service/recepciones/*/fotos/*").permitAll();
                     autorizaciones.anyRequest().authenticated();
                 })
                 .exceptionHandling(excepciones -> excepciones

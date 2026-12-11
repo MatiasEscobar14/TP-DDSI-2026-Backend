@@ -3,11 +3,11 @@ package ar.edu.utn.frba.ddsi.logistica.services.impl;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.NoRecibidaDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.input.VolverPendienteDTO;
 import ar.edu.utn.frba.ddsi.logistica.dtos.output.EntregaDTO;
+import ar.edu.utn.frba.ddsi.logistica.dtos.output.RecepcionDTO;
 import ar.edu.utn.frba.ddsi.logistica.events.dto.*;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.BusinessException;
 import ar.edu.utn.frba.ddsi.logistica.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.ddsi.logistica.mappers.IEntregaMapper;
-import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.Donante;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.donaciones.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.logistica.models.entites.logistica.Entrega;
@@ -26,8 +26,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BinaryOperator;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -56,6 +60,44 @@ public class EntregaService implements IEntregaService {
       throw new ResourceNotFoundException("La entrega " + id + " no tiene la foto " + indice);
     }
     return fileStorageService.cargarFoto(fotos.get(indice));
+  }
+
+  // Si una donación tuvo varias entregas (p. ej. replanificada), vale la última recepción confirmada
+  @Override
+  public List<RecepcionDTO> obtenerRecepciones(List<Long> idsDonacion) {
+    if (idsDonacion == null || idsDonacion.isEmpty()) {
+      return List.of();
+    }
+    return ultimasRecepciones(idsDonacion).values().stream()
+            .map(entrega -> new RecepcionDTO(idDonacion(entrega), entrega.getFechaEntrega(),
+                    entrega.getFotos().stream().map(Foto::getDescripcion).toList()))
+            .toList();
+  }
+
+  @Override
+  public Resource obtenerFotoDeRecepcion(Long idDonacion, int indice) {
+    Entrega entrega = Optional.ofNullable(ultimasRecepciones(List.of(idDonacion)).get(idDonacion))
+            .orElseThrow(() -> new ResourceNotFoundException("La donación " + idDonacion + " no tiene una recepción confirmada"));
+    return obtenerFoto(entrega.getId(), indice);
+  }
+
+  private Map<Long, Entrega> ultimasRecepciones(List<Long> idsDonacion) {
+    BinaryOperator<Entrega> laMasReciente = (a, b) ->
+            fechaEntrega(a).isAfter(fechaEntrega(b)) ? a : b;
+    return repository.findEntregadasByIdDonacionIn(idsDonacion).stream()
+            .filter(entrega -> idDonacion(entrega) != null && entrega.getFotos() != null && !entrega.getFotos().isEmpty())
+            .collect(Collectors.toMap(this::idDonacion, entrega -> entrega, laMasReciente));
+  }
+
+  private Long idDonacion(Entrega entrega) {
+    if (entrega.getIdDonacion() != null) {
+      return entrega.getIdDonacion();
+    }
+    return entrega.getDonacion() != null ? entrega.getDonacion().getIdDonacion() : null;
+  }
+
+  private LocalDateTime fechaEntrega(Entrega entrega) {
+    return entrega.getFechaEntrega() != null ? entrega.getFechaEntrega() : LocalDateTime.MIN;
   }
 
   @Override
