@@ -27,13 +27,15 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        // Las categorías son configuración (qué datos exige cada una): se actualizan en cada arranque
+        // sin tocar datos, así un cambio llega también a las bases que ya tienen donaciones
+        categoriaSeeder.seed();
         // La eliminación de datos se hace explícitamente antes de levantar toda la demo.
         // Nunca reinicializar un servicio que se recupera de una caída.
         if (donaciones.count() != 0 || registros.count() != 0) {
             log.info("Seeder Donaciones omitido: existen datos previos");
             return;
         }
-        categoriaSeeder.seed();
         subCategoriaSeeder.seed();
         personaHumanaSeeder.seed();
         personaJuridicaSeeder.seed();

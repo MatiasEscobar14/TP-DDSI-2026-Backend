@@ -18,7 +18,7 @@ public class CategoriaSeeder {
 
   public void seed() {
     guardarOActualizar(ROPA, true, false);
-    guardarOActualizar(ALIMENTOS, false, false);
+    guardarOActualizar(ALIMENTOS, false, true);
     guardarOActualizar(CONSERVAS, false, true);
     guardarOActualizar(MUEBLES, true, false);
   }
